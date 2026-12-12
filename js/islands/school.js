@@ -49,24 +49,32 @@ window.ISLANDS.school = {
     ]
   },
   // 咕咕老師追問理由（10–13 歲多問一句 more）
+  // 咕咕老師的追問：ask 先讓孩子回答（ans 三個短選項），10–13 歲再加一句 more（放在心裡想，不用回答）
   followups: {
-    fun: { ask: '如果有一天，要學的東西一點都不好玩呢？像寫字，一直寫同一個字。', more: '不好玩的東西，還值得學嗎？' },
-    can: { ask: '那如果有人幫你做好了呢？像綁鞋帶，媽媽每天都幫你綁。', more: '別人可以幫你做，你還需要自己學會嗎？' },
-    friends: { ask: '如果明天，你的朋友都不來了呢？', more: '一個人的時候，你還會想學嗎？' },
-    know: { ask: '想知道的事，問我就好了呀。為什麼要自己學？', more: '「知道答案」和「自己學會」，一樣嗎？' },
-    noexam: { ask: '快快上個月學會爬樹，沒有人考他。他學會了嗎？', more: '一定要有人知道，學會才算數嗎？', kuai: '我學會了！我現在可以爬到第三根樹枝！' },
-    tired: { ask: '休息很重要。可是，如果休息了一整個月，每天都沒事做呢？', more: '累，是因為「學」，還是因為別的事情？' },
-    playlearn: { ask: '玩的時候，你學到了什麼？說一個給我聽。', more: '那學校還需要存在嗎？' },
-    likefun: { ask: '嘟嘟喜歡畫地圖。可是畫地圖，要先會量長短。量長短，他不喜歡。', more: '喜歡的東西，會不會需要先學不喜歡的東西？' },
-    choose: { ask: '如果你從來沒學過，你怎麼知道自己喜不喜歡？', more: '小時候不喜歡的東西，長大會不會變喜歡？' },
-    other: { ask: '我來想一個例外……如果明天，學校的鈴鐺不響了，也沒有人叫你起床呢？', more: '你的想法，還一樣嗎？' }
+    fun: { ask: '如果有一天，要學的東西一點都不好玩呢？像寫字，一直寫同一個字。你還會想學嗎？', more: '不好玩的東西，還值得學嗎？',
+      ans: ['還是會學，因為我想會寫字', '不好玩，就不想學了', '我會想辦法讓它變好玩'] },
+    can: { ask: '那如果有人幫你做好了呢？像綁鞋帶，媽媽每天都幫你綁。你還要自己學嗎？', more: '別人可以幫你做，你還需要自己學會嗎？',
+      ans: ['還是要自己學會', '有人幫忙，就不用學了', '媽媽不在的時候，我就要自己綁'] },
+    friends: { ask: '如果明天，你的朋友都不來了呢？你還會來學嗎？', more: '一個人的時候，你還會想學嗎？',
+      ans: ['我還是會來學', '那我也不想來了', '我會去找新朋友一起學'] },
+    know: { ask: '想知道的事，問我就好了呀。為什麼要自己學？', more: '「知道答案」和「自己學會」，一樣嗎？',
+      ans: ['老師不在的時候，我就不知道了', '問老師比較快，不用自己學', '自己學會的，比較記得住'] },
+    noexam: { ask: '快快上個月學會爬樹，沒有人考他。你覺得，他算學會了嗎？', more: '一定要有人知道，學會才算數嗎？', kuai: '我學會了！我現在可以爬到第三根樹枝！',
+      ans: ['算學會了，他真的爬上去了', '不知道，沒有人考他', '他自己知道會了，就算學會'] },
+    tired: { ask: '休息很重要。可是，如果休息了一整個月，每天都沒事做呢？你覺得會怎樣？', more: '累，是因為「學」，還是因為別的事情？',
+      ans: ['好棒，可以一直玩', '會覺得好無聊', '玩久了，會想學新東西'] },
+    playlearn: { ask: '玩的時候，你學到了什麼？說一個給我聽。', more: '那學校還需要存在嗎？',
+      ans: ['玩積木，學會怎麼疊高', '玩捉迷藏，學會怎麼躲', '玩球，學會怎麼丟得準'] },
+    likefun: { ask: '嘟嘟喜歡畫地圖。可是畫地圖，要先會量長短。量長短，他不喜歡。你覺得，他要學量長短嗎？', more: '喜歡的東西，會不會需要先學不喜歡的東西？',
+      ans: ['要學，不然地圖畫不準', '不用學，請別人幫他量', '先畫畫看，需要的時候再學'] },
+    choose: { ask: '如果你從來沒學過，你怎麼知道自己喜不喜歡？', more: '小時候不喜歡的東西，長大會不會變喜歡？',
+      ans: ['要先試試看才知道', '看一眼就知道了', '看別人做，就知道了'] },
+    other: { ask: '我來想一個例外……如果明天，學校的鈴鐺不響了，也沒有人叫你起床呢？你會怎麼做？', more: '你的想法，還一樣嗎？',
+      ans: ['我還是會自己起床去學', '那我就繼續睡覺', '要看那天想學什麼'] }
   },
-  stances: [
-    { v: 'stay', l: '我還是這樣想，因為我的理由還在' },
-    { v: 'change', l: '我想改一下，因為咕咕老師讓我想到新的情況' },
-    { v: 'stay', l: '我還是這樣想，因為咕咕老師說的是別的情況', old: true },
-    { v: 'change', l: '我想改一下，因為我本來就沒有很確定', old: true }
-  ],
+  // 回答「你還是覺得……嗎？」之後，再說為什麼守住、為什麼改
+  stayWhy: ['因為咕咕老師說的情況，跟我想的不一樣', '因為就算這樣，我還是覺得我的理由有道理', '我說不太出來，可是我還是這樣覺得'],
+  changeWhy: ['因為咕咕老師的問題，讓我想到別的情況', '因為我本來就沒有很確定', '因為我想到了別人的心情'],
 
   // 小遊戲：站一站（立場光譜）
   line: {
@@ -337,24 +345,42 @@ window.ISLANDS.school = {
         await g.say(OW, `你說「${r.l}」。我想再問你一個問題。`);
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
         await g.say(OW, f.ask);
-        if (f.kuai) { g.enter('kuai', { x: 230, from: 'left' }); g.emote('kuai', '!'); await g.say('kuai', f.kuai, { note: '舉起手' }); }
-        if (f.more && !g.young) await g.say(OW, f.more);
-        const st = await g.choose({ key: 'stance', prompt: '聽完咕咕老師的問題，你覺得呢？', opts: ag(g, x.stances).map(o => ({ v: o.v, l: o.l })) });
+        // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
+        const fa = await g.choose({ who: OW, prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
+        g.note(`咕咕老師問我：「${f.ask}」我說：${fa.l}。`);
+        await g.say(OW, `「${fa.l}」。嗯，我懂了。`);
+        if (f.kuai) { g.enter('kuai', { x: 230, from: 'left' }); g.emote('kuai', '!'); await g.say('kuai', f.kuai, { note: '舉起手' }); g.leave('kuai'); }
+        if (f.more && !g.young) await g.say(OW, `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
+        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
+        await g.say(OW, `我們回到明天要不要來學校。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
+        await g.say(OW, g.young ? '想了剛剛那個問題以後，你還是這樣覺得嗎？還是想改一改？兩個都可以喔。'
+          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+        const st = await g.choose({
+          key: 'stance', who: OW, prompt: `你還是覺得「${ch.label}」嗎？`,
+          opts: [{ v: 'stay', l: `對，我還是覺得「${ch.label}」` }, { v: 'change', l: '我想改一下我的想法' }]
+        });
         if (st.v === 'stay') {
+          const w = await g.choose({ prompt: '你為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
           await g.say(OW, '你想了一下，還是站在這裡，也說得出為什麼。');
-          g.note(`被咕咕老師追問之後，我守住原本的想法：${st.l}。`);
+          g.note(`被咕咕老師追問之後，我守住原本的想法「${ch.label}」：${w.l}。`);
           await g.sticker('hold');
         } else {
-          const nc = await g.choose({ prompt: '你想改成哪一個？', opts: x.think.choices.map(o => ({ v: o.id, l: o.label, sub: o.sub, icon: g.A.icons[o.icon] })) });
-          g.mem.choice = nc.v;
+          // 先選想法，再選理由；選項不超過三個
+          const nc = await g.choose({
+            prompt: '你想改成什麼想法？',
+            opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${o.label}」，換一個理由` : `改成「${o.label}」`, icon: g.A.icons[o.icon] }))
+          });
+          const ch2 = x.think.choices.find(o => o.id === nc.v);
+          g.mem.choice = ch2.id;
           const nr = await g.choose({
-            prompt: '新的理由是？',
-            opts: ag(g, x.think.choices.find(o => o.id === nc.v).reasons).map(o => ({ v: o.id, l: o.label })),
-            other: g.young ? null : { l: '我有別的理由……', ph: '因為……' }
+            prompt: `你覺得「${ch2.label}」。為什麼？`,
+            opts: ag(g, ch2.reasons).filter(o => o.id !== r.v).slice(0, 3).map(o => ({ v: o.id, l: o.label })),
+            other: { l: '我有別的理由……', ph: '因為……' }
           });
           g.mem.reason = nr.l;
+          const w = await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
           await g.say(OW, '你改了，也說得出為什麼改。');
-          g.note(`被咕咕老師追問之後，我改成「${nc.l}」：${nr.l}。`);
+          g.note(`被咕咕老師追問之後，我改成「${ch2.label}」：${nr.l}。會改是${w.l}。`);
           await g.sticker('change');
         }
         await g.say(OW, '謝謝你。明天的事，我們明天就知道了。', { note: '把眼睛瞇成一條線' });
