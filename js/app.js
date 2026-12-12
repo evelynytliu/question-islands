@@ -441,7 +441,6 @@ function settings() {
       <button type="button" aria-pressed="${!young()}" data-age="old">思考探險家<small>10–13 歲</small></button>
     </div>
     ${tog('music', '背景音樂')}${tog('sfx', '音效')}${tog('voice', '朗讀台詞', '目前是瀏覽器內建語音，之後換成真人錄音')}
-    ${tog('unlockAll', '全部關卡打開', '試玩用：不用照順序玩')}
     <div class="row"><a class="btn ghost" href="#adults" data-close>大人專區</a>
     <button type="button" class="btn ghost" id="reset">${resetArmed ? '再按一次，確定清除' : `清除${esc(kidName(curKid()))}的進度`}</button></div>
     <div class="acct-row">${acctLine()}</div>
@@ -1456,12 +1455,36 @@ function adults() {
     <p>每座島分成四關主線（每關 3–5 分鐘）和幾個小遊戲。貼紙獎勵的是思考的方法（說出理由、守住或改變想法、換位子想、先聽懂別人），不是「選對答案」。</p>
     <h3>陪聊的三個原則</h3>
     <ul><li>多問「你怎麼知道？」「有沒有例外？」「如果換成……呢？」，少給答案。</li><li>不評對錯，只在意孩子有沒有說出理由。孩子改變想法時，問「是什麼讓你改的？」。</li><li>可以分享自己沒做到的經驗。大人說「我也不知道」，孩子會更敢想。</li></ul>
+    <h2>給大人的設定</h2>
+    <div class="unlock-box" id="unlockbox">${unlockHTML()}</div>
     ${isles.map(guide).join('')}
-    <p class="small">這是試玩版。之後每座島都會有可以下載的討論卡和更完整的概念說明。</p>
+    <p class="small">之後每座島都會有可以下載的討論卡和更完整的概念說明。</p>
     <p class="small">關於聲音：故事角色的聲音由 AI 語音（VoAI 絕好聲創）生成；還沒有錄好的句子，會用你的裝置內建的語音朗讀。</p>
     ${CLOUD.configured ? `<h2>孩子的遊玩紀錄</h2><div id="cloudrec">${cloudRecHTML()}</div>` : ''}
     </div></main>`;
+  bindUnlock();
   if (CLOUD.user) loadPlays();
+}
+// 「全部關卡打開」只給大人：要按住 2 秒才會打開（兒童 app 常見的家長確認），關回去點一下就好
+function unlockHTML() {
+  const n = esc(kidName(curKid()));
+  return S.unlockAll
+    ? `<p><b>${n}</b>現在可以不照順序玩，每座島的關卡都打開了。</p><button type="button" class="btn ghost" id="unlockoff">改回照順序玩</button>`
+    : `<p>每座島的關卡要照順序玩，前一關過了才會打開下一關。想讓<b>${n}</b>直接玩後面的關卡（例如帶孩子挑某個主題聊），可以全部打開。這個設定只影響${n}。</p>
+      <button type="button" class="btn hold" id="unlockon"><span class="fill" aria-hidden="true"></span><span class="lbl">按住 2 秒：全部關卡打開</span></button>`;
+}
+function bindUnlock() {
+  const box = $('unlockbox'); if (!box) return;
+  let timer = null;
+  const stop = () => { clearTimeout(timer); timer = null; const b = $('unlockon'); if (b) b.classList.remove('holding'); };
+  box.onclick = e => { if (e.target.closest('#unlockoff')) { fx('tap'); S.unlockAll = false; save(); box.innerHTML = unlockHTML(); toast('改回照順序玩了。'); } };
+  box.onpointerdown = e => {
+    const b = e.target.closest('#unlockon'); if (!b) return;
+    e.preventDefault(); b.classList.add('holding');
+    timer = setTimeout(() => { stop(); fx('tap'); S.unlockAll = true; save(); box.innerHTML = unlockHTML(); toast('全部關卡打開了。'); }, 2000);
+  };
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => box.addEventListener(ev, stop));
+  box.oncontextmenu = e => { if (e.target.closest('#unlockon')) e.preventDefault(); };
 }
 function cloudRecHTML() {
   if (CLOUD.user) return '<p class="small">讀取中……</p>';
