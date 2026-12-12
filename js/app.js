@@ -241,7 +241,9 @@ const SEAS = [
     { no: 'No.07', n: '河流島', id: 'river', s: 'a', t: 'river-teal', lm: 'river-leaf', st: 'open' },
     { no: 'No.08', n: '木匠島', id: 'carpenter', s: 'c', t: 'carpenter-wood', lm: 'carpenter-tree', st: 'open' }] },
   { name: '第三片海域 · 生命大問題', isles: [
-    { n: '美麗島', id: 'beauty', s: 'b' }, { n: '星空島', id: 'stars', s: 'a' }, { n: '學校島', id: 'school', s: 'c' }, { n: '鄰居島', id: 'neighbor', s: 'b' }] }
+    { no: 'No.09', n: '美麗島', id: 'beauty', s: 'b', t: 'beauty-rose', lm: 'beauty-easel', st: 'open' },
+    { no: 'No.10', n: '星空島', id: 'stars', s: 'a', t: 'stars-dusk', lm: 'stars-scope', st: 'open' },
+    { no: 'No.11', n: '學校島', id: 'school', s: 'c', t: 'school-rose', lm: 'school-bell', st: 'open' }, { n: '鄰居島', id: 'neighbor', s: 'b' }] }
 ];
 // 預覽還沒上線的新島：網址加 ?preview=<島的 id>（js/preview.js 會先載入那座島的檔案），只在這次開啟時當作已開放
 const PREVIEW = (location.search.match(/[?&]preview=(\w+)/) || [])[1];
