@@ -1302,6 +1302,7 @@ function adults() {
     <ul><li>多問「你怎麼知道？」「有沒有例外？」「如果換成……呢？」，少給答案。</li><li>不評對錯，只在意孩子有沒有說出理由。孩子改變想法時，問「是什麼讓你改的？」。</li><li>可以分享自己沒做到的經驗。大人說「我也不知道」，孩子會更敢想。</li></ul>
     ${isles.map(guide).join('')}
     <p class="small">這是試玩版。之後每座島都會有可以下載的討論卡和更完整的概念說明。</p>
+    <p class="small">關於聲音：故事角色的聲音由 AI 語音（VoAI 絕好聲創）生成；還沒有錄好的句子，會用你的裝置內建的語音朗讀。</p>
     ${CLOUD.configured ? `<h2>孩子的遊玩紀錄</h2><div id="cloudrec">${cloudRecHTML()}</div>` : ''}
     </div></main>`;
   if (CLOUD.user) loadPlays();
