@@ -54,27 +54,22 @@ window.ISLANDS.neighbor = {
       ] }
     ]
   },
-  // 阿橋追問理由（10–13 歲多問一句 more）
+  // 阿橋追問理由：阿橋問 ask → 孩子先回答 ans → 10–13 歲再聽一句 more（不用回答）→ 阿橋把話接回剛剛的選擇 → 才問要不要改
   followups: {
-    loud: { ask: '在運動場上，大家大聲加油；在圖書館，大家小小聲。大聲，一定是錯的嗎？', more: '大聲對不對，是不是要看在哪裡？' },
-    lick: { ask: '小貓把碗舔得乾乾淨淨，你會覺得牠沒禮貌嗎？', more: '「好不好看」，是誰決定的？' },
-    guest: { ask: '可是，波波不知道悄悄村的規矩是什麼呀。沒有人跟他說過。', more: '不知道別人的規矩，算做錯嗎？' },
-    waste: { ask: '如果細細真的吃飽了，還硬把最後一口吃下去，結果肚子痛了呢？', more: '吃不下還硬吃，和剩下一口，哪一個比較好？' },
-    sad: { ask: '你怎麼知道，波波的媽媽難過了？有人問過她嗎？', more: '我們常常幫別人猜心情。猜的，一定對嗎？' },
-    quiet: { man: '……我……吃飯……也不說話。……因為……我在吃。', ask: '慢慢吃飯也不說話。他是不開心嗎？', more: '不說話，一定代表不開心嗎？' },
-    diff: { ask: '如果有一個村子的習慣，是把吃不完的菜，倒進大家喝水的小河裡呢？', more: '是不是每一種不一樣，都沒關係？' },
-    mean: { ask: '不是故意的，就沒關係嗎？如果你不小心踩到別人的腳呢？', more: '不是故意的，還要不要說對不起？' },
-    nohurt: { ask: '細細覺得波波好吵，耳朵有一點不舒服。這算不算傷害到她？', more: '「不舒服」和「被傷害」，一樣嗎？' },
-    ask: { ask: '如果問了以後，還是覺得別人的方法好奇怪呢？', more: '覺得奇怪，就代表它錯了嗎？' },
-    follow: { ask: '如果別人家的規矩，是你真的做不到的事呢？例如你吃蝦子會過敏，規矩卻說一定要吃完。', more: '照別人的規矩，有沒有不能照的時候？' },
-    other: { ask: '我來想一個例外……如果明天，你家來了一位客人，用你從來沒看過的方法吃飯呢？', more: '你的想法，還一樣嗎？' }
+    loud: { ask: '在運動場上，大家大聲加油；在圖書館，大家小小聲。大聲，一定是錯的嗎？', more: '大聲對不對，是不是要看在哪裡？', ans: ['不一定，要看在哪裡', '大聲就是不好', '吃飯的時候，大聲不好'] },
+    lick: { ask: '小貓把碗舔得乾乾淨淨，你會覺得牠沒禮貌嗎？', more: '「好不好看」，是誰決定的？', ans: ['不會，小貓本來就這樣', '會，舔碗就是不好看', '小貓跟人不一樣'] },
+    guest: { ask: '可是，波波不知道悄悄村的規矩呀，沒有人跟他說過。不知道規矩，也算做錯嗎？', more: '規矩，應該由主人先說，還是客人先問？', ans: ['不知道，就不算錯', '還是算錯，可是可以原諒', '主人應該先跟他說'] },
+    waste: { ask: '如果細細真的吃飽了，還硬把最後一口吃下去，結果肚子痛了呢？這樣比較好嗎？', more: '吃不下還硬吃，和剩下一口，哪一個比較好？', ans: ['不好，肚子痛更糟', '還是要吃完，不要浪費', '下次少盛一點，就不會剩'] },
+    sad: { ask: '你怎麼知道，波波的媽媽難過了？有人問過她嗎？', more: '我們常常幫別人猜心情。猜的，一定對嗎？', ans: ['是我猜的', '還沒有人問過她', '去問她，就知道了'] },
+    quiet: { man: '……我……吃飯……也不說話。……因為……我在吃。', ask: '慢慢吃飯也不說話。他是不開心嗎？', more: '不說話，一定代表不開心嗎？', ans: ['不是，他只是在專心吃', '可能有一點不開心', '要問他才知道'] },
+    diff: { ask: '如果有一個村子的習慣，是把吃不完的菜，倒進大家喝水的小河裡呢？這也只是「不一樣」嗎？', more: '是不是每一種不一樣，都沒關係？', ans: ['不只是不一樣，小河會被弄髒', '這也只是不一樣', '要先問他們為什麼這樣做'] },
+    mean: { ask: '不是故意的，就沒關係嗎？如果你不小心踩到別人的腳，要不要說對不起？', more: '「不是故意的」和「要說對不起」，可以同時都對嗎？', ans: ['要說對不起', '不是故意的，就不用說', '說一聲，對方會比較舒服'] },
+    nohurt: { ask: '細細覺得波波好吵，耳朵有一點不舒服。這算不算傷害到她？', more: '「不舒服」和「被傷害」，一樣嗎？', ans: ['算一點點', '不算，只是不習慣', '要問細細才知道'] },
+    ask: { ask: '如果問了以後，還是覺得別人的方法好奇怪呢？那怎麼辦？', more: '覺得奇怪，就代表它錯了嗎？', ans: ['奇怪也沒關係，那是他家的方法', '那就是他們錯了', '再多問一點，看懂為什麼'] },
+    follow: { ask: '如果別人家的規矩，是你真的做不到的事呢？例如你吃蝦子會過敏，規矩卻說一定要吃完。還要照嗎？', more: '照別人的規矩，有沒有不能照的時候？', ans: ['不用照，身體比較重要', '還是要照，那是規矩', '先跟主人說，請他幫忙'] },
+    other: { ask: '如果明天，你家來了一位客人，用你從來沒看過的方法吃飯呢？你會覺得他錯了嗎？', more: '「沒看過」和「錯」，是一樣的嗎？', ans: ['不會，只是不一樣', '會，那樣好奇怪', '我會先問他為什麼'] }
   },
-  stances: [
-    { v: 'stay', l: '我還是這樣想，因為我的理由還在' },
-    { v: 'change', l: '我想改一下，因為阿橋讓我想到新的情況' },
-    { v: 'stay', l: '我還是這樣想，因為阿橋說的是別的情況', old: true },
-    { v: 'change', l: '我想改一下，因為我本來就沒有很確定', old: true }
-  ],
+  stayWhy: ['因為阿橋說的情況，跟我想的不一樣', '因為就算這樣，我還是覺得我的理由有道理', '我說不太出來，可是我還是這樣覺得'],
 
   // 小遊戲：換雙眼睛（誰會這樣想？）
   eyes: {
@@ -156,11 +151,12 @@ window.ISLANDS.neighbor = {
     ],
     youngCases: [0, 1, 2, 3],
     rules: [
-      { id: 'hurt', label: '讓別人不舒服，就算沒禮貌', counter: '細細覺得波波好吵，不舒服。可是波波其實是在說「好好吃」。他算沒禮貌嗎？' },
-      { id: 'rule', label: '不照規矩，就算沒禮貌', counter: '細細第一次去波波家，沒有人告訴她呼嚕村的規矩。不知道，也算沒禮貌嗎？' },
-      { id: 'heart', label: '心裡不尊重別人，才算沒禮貌', counter: '可是，心裡想什麼，別人看不到。那要怎麼知道一個人有沒有禮貌？', old: true }
+      { id: 'hurt', label: '讓別人不舒服，就算沒禮貌', counter: '細細覺得波波好吵，不舒服。可是波波其實是在說「好好吃」。他算沒禮貌嗎？', ans: ['不算，他是在說好好吃', '還是算，因為細細不舒服', '要看他知不知道細細不舒服'] },
+      { id: 'rule', label: '不照規矩，就算沒禮貌', counter: '細細第一次去波波家，沒有人告訴她呼嚕村的規矩。不知道，也算沒禮貌嗎？', ans: ['不知道，就不算', '還是算，可是可以原諒', '應該有人先告訴她'] },
+      { id: 'heart', label: '心裡不尊重別人，才算沒禮貌', counter: '可是，心裡想什麼，別人看不到。那要怎麼知道一個人有沒有禮貌？', ans: ['看他怎麼做', '去問他', '其實很難知道'], old: true }
     ],
     otherCounter: '如果有一件事，在呼嚕村算有禮貌，在悄悄村卻算沒禮貌呢？那它到底算不算？',
+    otherAns: ['在呼嚕村算，在悄悄村不算', '只能有一個答案', '要看在哪裡'],
     ruleStance: [
       { v: 'keep', l: '守住我的規則，因為它還是說得通' },
       { v: 'edit', l: '改一改，因為我想到例外了' },
@@ -205,16 +201,16 @@ window.ISLANDS.neighbor = {
   river: {
     opts: [
       { v: 'stop', l: '要請他們別再倒了，因為小河和魚都被弄髒了', say: '你分出來了：吃得大聲，只是不一樣；把小河弄髒，就會傷害到別人。' },
-      { v: 'keep', l: '要尊重，因為那是呼嚕村的老習慣', say: '老習慣，真的很重要。可是……如果你是住在下游的小魚，每天喝這樣的水呢？', counter: true },
+      { v: 'keep', l: '要尊重，因為那是呼嚕村的老習慣', short: '要尊重這個老習慣', say: '老習慣，真的很重要。可是……如果你是住在下游的小魚，每天喝這樣的水呢？', ask: '如果你是下游的小魚，每天喝這樣的水，你會怎麼想？', ans: ['好臭，我不想喝', '沒關係，我習慣了', '我想請他們別再倒了'], counter: true },
       { v: 'help', l: '一起想別的辦法，因為「請魚吃飯」的心意很好', say: '你把心意和方法分開了。請魚吃飯的心意，可以留下來；倒進河裡的方法，可以換一換。' },
-      { v: 'some', l: '要看情況，因為倒一點點，可能沒關係', say: '倒一點點……如果每一家都倒一點點呢？一百家、一千家呢？', counter: true, old: true }
+      { v: 'some', l: '要看情況，因為倒一點點，可能沒關係', short: '倒一點點沒關係', say: '倒一點點……如果每一家都倒一點點呢？一百家、一千家呢？', ask: '如果一百家、一千家，每一家都倒一點點，小河會怎麼樣？', ans: ['會變得好髒', '還是沒關係', '要看小河有多大'], counter: true, old: true }
     ],
     again: [
-      { v: 'stay', l: '我還是這樣想，因為老習慣也要被尊重' },
+      { v: 'stay', l: '對，我還是這樣想，因為老習慣也要被尊重' },
       { v: 'change', l: '我想改一下，因為小魚和下游的人也很重要' }
     ],
     againSome: [
-      { v: 'stay', l: '我還是這樣想，因為一點點真的不多' },
+      { v: 'stay', l: '對，我還是這樣想，因為一點點真的不多' },
       { v: 'change', l: '我想改一下，因為大家都倒一點點，就會變很多' }
     ],
     tell: [
@@ -435,18 +431,30 @@ window.ISLANDS.neighbor = {
         g.note(`誰的吃法錯了？我選「${ch.label}」：${r.l}。`);
         await g.sticker('reason');
 
-        await g.say(BV, '嗯。我想問你一個「如果」，看看你的理由會不會變。');
+        await g.say(BV, '嗯。我想問你一個「如果」。');
         const f = x.followups[r.v] || x.followups.other;
         if (f.man) await g.say('man', f.man);
         await g.say(BV, f.ask);
-        if (f.more && !g.young) await g.say(BV, f.more);
-        const st = await g.choose({ key: 'stance', prompt: '聽完阿橋的問題，你覺得呢？', opts: opt(ag(g, x.stances)) });
+        // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
+        const fa = await g.choose({ who: BV, prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
+        g.note(`阿橋問我：「${f.ask}」我說：${fa.l}。`);
+        await g.say(BV, `「${fa.l}」。嗯，我懂了。`);
+        if (!g.young && f.more) await g.say(BV, `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
+        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
+        await g.say(BV, `我們回到剛剛的兩張餐桌。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
+        await g.say(BV, g.young ? '想了剛剛那個問題以後，你還是這樣覺得嗎？還是想改一改？兩個都可以喔。'
+          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+        const st = await g.choose({
+          key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`,
+          opts: [{ v: 'stay', l: `對，我還是覺得「${ch.label}」` }, { v: 'change', l: '我想改一下我的想法' }]
+        });
         if (st.v === 'stay') {
+          const w = await g.choose({ prompt: '你為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……', ph: '因為……' } });
           await g.say(BV, '你想了一下，守住了，也說出了理由。');
-          g.note(`被阿橋追問之後，我守住原本的想法：${st.l}。`);
+          g.note(`被阿橋追問之後，我守住原本的想法「${ch.label}」：${w.l}。`);
           await g.sticker('hold');
         } else {
-          const nc = await g.choose({ prompt: '你想改成哪一個？', opts: ag(g, x.think.choices).map(o => ({ v: o.id, l: o.label })) });
+          const nc = await g.choose({ prompt: '你想改成什麼想法？', opts: ag(g, x.think.choices).map(o => ({ v: o.id, l: o.label })) });
           g.mem.choice = nc.v;
           const nr = await g.choose({
             prompt: '新的理由是？',
@@ -531,9 +539,17 @@ window.ISLANDS.neighbor = {
           other: { l: '我自己訂一條規則……', ph: '沒禮貌是……' }
         });
         g.emote(BV, '!');
-        await g.say(BV, rule.v === '__other' ? E.otherCounter : E.rules.find(o => o.id === rule.v).counter);
+        const ru = E.rules.find(o => o.id === rule.v);
+        const ctr = ru ? ru.counter : E.otherCounter;
+        await g.say(BV, ctr);
         g.emote('kid', '?');
-        const rs = await g.choose({ key: 'ruleStance', prompt: '你的規則，要怎麼辦？', opts: opt(ag(g, E.ruleStance)) });
+        const ra = await g.choose({ who: BV, prompt: ctr, opts: ru ? ru.ans : E.otherAns, other: { l: '我有別的想法……', ph: '我覺得……' } });
+        g.note(`阿橋問我：「${ctr}」我說：${ra.l}。`);
+        await g.say(BV, `「${ra.l}」。嗯，我懂了。`);
+        await g.say(BV, `我們回到你的規則。你剛剛說：「${rule.l}」。`);
+        await g.say(BV, g.young ? '想了剛剛那個問題以後，你還是這樣覺得嗎？還是想改一改？兩個都可以喔。'
+          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+        const rs = await g.choose({ key: 'ruleStance', prompt: `你還是覺得「${rule.l}」嗎？`, opts: opt(ag(g, E.ruleStance)) });
         let ruleText = rule.l;
         if (rs.v === 'edit') {
           const t = await g.write({ prompt: '把規則改一改：沒禮貌是……', ph: g.young ? '沒禮貌是……' : '沒禮貌是……，可是……', sayOut: true });
@@ -620,7 +636,14 @@ window.ISLANDS.neighbor = {
         await g.say('man', ro ? ro.say : '……嗯。……我在想……如果我是……下游的小魚。');
         let riverText = rv.l;
         if (ro && ro.counter) {
-          const ag2 = await g.choose({ prompt: '聽完了，你覺得呢？', opts: opt(ro.v === 'some' ? R.againSome : R.again) });
+          // 先讓孩子回答慢慢的問題，再接回剛剛的選擇，最後才問要不要改
+          const ra = await g.choose({ who: 'man', prompt: ro.ask, opts: ro.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
+          g.note(`慢慢問我：「${ro.ask}」我說：${ra.l}。`);
+          await g.say('man', `……「${ra.l}」。……嗯，我懂了。`);
+          await g.say('man', `……我們……回到剛剛的小河。……你剛剛說：「${rv.l}」。`);
+          await g.say('man', g.young ? '……想了……剛剛的問題……你還是……這樣覺得嗎？……還是想改一改？……兩個……都可以。'
+            : '……想了……剛剛的問題……你還是……這樣覺得嗎？……守住或改……都可以。……只要……說得出為什麼。');
+          const ag2 = await g.choose({ prompt: `你還是覺得「${ro.short}」嗎？`, opts: opt(ro.v === 'some' ? R.againSome : R.again) });
           riverText += ag2.v === 'stay' ? '。被追問之後，我還是這樣想' : '。被追問之後，我改成：要請他們別再倒，因為小魚和下游的人也很重要';
           if (ag2.v === 'stay') await g.say('man', '……你守住了。……那……我們一起……幫小魚……想個辦法？');
           else await g.say('man', '……嗯。……不一樣……可以尊重。……傷害人……要說出來。');
