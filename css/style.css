@@ -426,6 +426,11 @@ svg{max-width:100%}
 .notebook{max-width:820px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:24px}
 .notebook h2{margin:0 0 6px;font-family:var(--wen);font-size:28px}
 .notebook h3{font-family:var(--wen);font-size:22px;margin:10px 0 4px}
+/* 思考日記的分頁：黏在標題列下面，滑到哪裡都點得到 */
+.dtabs{position:sticky;top:var(--hud);z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:820px;margin:0 auto;padding:12px 16px 10px;background:var(--paper)}
+.dtab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border:2px solid var(--ink);border-radius:14px;background:var(--paper2);box-shadow:0 4px 0 var(--ink);color:var(--ink);text-decoration:none;font-family:var(--hun);font-size:18px;line-height:1.2}
+.dtab small{font-size:13px;color:var(--muted)}
+.dtab[aria-current=page]{background:var(--mustard);box-shadow:0 2px 0 var(--ink);transform:translateY(2px)}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:10px}
 .album .slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;background:var(--paper2);border:2px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);text-align:center}
 .album .slot span{width:84px}

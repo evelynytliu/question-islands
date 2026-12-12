@@ -302,7 +302,7 @@ const ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="#E3DACA" stroke="#2F2E38" stroke-width="1.5"/><path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="#2F2E38" stroke-width="1.5"/></svg>'
 };
-const stickerChip = () => `<button type="button" class="hb wide" data-go="diary" aria-label="貼紙簿，已收集 ${stickerCount()} 張"><span class="mini-stk">${A.sticker('reason')}</span><b>${stickerCount()}</b></button>`;
+const stickerChip = () => `<button type="button" class="hb wide" data-go="diary/stickers" aria-label="貼紙簿，已收集 ${stickerCount()} 張"><span class="mini-stk">${A.sticker('reason')}</span><b>${stickerCount()}</b></button>`;
 
 function toast(t) {
   const n = document.createElement('div'); n.className = 'toast'; n.textContent = t; n.setAttribute('role', 'status');
@@ -1404,18 +1404,26 @@ const K = { board, unboard, host, hostSay, pend, fx, speak, speakSeq, sayBtn, ar
 Object.keys(window.GAME_EXT || {}).forEach(k => { if (!GAMES[k]) GAMES[k] = window.GAME_EXT[k]; });
 
 /* ---------- 思考日記（貼紙簿 + 信 + 想過的事） ---------- */
-function diary() {
+// 思考日記分三頁：貼紙簿、徽章、日記（問題和回信＋想過的事），上面的分頁一點就到，不用一直往下滑
+const DIARY_TABS = [['stickers', '貼紙簿'], ['badges', '徽章'], ['notes', '思考日記']];
+function diary(tab) {
+  if (!DIARY_TABS.some(t => t[0] === tab)) tab = sessionStorage.getItem('wenhao-diary-tab') || 'stickers';
+  try { sessionStorage.setItem('wenhao-diary-tab', tab); } catch (e) { /* */ }
   const name = id => (I[id] || {}).name || id;
-  const ids = Object.keys(A.STICKERS).filter(k => !A.STICKERS[k].badge);
+  const ids = Object.keys(A.STICKERS).filter(k => !A.STICKERS[k].badge).sort((a, b) => !S.stickers[a] - !S.stickers[b]);   // 拿到的排前面
+  const got = ids.filter(k => S.stickers[k]).length;
   const badges = S.badges.map(id => Object.values(I).find(x => x.badge.id === id)).filter(Boolean);
+  const notes = S.questions.length + S.records.length;
+  const cnt = { stickers: `${got}/${ids.length}`, badges: badges.length, notes };
   app.innerHTML = `<main class="page">
     <header class="hud"><a class="hb" href="#map" aria-label="回群島地圖">${ICON.back}</a><div class="title"><b>我的思考日記</b></div><div class="hud-r">${stickerChip()}</div></header>
+    <nav class="dtabs" aria-label="思考日記分頁">${DIARY_TABS.map(([k, t]) => `<a href="#diary/${k}" class="dtab"${k === tab ? ' aria-current="page"' : ''}>${t}<small>${cnt[k]}</small></a>`).join('')}</nav>
     <div class="notebook">
-      <section><h2>想法貼紙簿</h2><p class="small">貼紙不是因為「選對」，是因為你用了一種想事情的方法。</p>
-        <div class="album">${ids.map(k => { const n = S.stickers[k] || 0, s = A.STICKERS[k]; return `<div class="slot${n ? '' : ' dim'}"><span>${A.sticker(k)}</span><b>${n ? s.n : '？？？'}</b>${n > 1 ? `<i>×${n}</i>` : ''}<small>${n ? s.why : '還沒拿到'}</small></div>`; }).join('')}</div></section>
-      <section><h2>徽章</h2><div class="row">${badges.length ? badges.map(x => `<div class="badge"><span>${A.sticker(x.badge.id)}</span><div><b>${esc(x.badge.name)}</b><br><span class="small">${esc(x.name)}</span></div><button type="button" class="btn" data-act="homecard" data-val="${x.id}">帶回家的問題單</button></div>`).join('') : '<p class="empty">還沒有徽章。走完一座島的四關，點亮第一座燈塔吧。</p>'}</div></section>
-      <section><h2>我的問題和回信</h2>${S.questions.length ? S.questions.map(q => `<div class="entry"><span class="when">${esc(q.date)} · ${esc(name(q.island))}</span><span class="hand big">「${esc(q.text)}」</span>${q.letter ? `<span class="small">阿卡的回信：${esc(q.letter)}</span>` : '<span class="small">回信還在路上。下次打開群島地圖就會收到。</span>'}</div>`).join('') : '<p class="empty">還沒有問題。每座島的最後一關，都可以留下一個今天還沒想完的問題。</p>'}</section>
-      <section><h2>我想過的事</h2>${S.records.length ? S.records.map(r => `<div class="entry"><span class="when">${esc(r.date)} · ${esc(name(r.island))} · ${esc(r.level || '')}</span>${(r.lines || []).map(t => `<span class="hand">${esc(t)}</span>`).join('')}</div>`).join('') : '<p class="empty">這裡會記下你選了什麼、為什麼，還有想法怎麼變。</p>'}</section>
+      ${tab === 'stickers' ? `<section><h2>想法貼紙簿</h2><p class="small">貼紙不是因為「選對」，是因為你用了一種想事情的方法。</p>
+        <div class="album">${ids.map(k => { const n = S.stickers[k] || 0, s = A.STICKERS[k]; return `<div class="slot${n ? '' : ' dim'}"><span>${A.sticker(k)}</span><b>${n ? s.n : '？？？'}</b>${n > 1 ? `<i>×${n}</i>` : ''}<small>${n ? s.why : '還沒拿到'}</small></div>`; }).join('')}</div></section>` : ''}
+      ${tab === 'badges' ? `<section><h2>徽章</h2><div class="row">${badges.length ? badges.map(x => `<div class="badge"><span>${A.sticker(x.badge.id)}</span><div><b>${esc(x.badge.name)}</b><br><span class="small">${esc(x.name)}</span></div><button type="button" class="btn" data-act="homecard" data-val="${x.id}">帶回家的問題單</button></div>`).join('') : '<p class="empty">還沒有徽章。走完一座島的四關，點亮第一座燈塔吧。</p>'}</div></section>` : ''}
+      ${tab === 'notes' ? `<section><h2>我的問題和回信</h2>${S.questions.length ? S.questions.map(q => `<div class="entry"><span class="when">${esc(q.date)} · ${esc(name(q.island))}</span><span class="hand big">「${esc(q.text)}」</span>${q.letter ? `<span class="small">阿卡的回信：${esc(q.letter)}</span>` : '<span class="small">回信還在路上。下次打開群島地圖就會收到。</span>'}</div>`).join('') : '<p class="empty">還沒有問題。每座島的最後一關，都可以留下一個今天還沒想完的問題。</p>'}</section>
+      <section><h2>我想過的事</h2>${S.records.length ? S.records.map(r => `<div class="entry"><span class="when">${esc(r.date)} · ${esc(name(r.island))} · ${esc(r.level || '')}</span>${(r.lines || []).map(t => `<span class="hand">${esc(t)}</span>`).join('')}</div>`).join('') : '<p class="empty">這裡會記下你選了什麼、為什麼，還有想法怎麼變。</p>'}</section>` : ''}
     </div></main>`;
 }
 
@@ -1505,7 +1513,7 @@ function route() {
   if (parts[0] === 'play' && I[parts[1]]) playScreen(parts[1], parts[2]);
   else if (parts[0] === 'isle' && I[parts[1]]) isleMap(parts[1]);
   else if (I[parts[0]]) { location.replace('#isle/' + parts[0]); return; }
-  else if (h === 'diary') diary();
+  else if (parts[0] === 'diary') diary(parts[1]);
   else if (h === 'adults') adults();
   else lobby();
   window.scrollTo(0, 0);
