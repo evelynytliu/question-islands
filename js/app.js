@@ -234,7 +234,7 @@ const SEAS = [
   { name: '第一片海域 · 思考工具', isles: [
     { no: 'No.01', n: '為什麼島', id: 'why', s: 'a', t: 'green', lm: 'mailbox', st: 'open' },
     { no: 'No.02', n: '真假島', id: 'zhenjia', s: 'b', t: 'coral', lm: 'magnifier', st: 'open' },
-    { n: '鏡子島', id: 'mirror', s: 'c' }, { n: '岔路島', id: 'fork', s: 'a' }] },
+    { no: 'No.03', n: '鏡子島', id: 'mirror', s: 'c', t: 'mirror-lilac', lm: 'mirror-glass', st: 'open' }, { n: '岔路島', id: 'fork', s: 'a' }] },
   { name: '第二片海域 · 東方智慧', isles: [
     { no: 'No.05', n: '好人島', id: 'haoren', s: 'c', t: 'yellow', lm: 'house', st: 'open' },
     { n: '約定島', id: 'promise', s: 'b' }, { n: '河流島', id: 'river', s: 'a' }, { n: '木匠島', id: 'carpenter', s: 'c' }] },
@@ -272,7 +272,7 @@ function isleHTML(x, stop) {
 function dueLetters() {
   // 孩子留下的問題，下次打開大地圖時會收到阿卡的回信
   S.questions.forEach((q, n) => {
-    if (q.due && !q.letter) { const L = I[q.island].myq.letters; q.letter = L[n % L.length]; q.unread = true; q.due = false; }
+    if (q.due && !q.letter) { const L = I[q.island] && I[q.island].myq && I[q.island].myq.letters; if (!L || !L.length) return; q.letter = L[n % L.length]; q.unread = true; q.due = false; }
   });
   save();
 }
