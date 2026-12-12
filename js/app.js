@@ -17,10 +17,10 @@ const blank = () => ({ age: 'young', music: true, sfx: true, voice: true, unlock
 const load = () => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return blank(); } };
 let pushTimer = null;
 const save = () => {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 沒有儲存空間也能玩 */ }
-  if (CLOUD.user && S.uid === CLOUD.user.id) { clearTimeout(pushTimer); pushTimer = setTimeout(() => CLOUD.push(S).catch(() => {}), 1200); }
+  curKid().data = S;
+  persist();
+  if (CLOUD.user && FAM.uid === CLOUD.user.id) { clearTimeout(pushTimer); pushTimer = setTimeout(() => CLOUD.push(famOut()).catch(() => {}), 1200); }
 };
-let S = load();
 
 // 兩份進度合在一起：關卡、貼紙、徽章、紀錄、問題都取聯集，不會因為換裝置而少掉
 const fresh = a => !Object.values(a.prog || {}).some(p => (p.done || []).length) && !Object.keys(a.stickers || {}).length && !(a.records || []).length;
@@ -51,6 +51,71 @@ function merge(a, b) {
   });
   o.questions = [...qs.values()];
   return o;
+}
+
+/* ---------- 家裡的孩子：一個大人帳號，底下好幾個孩子，各自有自己的進度 ----------
+   存法：{ cur: 現在在玩的孩子, kids: [{ id, name, av: 動物頭像, data: 那個孩子的遊戲進度 }], gone: 刪掉的孩子 id }
+   S 永遠是「現在這個孩子」的進度，其他程式照舊用 S。 */
+const FKEY = 'wenhao-family-v1';
+const AVS = (() => {
+  const E = '<circle cx="25" cy="36" r="2.6" fill="#2F2E38" stroke="none"/><circle cx="39" cy="36" r="2.6" fill="#2F2E38" stroke="none"/>';
+  const CH = '<circle cx="19" cy="43" r="3.2" fill="#E9A08A" stroke="none" opacity=".7"/><circle cx="45" cy="43" r="3.2" fill="#E9A08A" stroke="none" opacity=".7"/>';
+  const SM = '<path d="M28.5 44.5 Q32 47.5 35.5 44.5" fill="none"/>';
+  return {
+    fox: ['小狐狸', '<path d="M15 28 L14 8 L29 19 Z" fill="#D9826A"/><path d="M49 28 L50 8 L35 19 Z" fill="#D9826A"/><circle cx="32" cy="36" r="20" fill="#D9826A"/><ellipse cx="32" cy="45" rx="11" ry="7.5" fill="#FBF7EE"/>' + E + '<circle cx="32" cy="42" r="2.6" fill="#2F2E38" stroke="none"/>'],
+    cat: ['小貓', '<path d="M15 27 L17 11 L28 19 Z" fill="#E9C15F"/><path d="M49 27 L47 11 L36 19 Z" fill="#E9C15F"/><circle cx="32" cy="36" r="20" fill="#E9C15F"/>' + E + CH + '<path d="M30 41 H34 L32 43.5 Z" fill="#D9826A" stroke-width="1.6"/><path d="M32 43.5 Q30 46.5 27.5 45 M32 43.5 Q34 46.5 36.5 45 M11 39 H19 M11 44.5 L19 42.5 M53 39 H45 M53 44.5 L45 42.5" fill="none" stroke-width="1.8"/>'],
+    rabbit: ['小兔子', '<ellipse cx="24" cy="15" rx="5.5" ry="13" fill="#FBF7EE"/><ellipse cx="40" cy="15" rx="5.5" ry="13" fill="#FBF7EE"/><ellipse cx="24" cy="16" rx="2.4" ry="8" fill="#E9A08A" stroke="none"/><ellipse cx="40" cy="16" rx="2.4" ry="8" fill="#E9A08A" stroke="none"/><circle cx="32" cy="38" r="19" fill="#FBF7EE"/>' + E + CH + '<path d="M30 41.5 H34 L32 44 Z" fill="#D9826A" stroke-width="1.6"/>' + SM],
+    bear: ['小熊', '<circle cx="16" cy="21" r="7.5" fill="#C9AE86"/><circle cx="48" cy="21" r="7.5" fill="#C9AE86"/><circle cx="16" cy="21" r="3.4" fill="#F1DDB0" stroke="none"/><circle cx="48" cy="21" r="3.4" fill="#F1DDB0" stroke="none"/><circle cx="32" cy="36" r="20" fill="#C9AE86"/><ellipse cx="32" cy="44" rx="9" ry="6.5" fill="#F1DDB0"/>' + E + '<ellipse cx="32" cy="41.5" rx="3" ry="2.2" fill="#2F2E38" stroke="none"/>'],
+    frog: ['小青蛙', '<ellipse cx="32" cy="40" rx="23" ry="17" fill="#7FAE8A"/><circle cx="21" cy="24" r="8.5" fill="#7FAE8A"/><circle cx="43" cy="24" r="8.5" fill="#7FAE8A"/><circle cx="21" cy="24" r="5" fill="#FBF7EE"/><circle cx="43" cy="24" r="5" fill="#FBF7EE"/><circle cx="21" cy="24.5" r="2.4" fill="#2F2E38" stroke="none"/><circle cx="43" cy="24.5" r="2.4" fill="#2F2E38" stroke="none"/>' + CH + '<path d="M22 42 Q32 50 42 42" fill="none"/>'],
+    penguin: ['小企鵝', '<circle cx="32" cy="36" r="20" fill="#2F2E38"/><circle cx="25" cy="38" r="9" fill="#FBF7EE" stroke="none"/><circle cx="39" cy="38" r="9" fill="#FBF7EE" stroke="none"/><ellipse cx="32" cy="45" rx="13" ry="8" fill="#FBF7EE" stroke="none"/><circle cx="25" cy="36.5" r="2.6" fill="#2F2E38" stroke="none"/><circle cx="39" cy="36.5" r="2.6" fill="#2F2E38" stroke="none"/>' + CH + '<path d="M28 42 H36 L32 47 Z" fill="#E9C15F" stroke-width="1.8"/>'],
+    owl: ['貓頭鷹', '<path d="M14 23 L15 8 L26 17 Z" fill="#C9AE86"/><path d="M50 23 L49 8 L38 17 Z" fill="#C9AE86"/><circle cx="32" cy="36" r="20" fill="#C9AE86"/><circle cx="24" cy="34" r="8" fill="#FBF7EE"/><circle cx="40" cy="34" r="8" fill="#FBF7EE"/><circle cx="24" cy="34.5" r="3.3" fill="#2F2E38" stroke="none"/><circle cx="40" cy="34.5" r="3.3" fill="#2F2E38" stroke="none"/><path d="M29 42 H35 L32 47.5 Z" fill="#E9C15F" stroke-width="1.8"/>'],
+    whale: ['小鯨魚', '<path d="M32 16 V9 M32 10 Q27 4 22 7 M32 10 Q37 4 42 7" fill="none"/><circle cx="32" cy="37" r="20" fill="#A9D8D3"/><ellipse cx="32" cy="47" rx="13" ry="6.5" fill="#FBF7EE" stroke="none"/>' + E + CH + SM],
+  };
+})();
+const AV_IDS = Object.keys(AVS);
+const avatar = av => `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#2F2E38" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${(AVS[av] || AVS.fox)[1]}</g></svg>`;
+const kidName = k => (k && k.name) || (AVS[k && k.av] || AVS.fox)[0];
+// 舊版只有一份進度：變成家裡的第一個孩子（id 固定 k0，這樣跟雲端上的舊存檔會合在一起，不會多出一個孩子）
+const asFam = d => !d ? null : d.kids ? d : { v: 2, cur: 'k0', gone: [], kids: [{ id: 'k0', name: '', av: 'fox', data: d }] };
+function loadFam() {
+  let f = null;
+  try { f = JSON.parse(localStorage.getItem(FKEY) || 'null'); } catch (e) { /* */ }
+  if (!f || !f.kids || !f.kids.length) { const old = load(); f = asFam(old); f.uid = old.uid || null; }
+  return tidyFam(f);
+}
+function tidyFam(f) {
+  f.gone = f.gone || [];
+  f.kids.forEach(k => { k.data = Object.assign(blank(), k.data); if (!AVS[k.av]) k.av = 'fox'; });
+  if (!f.kids.some(k => k.id === f.cur)) f.cur = f.kids[0].id;
+  return f;
+}
+let FAM = loadFam();
+const kidOf = id => FAM.kids.find(k => k.id === id);
+const curKid = () => kidOf(FAM.cur) || FAM.kids[0];
+let S = curKid().data;
+const famOut = () => ({ v: 2, cur: FAM.cur, gone: FAM.gone, kids: FAM.kids.map(k => ({ id: k.id, name: k.name, av: k.av, data: k.data })) });
+function persist() { try { localStorage.setItem(FKEY, JSON.stringify(Object.assign(famOut(), { uid: FAM.uid || null }))); } catch (e) { /* 沒有儲存空間也能玩 */ } }
+// 兩台裝置的家人合在一起：同一個孩子（同 id）的進度用 merge 合併；只在這台、還沒玩過也沒取名的空白孩子丟掉
+function mergeFam(a, b) {
+  if (!b) return a;
+  const gone = [...new Set([...(a.gone || []), ...(b.gone || [])])];
+  const ids = [...new Set([...a.kids.map(k => k.id), ...b.kids.map(k => k.id)])].filter(id => !gone.includes(id));
+  let kids = ids.map(id => {
+    const x = a.kids.find(k => k.id === id), y = b.kids.find(k => k.id === id);
+    if (!x) return { id, name: y.name, av: y.av, data: Object.assign(blank(), y.data) };
+    if (!y) return x;
+    return { id, name: x.name || y.name, av: x.name || !y.name ? x.av : y.av, data: merge(x.data, y.data) };
+  });
+  const remote = new Set(b.kids.map(k => k.id));
+  const kept = kids.filter(k => remote.has(k.id) || k.name || !fresh(k.data));
+  if (kept.length) kids = kept;
+  if (!kids.length) kids = [{ id: 'k0', name: '', av: 'fox', data: blank() }];
+  return tidyFam({ v: 2, uid: a.uid, cur: kids.some(k => k.id === a.cur) ? a.cur : kids[0].id, gone, kids });
+}
+function useKid(id) {
+  if (!kidOf(id)) return;
+  save(); FAM.cur = id; S = curKid().data; save();
+  SND.music(S.music); stopSpeech();
 }
 const young = () => S.age === 'young';
 const prog = id => S.prog[id] || (S.prog[id] = { done: [], plays: 0, mem: {}, seen: false });
@@ -333,7 +398,7 @@ function lobby() {
       <div class="brand"><div class="seal" aria-hidden="true">問</div><h1>問號群島</h1></div>
       <div class="hud-r">${stickerChip()}
         <button type="button" class="hb${unread ? ' has' : ''}" data-act="letter" aria-label="信箱${unread ? `，有 ${unread} 封新信` : ''}">${ICON.mail}${unread ? `<i class="dot">${unread}</i>` : ''}</button>
-        ${cloudBtn()}<button type="button" class="hb" data-act="settings" aria-label="設定">${ICON.gear}</button></div>
+        ${kidBtn()}<button type="button" class="hb" data-act="settings" aria-label="設定">${ICON.gear}</button></div>
     </header>
     <div class="ocean" id="ocean">
       ${SEAS.map(s => `<section class="seaband"><h2 class="ribbon">${s.name}</h2><div class="isles">${s.isles.map(z => isleHTML(z, stop)).join('')}</div></section>`).join('')}
@@ -377,7 +442,7 @@ function settings() {
     ${tog('music', '背景音樂')}${tog('sfx', '音效')}${tog('voice', '朗讀台詞', '目前是瀏覽器內建語音，之後換成真人錄音')}
     ${tog('unlockAll', '全部關卡打開', '試玩用：不用照順序玩')}
     <div class="row"><a class="btn ghost" href="#adults" data-close>大人專區</a>
-    <button type="button" class="btn ghost" id="reset">${resetArmed ? '再按一次，確定清除' : '清除進度'}</button></div>
+    <button type="button" class="btn ghost" id="reset">${resetArmed ? '再按一次，確定清除' : `清除${esc(kidName(curKid()))}的進度`}</button></div>
     <div class="acct-row">${acctLine()}</div>
     <div class="row center"><button type="button" class="btn coral big" data-close>好了</button></div>`, 'set-m');
   m.addEventListener('change', e => {
@@ -393,7 +458,7 @@ function settings() {
     if (e.target.closest('[data-act="account"]')) { fx('tap'); accountModal(); return; }
     if (e.target.closest('#reset')) {
       if (!resetArmed) { resetArmed = true; e.target.closest('#reset').textContent = '再按一次，確定清除'; return; }
-      resetArmed = false; const keep = { age: S.age, music: S.music, sfx: S.sfx, voice: S.voice, uid: S.uid };
+      resetArmed = false; const keep = { age: S.age, music: S.music, sfx: S.sfx, voice: S.voice };
       S = Object.assign(blank(), keep); save(); m.remove(); toast('進度清除了。'); route();
     }
   });
@@ -409,6 +474,12 @@ function cloudBtn() {
   const st = !u ? 'out' : CLOUD.state === 'ok' ? 'ok' : CLOUD.state === 'syncing' ? 'busy' : CLOUD.state === 'error' || CLOUD.state === 'notable' ? 'bad' : 'busy';
   const label = !u ? '雲端存檔，還沒登入' : `雲端存檔，${CLOUD.name()}${st === 'ok' ? '，已同步' : st === 'bad' ? '，同步出問題' : '，同步中'}`;
   return `<button type="button" class="hb cloud ${st}" data-act="account" aria-label="${esc(label)}">${av ? `<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">` : CLOUD_ICON}<i class="cdot" aria-hidden="true"></i></button>`;
+}
+// 標題列右邊：現在在玩的孩子的頭像，點一下換人（像兒童 app 的「誰在看？」）；小圓點是雲端同步狀態
+function kidBtn() {
+  const k = curKid(), u = CLOUD.configured && CLOUD.user;
+  const st = !u ? 'out' : CLOUD.state === 'ok' ? 'ok' : CLOUD.state === 'error' || CLOUD.state === 'notable' ? 'bad' : 'busy';
+  return `<button type="button" class="hb cloud kid ${st}" data-act="kids" aria-label="現在是${esc(kidName(k))}在玩，點一下換人">${avatar(k.av)}<span class="kn">${esc(kidName(k))}</span><i class="cdot" aria-hidden="true"></i></button>`;
 }
 function acctLine() {
   if (!CLOUD.configured) return '<p class="small">進度只存在這個瀏覽器。</p>';
@@ -426,10 +497,10 @@ function accountModal() {
   if (!CLOUD.configured) { toast('這個版本沒有雲端存檔，進度存在這個瀏覽器。'); return; }
   const u = CLOUD.user;
   const body = u ? `<div class="who">${CLOUD.avatar() ? `<img src="${esc(CLOUD.avatar())}" alt="" referrerpolicy="no-referrer">` : CLOUD_ICON}<div><b>${esc(CLOUD.name())}</b><span class="small" id="syncst">${esc(syncText())}</span></div></div>
-      <p>這個帳號的貼紙、過關進度、思考日記都會存到雲端。換手機、平板，用同一個 Google 帳號登入就能接著玩。</p>
+      <p>家裡每個孩子的貼紙、過關進度、思考日記都會存到這個帳號。換手機、平板，用同一個 Google 帳號登入就能接著玩；孩子之間點右上角的頭像就能切換，不用換帳號。</p>
       <div class="row center"><a class="btn ghost" href="#adults" data-close>看遊玩紀錄</a><button type="button" class="btn ghost" id="signout">登出</button></div>`
     : CLOUD.framed ? `<p>這裡是試玩預覽，不能登入。請用正式網址開啟遊戲，就可以用 Google 登入、把進度存到雲端。</p>${CLOUD_SITE ? `<p class="small">${esc(CLOUD_SITE)}</p>` : ''}`
-    : `<p>請大人用 Google 帳號登入。登入後，孩子的貼紙、過關進度和思考日記會存到雲端，換裝置也能接著玩，大人專區也看得到每一次的遊玩紀錄。</p>
+    : `<p>請大人用 Google 帳號登入。一個帳號就夠全家用：每個孩子的貼紙、過關進度和思考日記都會分開存到雲端，換裝置也能接著玩，大人專區也看得到每一次的遊玩紀錄。</p>
       <p class="small">只會存遊戲裡的進度和孩子寫下的想法，不會公開，只有登入的這個帳號看得到。</p>
       ${CLOUD.state === 'error' ? `<p class="small warn">${esc(CLOUD.error)}</p>` : ''}
       <div class="row center"><button type="button" class="btn coral big gbtn" id="signin">${G_ICON} 用 Google 登入</button></div>`;
@@ -447,12 +518,14 @@ async function syncAfterSignin() {
   try {
     CLOUD.state = 'syncing'; refreshChrome();
     const remote = await CLOUD.pull();
-    const keep = { age: S.age, music: S.music, sfx: S.sfx, voice: S.voice };
-    if (S.uid && S.uid !== u.id) S = Object.assign(blank(), keep, remote ? remote.data : {}, keep);   // 換了另一個帳號：不帶上一個人的進度
-    else S = merge(S, remote && remote.data);
-    S.uid = u.id;
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* */ }
-    await CLOUD.push(S);
+    const rf = asFam(remote && remote.data);
+    const keep = { music: S.music, sfx: S.sfx, voice: S.voice };
+    // 換了另一個帳號：不帶上一個帳號的孩子和進度
+    if (FAM.uid && FAM.uid !== u.id) FAM = tidyFam(rf ? JSON.parse(JSON.stringify(rf)) : { cur: 'k0', kids: [{ id: 'k0', name: '', av: 'fox', data: Object.assign(blank(), keep) }] });
+    else FAM = mergeFam(FAM, rf);
+    FAM.uid = u.id; S = curKid().data;
+    persist();
+    await CLOUD.push(famOut());
     await CLOUD.flush();
     toast(remote ? `歡迎回來！進度已經跟雲端同步。` : '登入了！以後的進度都會存到雲端。');
   } catch (e) { /* 狀態已經顯示在雲朵按鈕上 */ }
@@ -462,7 +535,7 @@ async function syncAfterSignin() {
 function refreshChrome(rerender) {
   const scr = document.body.dataset.screen;
   if (rerender && scr !== 'play' && !document.querySelector('.modal')) { route(); return; }
-  document.querySelectorAll('.hb.cloud').forEach(b => { b.outerHTML = cloudBtn(); });
+  document.querySelectorAll('.hb.cloud').forEach(b => { b.outerHTML = b.classList.contains('kid') ? kidBtn() : cloudBtn(); });
   const st = $('syncst'); if (st) st.textContent = syncText();
   const ar = document.querySelector('.acct-row'); if (ar) ar.innerHTML = acctLine();
   if (scr === 'adults') { const c = $('cloudrec'); if (c && !c.dataset.loaded) loadPlays(); }
@@ -471,7 +544,69 @@ CLOUD.onChange(ev => {
   if (ev === 'signin') syncAfterSignin();
   else refreshChrome(ev === 'signout');
 });
-window.addEventListener('pagehide', () => { if (pushTimer && CLOUD.user) { clearTimeout(pushTimer); CLOUD.push(S).catch(() => {}); } });
+window.addEventListener('pagehide', () => { if (pushTimer && CLOUD.user) { clearTimeout(pushTimer); CLOUD.push(famOut()).catch(() => {}); } });
+
+/* ---------- 誰要玩？選孩子、新增、編輯 ---------- */
+let kidsManage = false;
+function kidsModal(atStart) {
+  const ageTxt = k => k.data.age === 'old' ? '10–13 歲' : '7–9 歲';
+  const m = modal(`<h3>${kidsManage ? '要改哪一位？' : '誰要玩？'}</h3>
+    <div class="kids">${FAM.kids.map(k => `<button type="button" class="kid-t${k.id === FAM.cur && !kidsManage ? ' on' : ''}" data-kid="${k.id}">
+      <span class="ava">${avatar(k.av)}${kidsManage ? '<i class="pen" aria-hidden="true">✎</i>' : ''}</span><b>${esc(kidName(k))}</b><small>${ageTxt(k)}</small></button>`).join('')}
+      ${kidsManage ? '' : `<button type="button" class="kid-t add" data-kid="+"><span class="ava">＋</span><b>新增孩子</b><small>兄弟姊妹各玩各的</small></button>`}</div>
+    <div class="row center"><button type="button" class="btn ghost" id="kmanage">${kidsManage ? '改好了' : '大人：編輯孩子'}</button>${atStart ? '' : '<button type="button" class="btn ghost" data-close>不換</button>'}</div>`, 'kids-m');
+  m.addEventListener('click', e => {
+    if (e.target.closest('#kmanage')) { fx('tap'); kidsManage = !kidsManage; kidsModal(atStart); return; }
+    const t = e.target.closest('[data-kid]'); if (!t) return;
+    fx('tap');
+    const id = t.dataset.kid;
+    if (id === '+') { kidForm(null); return; }
+    if (kidsManage) { kidForm(id); return; }
+    const was = FAM.cur;
+    useKid(id); m.remove();
+    if (id !== was) { route(); toast(`嗨，${kidName(curKid())}！換你玩囉。`); }
+  });
+}
+function kidForm(id) {
+  const k = id ? kidOf(id) : null;
+  const used = FAM.kids.map(x => x.av);
+  let av = k ? k.av : (AV_IDS.find(a => !used.includes(a)) || AV_IDS[0]);
+  let age = k ? k.data.age : 'young', delArmed = false;
+  const m = modal(`<h3>${k ? '編輯' : '新增孩子'}</h3>
+    <p class="small">選一個動物頭像</p>
+    <div class="avs" role="group" aria-label="頭像">${AV_IDS.map(a => `<button type="button" class="av" data-av="${a}" aria-label="${AVS[a][0]}" aria-pressed="${a === av}">${avatar(a)}</button>`).join('')}</div>
+    <label class="fld"><span class="small">名字（可以不填，就用動物的名字）</span><input id="kname" maxlength="8" autocomplete="off" placeholder="${AVS[av][0]}" value="${esc(k ? k.name : '')}"></label>
+    <div class="seg" role="group" aria-label="年齡">
+      <button type="button" aria-pressed="${age === 'young'}" data-kage="young">小小思考家<small>7–9 歲</small></button>
+      <button type="button" aria-pressed="${age === 'old'}" data-kage="old">思考探險家<small>10–13 歲</small></button>
+    </div>
+    <div class="row center">${k && FAM.kids.length > 1 ? '<button type="button" class="btn ghost" id="kdel">刪除這位孩子</button>' : ''}
+      <button type="button" class="btn ghost" id="kback">取消</button><button type="button" class="btn coral big" id="kok">${k ? '好了' : '加好了'}</button></div>`, 'kidf-m');
+  m.addEventListener('click', e => {
+    const a = e.target.closest('[data-av]');
+    if (a) { fx('tap'); av = a.dataset.av; m.querySelectorAll('[data-av]').forEach(b => b.setAttribute('aria-pressed', b === a)); $('kname').placeholder = AVS[av][0]; return; }
+    const g = e.target.closest('[data-kage]');
+    if (g) { fx('tap'); age = g.dataset.kage; m.querySelectorAll('[data-kage]').forEach(b => b.setAttribute('aria-pressed', b === g)); return; }
+    if (e.target.closest('#kback')) { fx('tap'); kidsModal(); return; }
+    if (e.target.closest('#kdel')) {
+      fx('tap');
+      if (!delArmed) { delArmed = true; e.target.closest('#kdel').textContent = `再按一次：${kidName(k)}的貼紙和進度都會刪掉`; return; }
+      save();
+      FAM.gone.push(k.id); FAM.kids = FAM.kids.filter(x => x.id !== k.id);
+      if (FAM.cur === k.id) FAM.cur = FAM.kids[0].id;
+      S = curKid().data; save(); kidsManage = false; route(); toast('刪掉了。');
+      return;
+    }
+    if (e.target.closest('#kok')) {
+      fx('tap');
+      const name = $('kname').value.trim().slice(0, 8);
+      if (k) { k.name = name; k.av = av; k.data.age = age; if (k.id === FAM.cur) S.age = age; save(); kidsManage = false; kidsModal(); return; }
+      const nk = { id: 'k' + Math.random().toString(36).slice(2, 8), name, av, data: Object.assign(blank(), { age, music: S.music, sfx: S.sfx, voice: S.voice, unlockAll: S.unlockAll }) };
+      FAM.kids.push(nk); useKid(nk.id); m.remove(); route(); toast(`歡迎${kidName(nk)}上船！`);
+    }
+  });
+  m.querySelector('#kname').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); m.querySelector('#kok').click(); } });
+}
 
 /* ---------- 島內地圖：關卡路線 ---------- */
 const curve = (a, b) => { const my = (a[1] + b[1]) / 2; return `C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}`; };
@@ -602,7 +737,7 @@ async function run(R, x, l) {
     p.plays++;
     if (R.log.length) S.records.unshift({ island: R.id, level: l.name, date: today(), age: S.age, lines: R.log, t: Date.now() });
     save();
-    CLOUD.logPlay({ island: R.id, level_id: l.id, level_name: l.name, age: S.age, lines: R.log, stickers: R.got || [] });
+    CLOUD.logPlay({ kid: FAM.cur, island: R.id, level_id: l.id, level_name: l.name, age: S.age, lines: R.log, stickers: R.got || [] });
     complete(R, x, l);
   } catch (e) {
     if (e !== ABORT) { console.error(e); toast('出了一點問題，回到島上地圖。'); location.hash = 'isle/' + R.id; }
@@ -1318,12 +1453,20 @@ async function loadPlays() {
   let rows = [];
   try { rows = await CLOUD.plays(80); } catch (e) { box.innerHTML = `<p class="small warn">${esc(CLOUD.error || '讀不到雲端紀錄。')}</p>`; return; }
   const when = t => { const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  const n = rows.length, days = new Set(rows.map(r => new Date(r.played_at).toDateString())).size;
-  box.innerHTML = `<p class="small">登入帳號：${esc(CLOUD.name())} · 最近 ${n} 次遊玩、${days} 天。清除遊戲進度不會刪掉這裡的紀錄。</p>` +
-    (n ? rows.map(r => `<div class="entry"><span class="when">${esc(when(r.played_at))} · ${esc((I[r.island] || {}).name || r.island)} · ${esc(r.level_name || r.level_id)}${r.age ? ` · ${r.age === 'old' ? '10–13 歲版' : '7–9 歲版'}` : ''}</span>
+  const who = r => { const k = r.kid && kidOf(r.kid); return k ? kidName(k) : FAM.kids.length > 1 ? '' : kidName(FAM.kids[0]); };
+  const many = FAM.kids.length > 1;
+  const draw = pick => {
+    const list = pick ? rows.filter(r => r.kid === pick) : rows;
+    const n = list.length, days = new Set(list.map(r => new Date(r.played_at).toDateString())).size;
+    box.innerHTML = `<p class="small">登入帳號：${esc(CLOUD.name())} · 最近 ${n} 次遊玩、${days} 天。清除遊戲進度不會刪掉這裡的紀錄。</p>` +
+    (many ? `<div class="kfilter" role="group" aria-label="看哪個孩子的紀錄"><button type="button" data-pick="" aria-pressed="${!pick}">全部</button>${FAM.kids.map(k => `<button type="button" data-pick="${k.id}" aria-pressed="${pick === k.id}">${avatar(k.av)}${esc(kidName(k))}</button>`).join('')}</div>` : '') +
+    (n ? list.map(r => `<div class="entry"><span class="when">${esc(when(r.played_at))}${many && who(r) ? ` · <b>${esc(who(r))}</b>` : ''} · ${esc((I[r.island] || {}).name || r.island)} · ${esc(r.level_name || r.level_id)}${r.age ? ` · ${r.age === 'old' ? '10–13 歲版' : '7–9 歲版'}` : ''}</span>
       ${(r.lines || []).map(t => `<span class="hand">${esc(t)}</span>`).join('')}
       ${(r.stickers || []).length ? `<span class="small">拿到：${r.stickers.map(k => esc((A.STICKERS[k] || {}).n || k)).join('、')}</span>` : ''}</div>`).join('')
     : '<p class="empty">還沒有紀錄。玩完一關就會出現在這裡。</p>');
+  };
+  draw('');
+  box.onclick = e => { const b = e.target.closest('[data-pick]'); if (b) { fx('tap'); draw(b.dataset.pick); } };
 }
 
 /* ---------- 點擊 ---------- */
@@ -1339,7 +1482,8 @@ const ACT = {
   node(lid) { const id = (location.hash.match(/isle\/(\w+)/) || [])[1]; if (id) nodeSheet(id, lid); },
   intro() { const id = (location.hash.match(/isle\/(\w+)/) || [])[1]; if (id) missionCard(I[id]); },
   homecard(id) { if (I[id]) takeHome(I[id]); },
-  account: accountModal
+  account: accountModal,
+  kids: () => { kidsManage = false; kidsModal(); }
 };
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act],[data-go]');
@@ -1367,6 +1511,6 @@ function route() {
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
-const start = () => { route(); CLOUD.start(); };
+const start = () => { route(); if (FAM.kids.length > 1 && document.body.dataset.screen === 'map') kidsModal(true); CLOUD.start(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();
 }

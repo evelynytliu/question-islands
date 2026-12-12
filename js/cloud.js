@@ -1,5 +1,5 @@
 /* 問號群島 · 雲端存檔（Supabase + Google 登入）
-   做法跟 kiddolens 一樣：大人用 Google 登入，進度存在 wenhao_saves，每玩完一關在 wenhao_plays 記一筆。
+   做法跟 kiddolens 一樣：大人用 Google 登入，全家孩子的進度存在 wenhao_saves 同一筆（data.kids），每玩完一關在 wenhao_plays 記一筆（kid 欄位記是哪個孩子）。
    沒設定 js/config.js、或開在別的網頁框框裡（例如 Claude 的試玩預覽），就只存在這個瀏覽器。 */
 window.CLOUD = (() => {
   const cfg = window.WENHAO_CLOUD || {};
@@ -107,6 +107,16 @@ window.CLOUD = (() => {
     C.lastSync = new Date(); set('ok');
   };
 
+  // wenhao_plays 的 kid 欄位（哪個孩子玩的）：資料表還沒加這欄時，先不送 kid，紀錄照樣存
+  let kidCol = true;
+  const noKid = e => e && /kid/.test(e.message || '') && (e.code === 'PGRST204' || e.code === '42703' || /column/i.test(e.message || ''));
+  const strip = rows => rows.map(r => { const o = Object.assign({}, r); delete o.kid; return o; });
+  async function insertPlays(rows) {
+    let { error } = await sb.from('wenhao_plays').insert(kidCol ? rows : strip(rows));
+    if (error && kidCol && noKid(error)) { kidCol = false; ({ error } = await sb.from('wenhao_plays').insert(strip(rows))); }
+    return error;
+  }
+
   const queue = () => { try { return JSON.parse(localStorage.getItem(PENDING) || '[]'); } catch (e) { return []; } };
   const setQueue = q => { try { localStorage.setItem(PENDING, JSON.stringify(q.slice(-200))); } catch (e) { /* */ } };
 
@@ -115,19 +125,21 @@ window.CLOUD = (() => {
     const row = Object.assign({ played_at: new Date().toISOString() }, rec);
     if (!configured) return;
     if (!user) { setQueue(queue().concat(row)); return; }
-    const { error } = await sb.from('wenhao_plays').insert(row);
+    const error = await insertPlays([row]);
     if (error) { setQueue(queue().concat(row)); console.error(error); }
   };
 
   C.flush = async () => {
     const q = queue(); if (!user || !q.length) return;
-    const { error } = await sb.from('wenhao_plays').insert(q);
+    const error = await insertPlays(q);
     if (!error) setQueue([]); else console.error(error);
   };
 
   C.plays = async (limit = 60) => {
     if (!user) return [];
-    const { data, error } = await sb.from('wenhao_plays').select('island, level_id, level_name, age, lines, stickers, played_at').order('played_at', { ascending: false }).limit(limit);
+    const cols = 'island, level_id, level_name, age, lines, stickers, played_at';
+    let { data, error } = await sb.from('wenhao_plays').select((kidCol ? 'kid, ' : '') + cols).order('played_at', { ascending: false }).limit(limit);
+    if (error && kidCol && noKid(error)) { kidCol = false; ({ data, error } = await sb.from('wenhao_plays').select(cols).order('played_at', { ascending: false }).limit(limit)); }
     if (error) fail(error);
     return data || [];
   };

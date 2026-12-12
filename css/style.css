@@ -552,6 +552,31 @@ svg{max-width:100%}
 .hb.cloud.busy .cdot{background:var(--mustard)}
 .hb.cloud.bad .cdot{background:var(--stamp)}
 .hb.cloud.out .cdot{display:none}
+/* 孩子頭像按鈕（標題列）和「誰要玩？」 */
+.hb.kid{padding:0 6px 0 4px;gap:6px}
+.hb.kid svg{width:34px;height:34px}
+.hb.kid .kn{font-family:var(--hun);font-size:15px;max-width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.kid-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border:2px solid var(--ink);border-radius:18px;background:var(--paper2);box-shadow:0 4px 0 var(--ink);cursor:pointer;font:inherit;color:var(--ink)}
+.kid-t:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.kid-t.on{background:var(--mustard)}
+.kid-t .ava{position:relative;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.kid-t .ava svg{width:76px;height:76px}
+.kid-t.add .ava{border-style:dashed;font-size:40px;font-family:var(--hun);color:var(--muted)}
+.kid-t b{font-family:var(--wen);font-size:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kid-t small{font-size:13px;color:var(--muted)}
+.kid-t .pen{position:absolute;right:-4px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:15px}
+.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.avs .av{aspect-ratio:1;border:2px solid var(--ink);border-radius:16px;background:var(--paper2);cursor:pointer;padding:4px;box-shadow:0 3px 0 var(--ink)}
+.avs .av svg{width:100%;height:100%}
+.avs .av[aria-pressed=true]{background:var(--mustard);outline:3px solid var(--coral);outline-offset:2px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld input{min-height:52px;padding:0 14px;border:2px solid var(--ink);border-radius:14px;background:var(--paper2);font:20px var(--wen);color:var(--ink)}
+.kfilter{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.kfilter button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:20px;background:var(--paper2);font:16px var(--hun);cursor:pointer}
+.kfilter button svg{width:26px;height:26px}
+.kfilter button[aria-pressed=true]{background:var(--mustard)}
+@media (max-width:480px){ .hb.kid .kn{display:none} .hb.kid{padding:0 3px} .hb.kid svg{width:32px;height:32px} .kids{grid-template-columns:1fr 1fr} }
 .btn.gbtn svg,.btn.ghost svg{width:18px;height:18px;flex:none}
 .acct-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0}
 .acct-row p{margin:0;flex:1 1 200px}

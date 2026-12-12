@@ -21,6 +21,8 @@ create table if not exists public.wenhao_plays (
   stickers   jsonb not null default '[]'::jsonb,
   played_at  timestamptz not null default now()
 );
+-- 一個帳號底下有好幾個孩子：記下這一筆是哪個孩子玩的（遊戲裡孩子的 id）
+alter table public.wenhao_plays add column if not exists kid text;
 create index if not exists wenhao_plays_user_time on public.wenhao_plays (user_id, played_at desc);
 
 -- 3. 只能讀寫自己的資料
