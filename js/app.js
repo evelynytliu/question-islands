@@ -126,12 +126,49 @@ const fx = n => SND.fx(n);
 document.addEventListener('pointerdown', () => SND.init(), { capture: true });
 document.addEventListener('keydown', () => SND.init(), { capture: true });
 
-/* ---------- 朗讀：每個角色不同的聲音（試玩用瀏覽器語音，之後換成錄音） ---------- */
-const canSpeak = 'speechSynthesis' in window;
+/* ---------- 朗讀：有錄好的語音就播錄音（js/voice-<島>.js 的 VOICE_CLIPS），沒有才用瀏覽器語音 ---------- */
+const hasTTS = 'speechSynthesis' in window;
+const CLIPS = window.VOICE_CLIPS || {};
+const canSpeak = hasTTS || Object.keys(CLIPS).length > 0;
 const VOICE = { kuai: [1.6, 1.12], man: [.7, .74], goose: [1.15, .95], aka: [.95, 1.05], baker: [.8, .95], kid: [1.3, 1], narr: [1, .92] };
 let seqId = 0;   // 連續朗讀（題目＋每個選項）的編號；任何新的朗讀或停止都會讓舊的那串停下來
-function stopSpeech() { seqId++; document.querySelectorAll('.reading').forEach(e => e.classList.remove('reading')); if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {} }
+// 同一個 audio 元素重複用：手機要第一次點擊時先「解鎖」它，之後才能自動播放
+const clip = new Audio(); clip.preload = 'auto';
+let clipEnd = null;
+const clipKey = t => t.replace(/[\s「」『』（）()]/g, '');
+window.__voiceMiss = new Set();   // 沒有錄音、改用瀏覽器朗讀的句子（除錯用）
+document.addEventListener('pointerdown', function unlock() {
+  document.removeEventListener('pointerdown', unlock, true);
+  if (!Object.keys(CLIPS).length) return;
+  const n = 800, buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
+  [[0, 'RIFF'], [8, 'WAVEfmt '], [36, 'data']].forEach(([o, s]) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))));
+  [[4, 36 + n * 2, 4], [16, 16, 4], [20, 1, 2], [22, 1, 2], [24, 8000, 4], [28, 16000, 4], [32, 2, 2], [34, 16, 2], [40, n * 2, 4]]
+    .forEach(([o, v, b]) => (b === 4 ? d.setUint32(o, v, true) : d.setUint16(o, v, true)));
+  if (clip.src) return;
+  clip.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  clip.play().catch(() => {});
+}, true);
+function stopClip() { const f = clipEnd; clipEnd = null; clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} return f; }
+function stopSpeech() { seqId++; document.querySelectorAll('.reading').forEach(e => e.classList.remove('reading')); stopClip(); if (hasTTS) try { speechSynthesis.cancel(); } catch (e) {} }
 function utter(text, who, onend) {
+  const src = CLIPS[clipKey(text)];
+  if (src) {
+    stopClip();
+    let fell = false;
+    const fall = () => { if (fell) return; fell = true; clipEnd = null; ttsUtter(text, who, onend); };
+    clipEnd = onend || null;
+    clip.onended = () => { const f = clipEnd; clipEnd = null; f && f(); };
+    clip.onerror = fall;
+    clip.src = src;
+    const p = clip.play();
+    if (p && p.catch) p.catch(e => { if (e && e.name !== 'AbortError') fall(); });
+    return;
+  }
+  window.__voiceMiss.add(text);
+  ttsUtter(text, who, onend);
+}
+function ttsUtter(text, who, onend) {
+  if (!hasTTS) { onend && onend(); return; }
   const vs = speechSynthesis.getVoices();
   const v = vs.find(x => x.lang === 'zh-TW') || vs.find(x => /zh[-_](TW|Hant)/i.test(x.lang)) || vs.find(x => /^zh/i.test(x.lang));
   const u = new SpeechSynthesisUtterance(text.replace(/……/g, '，').replace(/[「」『』（）]/g, ''));
@@ -175,7 +212,7 @@ document.addEventListener('click', e => {
 // 舊的「按兩下」做法已經改成喇叭按鈕；留著這兩個名字，讓已經寫好的小遊戲不會壞
 const listenFirst = () => false;
 function armTap() { stopSpeech(); return true; }
-if (canSpeak) speechSynthesis.onvoiceschanged = () => {};
+if (hasTTS) speechSynthesis.onvoiceschanged = () => {};
 
 /* ---------- 共用小元件 ---------- */
 const CAST = {
