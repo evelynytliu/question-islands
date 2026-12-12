@@ -1,7 +1,7 @@
 /* 為什麼島：答案郵局的退件室
    內容檔：故事、選項、追問都寫成資料，關卡用 g.say / g.choose / g.game 串起來（格式和好人島一樣）。
    文字來源：故事腳本「為什麼島」一節（voice/錄音腳本.md 的 why-01 到 why-14），全部原創。
-   腳本裡「待補」的幾段（快快的三個問題、另外兩封信的理由郵票、先找道理的回應、阿卡的回信），這裡一併補上。 */
+   腳本裡「待補」的幾段（快快的三個問題、另外兩封信的想法和理由、先找道理的回應、阿卡的回信），這裡一併補上。 */
 window.ISLANDS = window.ISLANDS || {};
 window.ISLANDS.why = {
   id: 'why',
@@ -99,10 +99,21 @@ window.ISLANDS.why = {
     },
     bothHint: '咦？這封好像兩個郵筒都可以寄耶！',
     allDone: '全部寄出！謝謝你。',
-    stamps: {
-      lie: ['因為說謊會讓朋友不再相信你', '因為有時候說實話會讓人很難過'],
-      friend: ['因為真正的朋友，會在你難過的時候陪你', '因為真正的朋友，會跟你說實話，就算你不愛聽'],
-      dream: ['因為做夢的時候，不會覺得痛', '因為我好像沒辦法完全確定，這才好玩']
+    // 「要講理由」的信：先問你怎麼想，再問為什麼。沒有標準答案。
+    views: {
+      lie: [
+        { v: 'no', l: '不可以', why: ['因為說謊會讓朋友不再相信你', '因為謊話被發現，朋友會更難過'] },
+        { v: 'yes', l: '可以', why: ['因為有時候說實話會讓人很難過', '因為是為了保護朋友'] },
+        { v: 'depends', l: '要看情況', why: ['因為要看那個謊，會不會害到別人', '因為要看是為了朋友，還是為了自己'] }
+      ],
+      friend: [
+        { v: 'stay', l: '會陪著你的人', why: ['因為難過的時候，最需要有人在旁邊', '因為一起玩、一起吵架，還是會和好'] },
+        { v: 'true', l: '會跟你說實話的人', why: ['因為就算不好聽，也是為你好', '因為假的稱讚，幫不了你'] }
+      ],
+      dream: [
+        { v: 'awake', l: '我知道我沒在做夢', why: ['因為做夢的時候，不會覺得痛', '因為夢裡的事情常常亂七八糟'] },
+        { v: 'unsure', l: '我沒辦法完全確定', why: ['因為在夢裡，我也以為是真的', '因為我想不到一個百分之百確定的方法'] }
+      ]
     }
   },
 
@@ -389,17 +400,22 @@ window.ISLANDS.why = {
         g.pose('aka', {});
         await g.game('drawers', Object.assign({}, m, { slips: m.slips.filter(s => !s.old || !g.young) }));
         await g.say('aka', '「我喜歡」的信，每個人寄的都不一樣，不用吵。');
-        await g.say('aka', '「要講理由」的信，要貼一張「因為」郵票，才寄得出去。');
+        await g.say('aka', '「要講理由」的信，沒有標準答案。');
+        await g.say('aka', g.young ? '我想聽聽你怎麼想，還有為什麼。' : '我想聽聽你怎麼想，還有為什麼。想法加上理由，才算回答完。');
         const which = g.young ? ['lie'] : ['lie', 'friend', 'dream'];
         const got = [];
         for (const id of which) {
-          const s = m.slips.find(z => z.id === id);
-          const a = await g.choose({ prompt: `「${s.t}」要貼哪一張「因為」郵票？`, opts: m.stamps[id], other: { l: '我自己寫一張……', ph: '因為……' } });
-          got.push(`「${s.t}」${a.l}`);
+          const s = m.slips.find(z => z.id === id), vs = m.views[id];
+          const a = await g.choose({ prompt: `「${s.t}」你怎麼想？`, opts: vs.map(z => ({ v: z.v, l: z.l })), other: { l: '我有別的想法……', ph: '我覺得……' } });
+          const pick = vs.find(z => z.v === a.v);
+          let why;
+          if (pick) why = (await g.choose({ prompt: `你覺得「${a.l}」。為什麼？`, opts: pick.why, other: { l: '我自己說……', ph: '因為……' } })).l;
+          else why = await g.write({ prompt: `你覺得「${a.l}」。為什麼？`, ph: '因為……', sayOut: true });
+          got.push(`「${s.t}」${a.l}${why ? `，${why.startsWith('因為') ? why : '因為' + why}` : ''}`);
         }
-        await g.say('aka', '「要講理由」的信，就可以比比看，誰的理由比較好。');
+        await g.say('aka', '說出想法，也說出為什麼，別人就可以跟你比比看，誰的理由比較好。');
         if (!g.young) await g.say('aka', '還有「為什麼要睡覺？」那封，查得到身體的原因，也可以講理由，想想人為什麼需要休息。');
-        g.note(`我把信分進三個郵筒。貼了「因為」郵票：${got.join('；')}。`);
+        g.note(`我把信分進三個郵筒。要講理由的信，我這樣回答：${got.join('；')}。`);
         await g.sticker('sort');
       }
     },

@@ -198,13 +198,20 @@ const SEAS = [
   { name: '第一片海域 · 思考工具', isles: [
     { no: 'No.01', n: '為什麼島', id: 'why', s: 'a', t: 'green', lm: 'mailbox', st: 'open' },
     { no: 'No.02', n: '真假島', id: 'zhenjia', s: 'b', t: 'coral', lm: 'magnifier', st: 'open' },
-    { n: '鏡子島', s: 'c' }, { n: '岔路島', s: 'a' }] },
+    { n: '鏡子島', id: 'mirror', s: 'c' }, { n: '岔路島', id: 'fork', s: 'a' }] },
   { name: '第二片海域 · 東方智慧', isles: [
     { no: 'No.05', n: '好人島', id: 'haoren', s: 'c', t: 'yellow', lm: 'house', st: 'open' },
-    { n: '約定島', s: 'b' }, { n: '河流島', s: 'a' }, { n: '木匠島', s: 'c' }] },
+    { n: '約定島', id: 'promise', s: 'b' }, { n: '河流島', id: 'river', s: 'a' }, { n: '木匠島', id: 'carpenter', s: 'c' }] },
   { name: '第三片海域 · 生命大問題', isles: [
-    { n: '美麗島', s: 'b' }, { n: '星空島', s: 'a' }, { n: '學校島', s: 'c' }, { n: '鄰居島', s: 'b' }] }
+    { n: '美麗島', id: 'beauty', s: 'b' }, { n: '星空島', id: 'stars', s: 'a' }, { n: '學校島', id: 'school', s: 'c' }, { n: '鄰居島', id: 'neighbor', s: 'b' }] }
 ];
+// 預覽還沒上線的新島：網址加 ?preview=<島的 id>（js/preview.js 會先載入那座島的檔案），只在這次開啟時當作已開放
+const PREVIEW = (location.search.match(/[?&]preview=(\w+)/) || [])[1];
+if (PREVIEW && I[PREVIEW]) SEAS.forEach(s => s.isles.forEach(z => {
+  if (z.id !== PREVIEW) return;
+  const v = I[PREVIEW].isle || {};
+  Object.assign(z, { st: 'open', no: I[PREVIEW].no || z.no, s: v.shape || z.s, t: v.tone || z.t || 'green', lm: v.landmark || z.lm });
+}));
 const islandDone = id => S.badges.includes(I[id].badge.id);
 
 // 開放的島（照地圖順序）；「下一站」= 玩到一半的島，不然是第一座還沒點亮的島
