@@ -48,22 +48,21 @@ window.ISLANDS.carpenter = {
   },
   // 刨刨師傅追問理由（10–13 歲多問一句 more）
   followups: {
-    need: { ask: '如果冬天過了，船槳已經夠了呢？', more: '那時候，我要做什麼？' },
-    useful: { ask: '那快快的小橡呢？小橡不能吃，也不能用。小橡就不重要嗎？', more: '「有用」和「重要」，是一樣的意思嗎？', kuai: '小橡很重要！……咦？' },
-    skill: { ask: '可是，如果我做船槳，做到一點都不開心了呢？', more: '大家需要的，和我想做的，要先顧哪一個？' },
-    like: { ask: '如果有一天，大家都不喜歡了呢？', more: '那它們就變得不重要了嗎？' },
-    love: { ask: '可是，如果每個人都只做自己最想做的事，冬天的船槳，誰來做？', more: '想做的事和需要做的事，要怎麼排？' },
-    maybe: { ask: '「可能很重要」……你想得到，它哪裡重要嗎？', more: '一樣東西，一定要有用，才算重要嗎？' },
-    happy: { ask: '兩種都做，我晚上就要做到很晚。很累很累的時候，要先放下哪一種？', more: '真的能讓每個人都開心嗎？' },
-    first: { ask: '如果船槳做完，已經沒有剩下的時間了呢？', more: '喜歡的事，一定要等「有空」才能做嗎？' },
-    other: { ask: '我來想一個例外……如果明天就有大風暴，大家今天就需要船槳呢？', more: '你的想法，還一樣嗎？' }
+    need: { ask: '如果冬天過了，船槳已經夠了呢？那時候，我要做什麼？', ans: ['再做好玩的小東西', '繼續做船槳，留著明年用', '先休息一下'], more: '一樣東西有沒有用，會不會跟著季節變？' },
+    useful: { ask: '那快快的小橡呢？小橡不能吃，也不能用。小橡就不重要嗎？', kuai: '小橡很重要！……咦？', ans: ['小橡很重要', '小橡不重要', '對快快來說很重要'], more: '「有用」和「重要」，是一樣的意思嗎？' },
+    skill: { ask: '可是，如果我做船槳，做到一點都不開心了呢？', ans: ['那就換做喜歡的東西', '還是要做，因為大家需要', '船槳和喜歡的，各做一點'], more: '大家需要的，和我想做的，要先顧哪一個？' },
+    like: { ask: '如果有一天，大家都不喜歡了呢？', ans: ['那就不用做了', '刨刨師傅自己喜歡，還是可以做', '換做大家喜歡的東西'], more: '沒有人喜歡的東西，就變得不重要了嗎？' },
+    love: { ask: '可是，如果每個人都只做自己最想做的事，冬天的船槳，誰來做？', ans: ['喜歡做船槳的人來做', '大家輪流做', '可能就沒有人做了'], more: '想做的事和需要做的事，要怎麼排？' },
+    maybe: { ask: '「可能很重要」……你想得到，它哪裡重要嗎？', ans: ['它讓大家開心', '它讓人想起重要的事', '我還說不出來'], more: '一樣東西，一定要有用，才算重要嗎？' },
+    happy: { ask: '兩種都做，我晚上就要做到很晚。很累很累的時候，要先放下哪一種？', ans: ['先放下沒用的小東西', '先放下船槳', '兩個都放下，先睡覺'], more: '真的能讓每個人都開心嗎？' },
+    first: { ask: '如果船槳做完，已經沒有剩下的時間了呢？', ans: ['那就不做喜歡的了', '每天留一點點時間給喜歡的', '請別人幫忙做船槳'], more: '喜歡的事，一定要等「有空」才能做嗎？' },
+    other: { ask: '我來想一個例外……如果明天就有大風暴，大家今天就需要船槳呢？', ans: ['那今天先做船槳', '還是做我想做的', '大家一起趕快做'], more: '很急的事，和很重要的事，是一樣的嗎？' }
   },
-  stances: [
-    { v: 'stay', l: '我還是這樣想，因為我的理由還在' },
-    { v: 'change', l: '我想改一下，因為刨刨師傅讓我想到新的情況' },
-    { v: 'stay', l: '我還是這樣想，因為刨刨師傅說的是別的情況', old: true },
-    { v: 'change', l: '我想改一下，因為我本來就沒有很確定', old: true }
-  ],
+  // 第一關：問刨刨師傅要怎麼做時，用比較口語的說法
+  doLabel: { oar: '改做船槳', keep: '繼續做沒用的小東西', both: '兩種都做' },
+  stayWhy: ['因為刨刨師傅說的情況，跟我想的不一樣', '因為就算這樣，我還是覺得我的理由有道理', '我說不太出來，可是我還是這樣覺得'],
+  changeWhy: ['因為刨刨師傅的問題，讓我想到別的情況', '因為我本來就沒有很確定', '因為我想到了別人的心情'],
+
 
   // 第二關：算不算有用？
   useful: {
@@ -324,27 +323,46 @@ window.ISLANDS.carpenter = {
         g.note(`刨刨師傅要怎麼做？我選「${ch.label}」：${r.l}。`);
         await g.sticker('reason');
 
-        await g.say(BV, `你說「${r.l}」。我想問你一個問題。`);
+        await g.say(BV, '你說得出理由。我想問你一個問題。');
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
         await g.say(BV, f.ask);
-        if (f.kuai) { g.enter('kuai', { x: 200, from: 'left' }); g.emote('kuai', '!'); await g.say('kuai', f.kuai, { note: '抱緊小橡' }); }
-        if (f.more && !g.young) await g.say(BV, f.more);
-        const st = await g.choose({ key: 'stance', prompt: '聽完刨刨師傅的問題，你覺得呢？', opts: ag(g, x.stances).map(o => ({ v: o.v, l: o.l })) });
+        if (f.kuai) { g.enter('kuai', { x: 380, from: 'right' }); g.emote('kuai', '!'); await g.say('kuai', f.kuai, { note: '抱緊小橡' }); }
+        // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
+        const fa = await g.choose({ who: BV, prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
+        g.note(`刨刨師傅問我：「${f.ask}」我說：${fa.l}。`);
+        await g.say(BV, `「${fa.l}」。嗯，我懂了。`);
+        if (f.kuai) g.leave('kuai');
+        if (!g.young && f.more) await g.say(BV, `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
+        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
+        const why = r.v === '__other' ? r.l : r.l.replace(/^[^，]*，/, '');
+        await g.say(BV, `我們回到剛剛的事：我要不要改做船槳。你剛剛選了「${ch.label}」，理由是「${why}」。`);
+        await g.say(BV, g.young ? '想了剛剛那個問題以後，你還是這樣覺得嗎？還是想改一改？兩個都可以喔。'
+          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+        const st = await g.choose({
+          key: 'stance', who: BV, prompt: `你還是覺得，刨刨師傅要「${x.doLabel[ch.id]}」嗎？`,
+          opts: [{ v: 'stay', l: `對，我還是覺得要「${x.doLabel[ch.id]}」` }, { v: 'change', l: '我想改一下我的想法' }]
+        });
         if (st.v === 'stay') {
-          await g.say(BV, '你想了一下，還是站在這裡，也說得出為什麼。');
-          g.note(`被刨刨師傅追問之後，我守住原本的想法：${st.l}。`);
+          const w = await g.choose({ prompt: '你為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
+          await g.say(BV, '你想了一下，還是站在這裡，也說得出為什麼。我記住了。');
+          g.note(`被刨刨師傅追問之後，我守住原本的想法「${ch.label}」：${w.l}。`);
           await g.sticker('hold');
         } else {
-          const nc = await g.choose({ prompt: '你想改成哪一個？', opts: x.think.choices.map(o => ({ v: o.id, l: o.label, sub: o.sub, icon: g.A.icons[o.icon] })) });
-          g.mem.choice = nc.v;
-          const nr = await g.choose({
-            prompt: '新的理由是？',
-            opts: ag(g, x.think.choices.find(o => o.id === nc.v).reasons).map(o => ({ v: o.id, l: o.label })),
-            other: g.young ? null : { l: '我有別的理由……', ph: '因為……' }
+          // 先選想法，再選理由；選項不超過三個
+          const nc = await g.choose({
+            prompt: '你想改成什麼想法？',
+            opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${x.doLabel[o.id]}」，換一個理由` : `改成「${x.doLabel[o.id]}」` }))
           });
-          g.mem.reason = nr.l;
-          await g.say(BV, '你改了，也說得出為什麼改。');
-          g.note(`被刨刨師傅追問之後，我改成「${nc.l}」：${nr.l}。`);
+          const ch2 = x.think.choices.find(o => o.id === nc.v);
+          const nr = await g.choose({
+            prompt: `你覺得要「${x.doLabel[ch2.id]}」。為什麼？`,
+            opts: ag(g, ch2.reasons).filter(o => o.id !== r.v).map(o => ({ v: o.id, l: o.label })),
+            other: { l: '我有別的理由……', ph: '因為……' }
+          });
+          g.mem.choice = ch2.id; g.mem.reason = nr.l;
+          const w = await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
+          await g.say(BV, '你改了，也說得出為什麼改。這也很不簡單。我記住了。');
+          g.note(`被刨刨師傅追問之後，我改成「${ch2.label}」：${nr.l}。會改是${w.l}。`);
           await g.sticker('change');
         }
         await g.say(BV, '謝謝你。今天晚上，我就照你說的試試看。');
