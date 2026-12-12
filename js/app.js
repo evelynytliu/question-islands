@@ -158,19 +158,23 @@ function speakSeq(items) {
   };
   next(0);
 }
-// 先聽再選：7–9 歲而且開著朗讀時，第一次按只會念出來、亮起來；再按同一個才算選。
-// 用法：if (!armTap(按鈕, '要念的字')) return;   // 回傳 true 才繼續做「選了」的事
-const listenFirst = () => young() && canSpeak && S.voice;
-let armedEl = null;
-function disarm() { if (armedEl) armedEl.classList.remove('armed-say'); armedEl = null; }
-function armTap(el, text, who = 'narr') {
-  if (!listenFirst()) { stopSpeech(); return true; }
-  if (armedEl === el && document.body.contains(el)) { disarm(); stopSpeech(); return true; }
-  disarm(); armedEl = el;
-  if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-  el.classList.add('armed-say'); fx('tap'); speak(text, who);
-  return false;
+// 念出來按鈕（所有年齡都一樣）：選項旁邊一顆大喇叭，按了只念、不會選。
+// sayBtn(字) 產生獨立的喇叭按鈕（放在選項旁邊）；sayBtn(字, true) 產生放在大按鈕角落裡的版本。
+// 喇叭在 document 的捕捉階段就被接走，所以不會觸發小遊戲自己的點擊。
+function sayBtn(text, inside = false, who = 'narr') {
+  if (!canSpeak || !text) return '';
+  const a = `class="say-btn${inside ? ' in' : ''}" data-say-text="${esc(text)}" data-say-who="${who}" aria-label="念出來：${esc(text)}"`;
+  return inside ? `<span ${a} role="button" tabindex="0">${SAY_ICON}</span>` : `<button type="button" ${a}>${SAY_ICON}</button>`;
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-say-text]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); fx('tap');
+  speak(b.dataset.sayText, b.dataset.sayWho || 'narr', true);
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+}, true);
+// 舊的「按兩下」做法已經改成喇叭按鈕；留著這兩個名字，讓已經寫好的小遊戲不會壞
+const listenFirst = () => false;
+function armTap() { stopSpeech(); return true; }
 if (canSpeak) speechSynthesis.onvoiceschanged = () => {};
 
 /* ---------- 共用小元件 ---------- */
@@ -739,7 +743,6 @@ function api(R, x) {
       const picked = new Set();
       let otherText = '';
       const optSay = k => k === 'other' ? o.other.l : opts[k].l + (opts[k].sub ? '，' + opts[k].sub : '');
-      const sayIc = k => canSpeak && !listenFirst() ? `<span class="say-ic" data-say="${k}" role="button" aria-label="念出來">${SAY_ICON}</span>` : '';
       stopSpeech();
       const res = await pend(R, done => {
         const panel = $('panel');
@@ -749,7 +752,7 @@ function api(R, x) {
             <p class="pq">${o.who ? portrait(o.who) : '<span class="qmark">？</span>'}<span>${esc(o.prompt)}</span></p>
             ${writing ? `<div class="write"><textarea id="wr" rows="2" placeholder="${esc(o.other.ph || '寫下來……')}">${esc(otherText)}</textarea>
                 <div class="row"><button type="button" class="btn ghost" data-w="back">← 回去選</button><button type="button" class="btn coral" data-w="ok" ${otherText.trim().length >= 2 ? '' : 'disabled'}>好了</button></div></div>`
-              : `<div class="opts n${n}${multi ? ' multi' : ''}">${opts.map((z, k) => `<button type="button" class="opt" data-k="${k}" aria-pressed="${picked.has(k)}">${z.icon || ''}<span><b>${esc(z.l)}</b>${z.sub ? `<small>${esc(z.sub)}</small>` : ''}</span>${multi ? '<i class="ck" aria-hidden="true">✓</i>' : ''}${sayIc(k)}</button>`).join('')}${o.other ? `<button type="button" class="opt other" data-k="other" aria-pressed="${!!otherText && multi}"><span><b>${esc(o.other.l)}</b></span>${sayIc('other')}</button>` : ''}</div>
+              : `<div class="opts n${n}${multi ? ' multi' : ''}">${opts.map((z, k) => `<div class="ocell"><button type="button" class="opt" data-k="${k}" aria-pressed="${picked.has(k)}">${z.icon || ''}<span><b>${esc(z.l)}</b>${z.sub ? `<small>${esc(z.sub)}</small>` : ''}</span>${multi ? '<i class="ck" aria-hidden="true">✓</i>' : ''}</button>${sayBtn(optSay(k))}</div>`).join('')}${o.other ? `<div class="ocell"><button type="button" class="opt other" data-k="other" aria-pressed="${!!otherText && multi}"><span><b>${esc(o.other.l)}</b></span></button>${sayBtn(optSay('other'))}</div>` : ''}</div>
                 ${multi ? `<div class="row center"><button type="button" class="btn coral" data-w="multi" ${picked.size || otherText ? '' : 'disabled'}>就是這些 ✓</button></div>` : ''}`}
           </div>`;
           fitPanel(true);
@@ -763,8 +766,6 @@ function api(R, x) {
           return { v: vs, l: ls.join('、') };
         };
         panel.onclick = e => {
-          const sy = e.target.closest('[data-say]');
-          if (sy) { fx('tap'); speak(optSay(sy.dataset.say), 'narr', true); return; }
           const w = e.target.closest('[data-w]'), b = e.target.closest('.opt');
           if (w) {
             const k = w.dataset.w;
@@ -778,15 +779,15 @@ function api(R, x) {
           }
           if (!b) return;
           const k = b.dataset.k;
-          if (k === 'other') { if (!armTap(b, optSay(k))) return; fx('tap'); draw(true); return; }
+          if (k === 'other') { stopSpeech(); fx('tap'); draw(true); return; }
           const n = Number(k);
           if (multi) {
-            fx('tap'); if (listenFirst()) speak(optSay(n)); else stopSpeech();
+            fx('tap'); stopSpeech();
             if (picked.has(n)) picked.delete(n);
             else { if (opts[n].only) { picked.clear(); otherText = ''; } else [...picked].forEach(q => opts[q].only && picked.delete(q)); picked.add(n); }
             draw(false); return;
           }
-          if (!armTap(b, optSay(n))) return;
+          stopSpeech();
           fx('ok'); b.setAttribute('aria-pressed', 'true'); b.classList.add('chosen');
           panel.querySelectorAll('.opt').forEach(z => { if (z !== b) z.classList.add('fade'); });
           panel.onclick = null;
@@ -797,7 +798,6 @@ function api(R, x) {
         const els = [...panel.querySelectorAll('.opt')];
         speakSeq([{ text: o.prompt, who: o.who || 'narr' }].concat(els.map(el => ({ text: optSay(el.dataset.k), el }))));
       });
-      disarm();
       if (o.key) R.d[o.key] = res;
       return res;
     },
@@ -904,11 +904,11 @@ const GAMES = {
     const marks = [];
     const b = board(R, `${host(hw, intro)}
       <div class="clip"><span class="clip-top" aria-hidden="true"></span><div class="sheet" id="sheet"></div></div>
-      <div class="rubbers" role="group" aria-label="印章">${labels.map((v, k) => `<button type="button" class="rb" data-k="${k}"><span class="rbi">${A.rubber(colors[k])}</span><b>${v}</b></button>`).join('')}</div>`, 'g-stamp');
+      <div class="rubbers" role="group" aria-label="印章">${labels.map((v, k) => `<div class="gcell"><button type="button" class="rb" data-k="${k}"><span class="rbi">${A.rubber(colors[k])}</span><b>${v}</b></button>${sayBtn(v)}</div>`).join('')}</div>`, 'g-stamp');
     hostSay(intro, hw);
     let n = 0, busy = false;
     const show = () => {
-      $('sheet').innerHTML = `<div class="case-card in"><span class="cnt">${n + 1} / ${cases.length}</span><p>${esc(cases[n])}</p><div class="ink" id="ink"></div></div>`;
+      $('sheet').innerHTML = `<div class="case-card in"><span class="cnt">${n + 1} / ${cases.length}</span><p>${esc(cases[n])}</p>${sayBtn(cases[n], true)}<div class="ink" id="ink"></div></div>`;
       setTimeout(() => speak(cases[n], 'narr'), 300);
     };
     return pend(R, done => {
@@ -916,7 +916,6 @@ const GAMES = {
       b.onclick = e => {
         const btn = e.target.closest('.rb');
         if (btn && !busy) {
-          if (!armTap(btn, labels[Number(btn.dataset.k)])) return;
           busy = true;
           const k = Number(btn.dataset.k);
           btn.classList.add('press'); fx('stamp');
@@ -947,7 +946,7 @@ const GAMES = {
     let sel = null, drag = null;
     const b = board(R, `${host(hw, intro)}
       <div class="slips" id="slips">${x.slips.map((s, k) => `<button type="button" class="slip" data-id="${s.id}" style="--r:${[-3, 2, -1, 3, -2, 1][k % 6]}deg">${esc(s.t)}</button>`).join('')}</div>
-      <div class="cab" id="cab">${Object.entries(x.names).map(([k, n]) => `<button type="button" class="drawer" data-k="${k}"><span class="lbl">${esc(n)}</span><span class="knob"></span><span class="cnt" id="c-${k}">0</span></button>`).join('')}</div>`, 'g-drawers' + (x.cls ? ' ' + x.cls : ''));
+      <div class="cab" id="cab">${Object.entries(x.names).map(([k, n]) => `<button type="button" class="drawer" data-k="${k}"><span class="lbl">${esc(n)}</span><span class="knob"></span><span class="cnt" id="c-${k}">0</span>${sayBtn(n, true)}</button>`).join('')}</div>`, 'g-drawers' + (x.cls ? ' ' + x.cls : ''));
     hostSay(intro, hw);
     return pend(R, done => {
       const drop = (id, k) => {
@@ -969,7 +968,7 @@ const GAMES = {
         }
       };
       const select = sl => {
-        fx('tap'); if (listenFirst()) speak(sl.textContent);
+        fx('tap'); if (sel !== sl.dataset.id) speak(sl.textContent);
         b.querySelectorAll('.slip').forEach(z => z.setAttribute('aria-pressed', 'false'));
         if (sel === sl.dataset.id) { sel = null; b.querySelectorAll('.drawer').forEach(z => z.classList.remove('armed')); return; }
         sel = sl.dataset.id; sl.setAttribute('aria-pressed', 'true');
@@ -1012,7 +1011,7 @@ const GAMES = {
         const sl = e.target.closest('.slip');
         if (sl) { if (!sl.dataset.dragged) select(sl); return; }
         const dr = e.target.closest('.drawer');
-        if (dr) { if (sel) { if (armTap(dr, x.names[dr.dataset.k])) drop(sel, dr.dataset.k); } else { fx('tap'); hostSay(x.pickFirst || '先選一張紙條喔。', hw); } }
+        if (dr) { if (sel) drop(sel, dr.dataset.k); else { fx('tap'); hostSay(x.pickFirst || '先選一張紙條喔。', hw); } }
       };
       R.cleanup = () => { document.querySelectorAll('.slip.ghost').forEach(z => z.remove()); };
     });
@@ -1055,7 +1054,7 @@ const GAMES = {
           clearInterval(tick); fx('stamp'); busy = false; cur = c;
           const sit = wheels.map((w, k) => w.k + w.opts[c[k]]).join('，') + '。';
           $('sit').textContent = sit;
-          $('pick').innerHTML = `<button type="button" class="btn coral big" data-p="return">還回去</button><button type="button" class="btn sea big" data-p="keep">留下來</button>`;
+          $('pick').innerHTML = `<div class="gcell row"><button type="button" class="btn coral big" data-p="return">還回去</button>${sayBtn('還回去')}</div><div class="gcell row"><button type="button" class="btn sea big" data-p="keep">留下來</button>${sayBtn('留下來')}</div>`;
           hostSay(sit + '你會？', 'kuai');
         }, maxT * 1000 + 80);
       };
@@ -1063,7 +1062,6 @@ const GAMES = {
         if (e.target.closest('#lever')) { spin(); return; }
         const p = e.target.closest('[data-p]');
         if (p && cur) {
-          if (!armTap(p, p.textContent)) return;
           fx('ok');
           spins.push({ c: cur, pick: p.dataset.p });
           const lg = $('lg' + (spins.length - 1)); lg.classList.add('on', p.dataset.p); lg.textContent = p.dataset.p === 'return' ? '還' : '留';
@@ -1118,8 +1116,8 @@ const GAMES = {
     return pend(R, done => {
       b.onclick = e => {
         const a = e.target.closest('[data-s]'), c = e.target.closest('[data-t]');
-        if (a) { s = a.dataset.s; fx('pop'); if (listenFirst() && !(s && t)) speak(s); compose(); return; }
-        if (c) { t = c.dataset.t; fx('pop'); if (listenFirst() && !(s && t)) speak(t); compose(); return; }
+        if (a) { s = a.dataset.s; fx('pop'); if (!t) speak(s); compose(); return; }
+        if (c) { t = c.dataset.t; fx('pop'); if (!s) speak(t); compose(); return; }
         if (e.target.closest('#own')) {
           own = true; fx('tap');
           b.querySelector('.qpaper').innerHTML = `<textarea id="qw" class="hand" rows="3" placeholder="我想問……">${esc($('qt').textContent)}</textarea>`;
@@ -1146,7 +1144,7 @@ const GAMES = {
     let n = 0, cur = null, busy = false;
     const b = board(R, `${host(hw, x.intro)}
       <div class="factory"><div class="belt"><span class="gear g1" aria-hidden="true"></span><div class="raw" id="raw"></div><span class="gear g2" aria-hidden="true"></span></div>
-        <div class="machs" role="group" aria-label="加工機器">${x.tools.map(t => `<button type="button" class="mach" data-k="${t.k}"><span class="lamp" aria-hidden="true"></span><b>${esc(t.l)}</b><small>${esc(t.sub)}</small></button>`).join('')}</div>
+        <div class="machs" role="group" aria-label="加工機器">${x.tools.map(t => `<div class="gcell"><button type="button" class="mach" data-k="${t.k}"><span class="lamp" aria-hidden="true"></span><b>${esc(t.l)}</b><small>${esc(t.sub)}</small></button>${sayBtn(t.l + (t.sub ? '，' + t.sub : ''))}</div>`).join('')}</div>
         <div class="fout" id="fout" aria-live="polite"></div>
         <div class="row center" id="frow"></div>
         <div class="bin"><span class="small">成品箱</span>${x.raws.map((_, i) => `<span class="lg" id="fb${i}">${i + 1}</span>`).join('')}</div></div>`, 'g-factory');
@@ -1161,8 +1159,6 @@ const GAMES = {
       b.onclick = e => {
         const m = e.target.closest('.mach');
         if (m && !busy && n < x.raws.length) {
-          const tl = x.tools.find(z => z.k === m.dataset.k);
-          if (!armTap(m, tl.l + (tl.sub ? '，' + tl.sub : ''))) return;
           busy = true; fx('stamp'); const i = n;
           b.querySelectorAll('.mach').forEach(z => z.classList.toggle('on', z === m));
           m.classList.remove('press'); void m.offsetWidth; m.classList.add('press');
@@ -1226,8 +1222,9 @@ const GAMES = {
 };
 
 // 新島的小遊戲：window.GAME_EXT.名字 = (R, data, g, K) => Promise，K 是引擎給的工具
-// 給 7–9 歲不識字的孩子「先聽再選」：選的按鈕在 onclick 裡先寫 if (!K.armTap(按鈕, '要念的字')) return;  可以來回取消的選擇（拖曳、勾選）就用 if (K.listenFirst()) K.speak(字)
-const K = { board, unboard, host, hostSay, pend, fx, speak, speakSeq, armTap, listenFirst, stopSpeech, portrait, name: who => (CAST[who] || {}).n || who, esc, $, young, reduce };
+// 給不識字的孩子「先聽再選」：每個要孩子選的按鈕旁邊放一顆喇叭 K.sayBtn('要念的字')（放在大按鈕裡面就用 K.sayBtn(字, true)）。
+// 喇叭會自己念、不會觸發選擇，不用另外寫點擊處理。舊的 K.armTap / K.listenFirst 還在，但已經不會擋住點擊。
+const K = { board, unboard, host, hostSay, pend, fx, speak, speakSeq, sayBtn, armTap, listenFirst, stopSpeech, portrait, name: who => (CAST[who] || {}).n || who, esc, $, young, reduce };
 Object.keys(window.GAME_EXT || {}).forEach(k => { if (!GAMES[k]) GAMES[k] = window.GAME_EXT[k]; });
 
 /* ---------- 思考日記（貼紙簿 + 信 + 想過的事） ---------- */
