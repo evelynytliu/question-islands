@@ -48,22 +48,23 @@ window.ISLANDS.promise = {
     ]
   },
   // 結結阿姨追問理由（10–13 歲多問一句 more）
+  // 結結阿姨追問理由：先問 ask，孩子用 ans 回答；10–13 歲再聽 more（不用回答，放在心裡想）
   followups: {
-    said: { ask: '如果星期六那天，你發高燒了呢？還要去海邊放風箏嗎？', more: '「一定要做到」，是不管發生什麼事都要嗎？' },
-    wait: { ask: '如果你先跑去跟慢慢說一聲呢？他還會一直等嗎？', more: '讓人難過的，是「沒有去」，還是「沒有說」？' },
-    trust: { ask: '有沒有人答應過你一件事，後來沒做到？那時候，你還相信他嗎？', more: '一次沒做到，就不能再相信了嗎？' },
-    once: { ask: '如果慢慢的風箏，也是一年只能放一次呢？', more: '要怎麼比，哪一件事比較難得？' },
-    later: { ask: '「改天再放」，是你決定的，還是慢慢決定的？', more: '一個約定，可以只有一個人說改就改嗎？' },
-    small: { ask: '小事和大事，是誰說了算？對慢慢來說呢？', more: '他為了這個風箏，做了好幾天喔。' },
-    both: { ask: '如果你去問，慢慢說：「不行，我只想今天放。」呢？', more: '那你還會去坐熱氣球嗎？' },
-    maybe: { ask: '如果怎麼想，都只能做一件呢？', more: '那你會先做哪一件？為什麼？' },
-    other: { ask: '可以舉一個例子嗎？', more: '有沒有一個例子，剛好相反呢？' }
+    said: { ask: '如果星期六那天，你發高燒了呢？還要去海邊放風箏嗎？', ans: ['不用去了，可是要先跟慢慢說', '還是要去，因為答應了', '要問慢慢怎麼想'], more: '「一定要做到」，是不管發生什麼事都要嗎？' },
+    wait: { ask: '如果你先跑去跟慢慢說一聲呢？他還會一直等嗎？', ans: ['他就不會一直等了', '他還是會有一點難過', '要看慢慢怎麼想'], more: '讓人難過的，是「沒有去」，還是「沒有說」？' },
+    trust: { ask: '有沒有人答應過你一件事，後來沒做到？那時候，你還相信他嗎？', ans: ['還是相信他', '有一點不太相信了', '要看他有沒有說對不起'], more: '一次沒做到，就不能再相信了嗎？' },
+    once: { ask: '如果慢慢的風箏，也是一年只能放一次呢？', ans: ['那我會陪慢慢', '我還是想坐熱氣球', '那我會很難選'], more: '要怎麼比，才知道哪一件事比較難得？' },
+    later: { ask: '「改天再放」，是你決定的，還是慢慢決定的？', ans: ['是我決定的', '應該讓慢慢決定', '要兩個人一起決定'], more: '一個約定，可以只有一個人說改就改嗎？' },
+    small: { ask: '小事和大事，是誰說了算？對慢慢來說呢？', ans: ['對我來說是小事', '對慢慢來說，可能是大事', '要問慢慢才知道'], more: '如果慢慢為了這個風箏，準備了好幾天呢？' },
+    both: { ask: '如果你去問，慢慢說：「不行，我只想今天放。」呢？', ans: ['那我就陪他放風箏', '我會再跟他商量看看', '我還是會去坐熱氣球'], more: '商量的時候，兩個人想的不一樣，要怎麼辦？' },
+    maybe: { ask: '如果怎麼想，都只能做一件呢？', ans: ['先陪慢慢', '先坐熱氣球', '那我會很難選'], more: '你選的時候，是看什麼來選的？' },
+    other: { ask: '如果你是慢慢，抱著風箏等到兩點，你會希望小問怎麼做？', ans: ['希望他來陪我', '希望他先來跟我說一聲', '希望他玩得開心就好'], more: '你的理由，對慢慢來說，也說得通嗎？' }
   },
-  // 聽完追問：立場＋因為，7–9 歲只有前兩個
+  // 回到剛剛的選擇：立場＋因為，7–9 歲只有前兩個（{c} 換成孩子剛剛選的）
   stances: [
-    { v: 'stay', l: '我還是這樣想，因為我的理由還在' },
-    { v: 'change', l: '我想改一下，因為結結阿姨讓我想到新的情況' },
-    { v: 'stay', l: '我還是這樣想，因為她問的是不一樣的情況', old: true },
+    { v: 'stay', l: '對，我還是覺得「{c}」，因為我的理由還在' },
+    { v: 'change', l: '我想改一下，因為結結阿姨的問題讓我想到新的情況' },
+    { v: 'stay', l: '對，我還是覺得「{c}」，因為她問的是不一樣的情況', old: true },
     { v: 'change', l: '我想改一下，因為我本來就沒有很確定', old: true }
   ],
 
@@ -351,15 +352,23 @@ window.ISLANDS.promise = {
         await g.say('promise-octo', '我可以問你一個問題嗎？');
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
         await g.say('promise-octo', f.ask);
-        if (!g.young && f.more) await g.say('promise-octo', f.more);
+        // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
+        const fa = await g.choose({ who: 'promise-octo', prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
+        g.note(`結結阿姨問我：「${f.ask}」我說：${fa.l}。`);
+        await g.say('promise-octo', `「${fa.l}」。嗯，我懂了。`);
+        if (!g.young && f.more) await g.say('promise-octo', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
+        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
+        await g.say('promise-octo', `我們回到剛剛的兩點鐘。你剛剛選了「${ch.label}」，理由是「${why}」。`);
+        await g.say('promise-octo', g.young ? '想了剛剛那個問題以後，你還是這樣覺得嗎？還是想改一改？兩個都可以喔。'
+          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
         const sts = x.stances.filter(o => !o.old || !g.young);
         const st = await g.choose({
-          key: 'stance', prompt: '聽完結結阿姨的問題，你覺得呢？',
-          opts: sts.map((o, i) => ({ v: o.v + i, l: o.l }))
+          key: 'stance', prompt: `你還是覺得小問應該「${ch.label}」嗎？`,
+          opts: sts.map((o, i) => ({ v: o.v + i, l: o.l.replace('{c}', ch.label) }))
         });
         if (/^stay/.test(st.v)) {
           await g.say('promise-octo', '你守住了，也說出了為什麼。我幫你記下來。');
-          g.note(`被結結阿姨追問之後，${st.l}。`);
+          g.note(`被結結阿姨追問之後，${st.l.replace(/^對，/, '')}。`);
           await g.sticker('hold');
         } else {
           const rest = x.think.choices.filter(o => o.id !== ch.id);
@@ -374,7 +383,7 @@ window.ISLANDS.promise = {
           const nwhy = nr.v === '__other' ? nr.l : nch.reasons.find(o => o.id === nr.v).label;
           g.mem.reason = nwhy;
           await g.say('promise-octo', '你改了，也說得出為什麼改。我幫你記下來。');
-          g.note(`被結結阿姨追問之後，${st.l.replace(/，因為/, '。因為')}。我改成「${nch.label}」，${nwhy}。`);
+          g.note(`被結結阿姨追問之後，${st.l}。我改成「${nch.label}」，${nwhy}。`);
           await g.sticker('change');
         }
         g.hop('kuai');
