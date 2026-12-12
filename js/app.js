@@ -985,7 +985,7 @@ const GAMES = {
           drag.moved = true;
           const r = drag.sl.getBoundingClientRect();
           drag.ghost = drag.sl.cloneNode(true); drag.ghost.className = 'slip ghost'; drag.ghost.style.width = r.width + 'px';
-          document.body.appendChild(drag.ghost); drag.sl.classList.add('lift'); fx('tap');
+          document.body.appendChild(drag.ghost); drag.sl.classList.add('lift'); fx('tap'); speak(drag.sl.textContent);
         }
         if (drag.moved) {
           drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
