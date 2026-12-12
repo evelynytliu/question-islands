@@ -1,0 +1,97 @@
+/* 岔路島：新角色的頭像、三個小遊戲（腳印花園、能選？不能選？、交給骰子？）
+   全部寫在 .g-fork、.pt-fork-、.w-fork- 底下，不改全域樣式。 */
+
+/* 頭像：把角色裁成大頭 */
+.pt-fork-sign svg{width:150%;left:-25%;top:-20%}
+.pt-fork-frog svg{width:145%;left:-23%;top:-14%}
+.dlg.w-fork-sign .face{background:#F3E3B0}.dlg.w-fork-sign .nm{background:#C9AE86}
+.dlg.w-fork-frog .face{background:#DDEEEA}.dlg.w-fork-frog .nm{background:#8FC29A}
+.bhost .pt-fork-sign,.pq .pt-fork-sign{background:#F3E3B0}
+.bhost .pt-fork-frog,.pq .pt-fork-frog{background:#DDEEEA}
+
+/* 共用 */
+.g-fork{font-size:19px}
+.g-fork .pop{animation:popIn .35s cubic-bezier(.3,1.5,.5,1)}
+.g-fork .fk-picks{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.g-fork .fk-picks .gcell.row{align-items:center}
+.g-fork .fk-picks .gcell.row .fk-opt{flex:1;min-width:0}
+.g-fork .fk-picks > .btn{align-self:center}
+.g-fork .fk-opt{width:100%;font-size:21px}
+.g-fork .fk-opt.chosen{background:var(--mustard);transform:scale(1.02)}
+.g-fork .fk-opt.fade{opacity:.35}
+.g-fork .log .lg{width:40px;height:40px;font-size:17px}
+.g-fork .log .lg.can{background:#DDEEEA}
+.g-fork .log .lg.cant{background:#E6E0EE}
+
+/* ---------- 腳印花園 ---------- */
+.g-fgarden .fk-beds{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.g-fgarden .fk-bed{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 10px;background:#F7EFD9;border:2px solid var(--ink);border-radius:14px;transition:background .2s,transform .2s}
+.g-fgarden .fk-bed b{flex:none;padding:2px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--c);font:400 16px/1.4 var(--hun)}
+.g-fgarden .fk-bed.top{background:#FFF3C4;transform:scale(1.03);box-shadow:0 4px 0 var(--ink)}
+.g-fgarden .fk-row{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px}
+.g-fgarden .fk-fl{width:38px;animation:popIn .45s cubic-bezier(.3,1.6,.5,1)}
+.g-fgarden .fk-fl svg{display:block;width:100%;height:auto}
+.g-fgarden .fk-day{position:relative;padding:12px 64px 12px 16px;min-height:70px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink)}
+.g-fgarden .fk-day small{display:block;font:15px/1.4 var(--hun);color:var(--stamp)}
+.g-fgarden .fk-day p{margin:2px 0 0;font-family:var(--wen);font-size:22px;line-height:1.45}
+
+/* ---------- 能選？不能選？ ---------- */
+.g-fsort .fk-sort{display:flex;flex-direction:column;align-items:center;gap:16px}
+.g-fsort .fk-card{width:min(440px,100%);min-height:110px;display:grid;place-items:center}
+.g-fsort .fk-slip{position:relative;width:100%;padding:14px 62px 16px 18px;background:#FFF8E6;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink);transition:transform .45s ease,opacity .45s ease}
+.g-fsort .fk-slip.in{animation:popIn .4s cubic-bezier(.3,1.5,.5,1)}
+.g-fsort .fk-slip .n{font:14px/1.3 var(--hun);color:var(--muted)}
+.g-fsort .fk-slip p{margin:4px 0 0;font-family:var(--wen);font-size:24px;line-height:1.4}
+/* 放進籃子以後，卡片留在原地、染上籃子的顏色，孩子看得到路牌爺爺在回應哪一張 */
+.g-fsort .fk-slip.toL{background:#DDEEEA;transform:rotate(-2deg)}
+.g-fsort .fk-slip.toR{background:#E6E0EE;transform:rotate(2deg)}
+.g-fsort .fk-done{margin:0;font-family:var(--wen);font-size:24px;text-align:center}
+.g-fsort .fk-bins{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(520px,100%)}
+.g-fsort .fk-bin{position:relative;width:100%;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;border:2.5px solid var(--ink);border-radius:20px 20px 30px 30px;box-shadow:0 5px 0 var(--ink);font:400 21px/1.3 var(--hand);color:var(--ink);cursor:pointer;transition:transform .1s}
+.g-fsort .fk-bin.can{background:#DDEEEA}
+.g-fsort .fk-bin.cant{background:#E6E0EE}
+.g-fsort .fk-bin:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.g-fsort .fk-bin:disabled{cursor:default}
+.g-fsort .fk-bin b{font-weight:400}
+.g-fsort .fk-ic{font-size:30px;line-height:1}
+.g-fsort .fk-bin .cnt{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--paper2);border:2px solid var(--ink);font:16px/1 var(--hun)}
+.g-fsort .fk-bin.gulp{animation:bump .35s ease}
+
+/* ---------- 交給骰子？ ---------- */
+.g-fdice .fk-dice{display:flex;flex-direction:column;align-items:center;gap:12px}
+.g-fdice .fk-q{position:relative;width:min(560px,100%);padding:12px 62px 12px 16px;min-height:64px;background:#FFF8E6;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink)}
+.g-fdice .fk-q p{margin:0;font-family:var(--wen);font-size:22px;line-height:1.45}
+.g-fdice .fk-roll{display:flex;align-items:center;gap:18px;width:min(560px,100%)}
+.g-fdice .fk-die{flex:none;width:86px}
+.g-fdice .fk-die svg{display:block;width:100%;height:auto}
+.g-fdice .fk-die.spin{animation:fkSpin .3s linear infinite}
+@keyframes fkSpin{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(12deg) translateY(-6px)}50%{transform:rotate(0) translateY(0)}75%{transform:rotate(-12deg) translateY(-6px)}100%{transform:rotate(0)}}
+.g-fdice .fk-faces{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-fdice .fk-face{padding:8px 10px;background:var(--paper2);border:2px dashed rgba(47,46,56,.5);border-radius:12px;text-align:center;transition:background .2s,transform .2s}
+.g-fdice .fk-face small{display:block;font:14px/1.3 var(--hun);color:var(--muted)}
+.g-fdice .fk-face b{display:block;font:400 20px/1.35 var(--hand)}
+.g-fdice .fk-face.on{background:var(--mustard);border:2.5px solid var(--ink);transform:scale(1.05)}
+.g-fdice .fk-ask{margin:4px 0 0;text-align:center;font-family:var(--wen);font-size:21px}
+.g-fdice #fkroll{align-self:center}
+
+@media (max-width:640px){
+  .g-fork{font-size:17px}
+  .g-fgarden .fk-beds{grid-template-columns:1fr 1fr;gap:6px}
+  .g-fgarden .fk-bed{flex-direction:column;align-items:flex-start;gap:4px;min-height:0}
+  .g-fgarden .fk-bed b{font-size:14px}
+  .g-fgarden .fk-fl{width:28px}
+  .g-fgarden .fk-day{padding:10px 56px 10px 12px}
+  .g-fgarden .fk-day p,.g-fdice .fk-q p{font-size:19px}
+  .g-fsort .fk-slip{padding:12px 56px 14px 14px}
+  .g-fsort .fk-slip p{font-size:21px}
+  .g-fsort .fk-bins{gap:10px}
+  .g-fsort .fk-bin{min-height:100px;font-size:18px}
+  .g-fdice .fk-q{padding:10px 56px 10px 12px}
+  .g-fdice .fk-roll{gap:10px}
+  .g-fdice .fk-die{width:64px}
+  .g-fdice .fk-face b{font-size:17px}
+}
+@media (prefers-reduced-motion: reduce){
+  .g-fdice .fk-die.spin,.g-fgarden .fk-fl,.g-fsort .fk-slip.in{animation:none}
+  .g-fsort .fk-slip{transition:none}
+}
