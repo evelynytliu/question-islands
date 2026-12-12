@@ -290,6 +290,8 @@ function settings() {
   m.addEventListener('click', e => {
     const a = e.target.closest('[data-age]');
     if (a) { S.age = a.dataset.age; save(); fx('tap'); m.querySelectorAll('[data-age]').forEach(b => b.setAttribute('aria-pressed', b === a)); return; }
+    // 彈窗掛在 body 上，不在 #app 裡，全域的 data-act 接不到，這裡自己接
+    if (e.target.closest('[data-act="account"]')) { fx('tap'); accountModal(); return; }
     if (e.target.closest('#reset')) {
       if (!resetArmed) { resetArmed = true; e.target.closest('#reset').textContent = '再按一次，確定清除'; return; }
       resetArmed = false; const keep = { age: S.age, music: S.music, sfx: S.sfx, voice: S.voice, uid: S.uid };
