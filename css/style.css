@@ -559,6 +559,12 @@ svg{max-width:100%}
 .ocell .opt{flex:1;min-width:0}
 .gcell{display:flex;flex-direction:column;align-items:center;gap:8px}
 .gcell.row{flex-direction:row}
+/* 三欄以上的選項：喇叭放在選項下面，不要擠窄選項的字 */
+@media (min-width:641px){
+.opts.n3 .ocell,.opts.n5 .ocell,.opts.n6 .ocell{flex-direction:column;align-items:stretch;gap:8px}
+.opts.n3 .ocell .say-btn,.opts.n5 .ocell .say-btn,.opts.n6 .ocell .say-btn{align-self:center;width:48px;height:48px}
+.opts.n3 .ocell .opt,.opts.n5 .ocell .opt,.opts.n6 .ocell .opt{flex:1}
+}
 .say-btn{flex:none;width:54px;height:54px;padding:0;display:grid;place-items:center;border-radius:50%;border:2.5px solid var(--ink);background:var(--sea);color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .say-btn svg{width:28px;height:28px}
 .say-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}

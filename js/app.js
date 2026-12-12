@@ -237,7 +237,9 @@ const SEAS = [
     { no: 'No.03', n: '鏡子島', id: 'mirror', s: 'c', t: 'mirror-lilac', lm: 'mirror-glass', st: 'open' }, { no: 'No.04', n: '岔路島', id: 'fork', s: 'a', t: 'fork-sand', lm: 'fork-sign', st: 'open' }] },
   { name: '第二片海域 · 東方智慧', isles: [
     { no: 'No.05', n: '好人島', id: 'haoren', s: 'c', t: 'yellow', lm: 'house', st: 'open' },
-    { n: '約定島', id: 'promise', s: 'b' }, { n: '河流島', id: 'river', s: 'a' }, { n: '木匠島', id: 'carpenter', s: 'c' }] },
+    { no: 'No.06', n: '約定島', id: 'promise', s: 'b', t: 'promise-blue', lm: 'promise-post', st: 'open' },
+    { no: 'No.07', n: '河流島', id: 'river', s: 'a', t: 'river-teal', lm: 'river-leaf', st: 'open' },
+    { no: 'No.08', n: '木匠島', id: 'carpenter', s: 'c', t: 'carpenter-wood', lm: 'carpenter-tree', st: 'open' }] },
   { name: '第三片海域 · 生命大問題', isles: [
     { n: '美麗島', id: 'beauty', s: 'b' }, { n: '星空島', id: 'stars', s: 'a' }, { n: '學校島', id: 'school', s: 'c' }, { n: '鄰居島', id: 'neighbor', s: 'b' }] }
 ];
