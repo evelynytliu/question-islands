@@ -41,16 +41,17 @@ window.ISLANDS.why = {
   },
 
   // 第一關：阿卡考考你的理由（act 是要先演的小段落）
+  // 順序：演一小段 → 阿卡問 ask → 孩子先回答 ans（這一步讓孩子真的想過新情況）→ 阿卡把話接回剛剛的選擇 → 才問要不要改
   followups: {
-    useless: { act: 'oldletter', ask: '那時候，這個問題有沒有用？', old: '「有沒有用」，要等多久才知道？' },
-    tired: { act: 'baker', ask: '讓人累的，是問題本身，還是問的時間？', old: '如果換一個時間問，舅舅還會累嗎？' },
-    burst: { act: 'kuaiEat', ask: '如果我有一間很大很大的倉庫呢？還要貼公告嗎？', old: '貼公告，是因為問題太多，還是因為地方太小？' },
+    useless: { act: 'oldletter', ask: '那時候，這個問題有沒有用？', old: '「有沒有用」，要等多久才知道？', ans: ['那時候沒有用', '那時候還不知道，後來才有用', '有人問，大家才開始去找答案'] },
+    tired: { act: 'baker', ask: '讓人累的，是問題本身，還是問的時間？', old: '如果換一個時間問，舅舅還會累嗎？', ans: ['是問題本身', '是問的時間不對', '兩個都有一點'] },
+    burst: { act: 'kuaiEat', ask: '如果我有一間很大很大的倉庫呢？還要貼公告嗎？', old: '貼公告，是因為問題太多，還是因為地方太小？', ans: ['那就不用貼了', '還是要貼', '倉庫有一天也會滿'] },
     learn: { act: 'kuaiTen', ask: '所有的問題，都一樣好嗎？', old: '你挑問題的時候，是看什麼來挑的？' },
-    together: { ask: '如果大家一起想了一百年，還是沒有答案呢？還值得想嗎？', old: '一起想，就算沒有答案，會留下什麼？' },
-    unfair: { act: 'crab', ask: '會讓別人難過的問題，也可以問嗎？', old: '「可以問」和「怎麼問」，是一樣的事嗎？' },
-    time: { act: 'tummy', ask: '這種問題，也要等時刻表嗎？', old: '哪些問題，不能等？' },
-    rest: { ask: '那小孩想問問題的時候，可以找誰？', old: '如果每個大人都在休息呢？' },
-    other: { ask: '如果整座島，只剩下一個問題可以問，你會留下哪一個？', more: '你的理由還一樣嗎？' }
+    together: { ask: '如果大家一起想了一百年，還是沒有答案呢？還值得想嗎？', old: '一起想，就算沒有答案，會留下什麼？', ans: ['還是值得想', '那就不值得了', '要看是什麼問題'] },
+    unfair: { act: 'crab', ask: '會讓別人難過的問題，也可以問嗎？', old: '「可以問」和「怎麼問」，是一樣的事嗎？', ans: ['可以問，可是要好好問', '不要問比較好', '要看是什麼問題'] },
+    time: { act: 'tummy', ask: '這種問題，也要等時刻表嗎？', old: '哪些問題，不能等？', ans: ['不用等，要馬上問', '還是要等', '有的可以等，有的不行'] },
+    rest: { ask: '那小孩想問問題的時候，可以找誰？', old: '如果每個大人都在休息呢？', ans: ['找別的大人', '找朋友一起想', '先寫下來，等一下再問'] },
+    other: { ask: '如果整座島，只剩下一個問題可以問，你會留下哪一個？', ans: ['我最想知道的那個', '對大家最有用的那個', '最難回答的那個'] }
   },
   kuaiQs: ['為什麼松果是尖的？', '為什麼我不能晚一點睡？', '為什麼小橡不會說話？'],
   stayWhy: ['因為阿卡說的情況，跟我想的不一樣', '因為就算這樣，我還是覺得我的理由有道理', '我說不太出來，可是我還是這樣覺得'],
@@ -334,8 +335,7 @@ window.ISLANDS.why = {
         g.note(`阿卡想貼「請不要再問為什麼」。我選了「${ch.label}」，${r.l}。`);
         await g.sticker('reason');
 
-        await g.say('aka', `你說「${r.l}」。我想再問你一個問題，考考這個理由。`);
-        await g.say('aka', '想完以後，你可以守住原本的想法，也可以改。兩個都可以，沒有對錯。');
+        await g.say('aka', `你說「${r.l}」。嗯……我想到一件事，想問問你。`);
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
         if (f.act === 'oldletter') {
           await g.narr('阿卡翻出一封一百年前的信：');
@@ -372,12 +372,21 @@ window.ISLANDS.why = {
           await g.say('kid', '為什麼會痛？', { note: '皺著眉頭' });
         }
         if (f.act !== 'kuaiTen') await g.say('aka', f.ask);
-        if (f.more) await g.say('aka', f.more);
-        if (!g.young && f.old) await g.say('aka', f.old);
+        // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
+        if (f.ans) {
+          const a = await g.choose({ prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
+          g.note(`阿卡問我：「${f.ask}」我說：${a.l}。`);
+          await g.say('aka', `「${a.l}」。嗯，我懂了。`);
+        }
+        if (!g.young && f.old) await g.say('aka', `再多想一步：${f.old}`);
         g.unprop('crab');
+        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
+        await g.say('aka', `我們回到剛剛的公告。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
+        await g.say('aka', g.young ? '想了剛剛那個問題以後，你還是這樣覺得嗎？還是想改一改？兩個都可以喔。'
+          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
         const st = await g.choose({
-          key: 'stance', prompt: '聽完阿卡的問題，你覺得呢？',
-          opts: [{ v: 'stay', l: `我還是覺得「${ch.label}」` }, { v: 'change', l: '我想改一下我的想法' }]
+          key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`,
+          opts: [{ v: 'stay', l: `對，我還是覺得「${ch.label}」` }, { v: 'change', l: '我想改一下我的想法' }]
         });
         g.pose('kid', {});
         if (st.v === 'stay') {
@@ -389,7 +398,7 @@ window.ISLANDS.why = {
           // 先選想法，再選理由；選項不超過三個
           const nc = await g.choose({
             prompt: '你想改成什麼想法？',
-            opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${o.label}」，換一個理由` : `改成「${o.label}」` }))
+            opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${o.label}」，換一個理由` : `改成「${o.label.replace(/^改成/, '')}」` }))
           });
           const ch2 = x.think.choices.find(o => o.id === nc.v);
           const nr = await g.choose({
