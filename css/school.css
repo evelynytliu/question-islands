@@ -1,0 +1,99 @@
+/* 問號群島 · 學校島的樣式
+   全部寫在 .g-school-、.pt-school-、.w-school-、.school- 底下，不改全域樣式。動畫名稱也都以 school 開頭。 */
+
+/* 頭像、對話框顏色 */
+.pt-school-owl svg{width:160%;left:-30%;top:-8%}
+.pt-school-mole svg{width:150%;left:-25%;top:-16%}
+.pt-school-rabbit svg{width:150%;left:-25%;top:-44%}
+.dlg.w-school-owl .face{background:#EADFD2}.dlg.w-school-owl .nm{background:#A8927C}
+.dlg.w-school-mole .face{background:#E6DEE3}.dlg.w-school-mole .nm{background:#9A8C94}
+.dlg.w-school-rabbit .face{background:#DDEFE3}.dlg.w-school-rabbit .nm{background:#8DBB98}
+.bhost .pt-school-owl,.pq .pt-school-owl{background:#EADFD2}
+.bhost .pt-school-mole,.pq .pt-school-mole{background:#E6DEE3}
+.bhost .pt-school-rabbit,.pq .pt-school-rabbit{background:#DDEFE3}
+
+/* 第一關：考卷被風吹走 */
+.prop.school-fly{animation:schoolFly 2.6s ease-in forwards}
+@keyframes schoolFly{0%{transform:translate(0,40%) scale(.7);opacity:0}15%{opacity:1}100%{transform:translate(45%,-30%) scale(1.05) rotate(6deg);opacity:.9}}
+
+/* ---------- 站一站（立場光譜） ---------- */
+.g-school-line{font-size:19px}
+.g-school-line>*,.g-school-practice>*{flex-shrink:0}
+.g-school-line .school-card{position:relative;margin:14px auto 6px;max-width:560px;min-height:64px;padding:12px 64px 12px 18px;background:#FFF3C4;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);text-align:center}
+.g-school-line .school-card.in{animation:popIn .4s cubic-bezier(.3,1.5,.5,1)}
+.g-school-line .school-card p{margin:0;font-family:var(--wen);font-size:24px;line-height:1.45}
+.g-school-line .school-track{position:relative;height:150px;margin:8px 34px 0}
+.g-school-line .school-line{position:absolute;left:0;right:0;top:112px;height:8px;border-radius:4px;background:linear-gradient(90deg,#7FAE8A,#E9C15F 50%,#D9826A);border:2px solid var(--ink)}
+.g-school-line .school-line i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--paper2);border:2px solid var(--ink)}
+.g-school-line .school-end{position:absolute;top:128px;font:15px/1.3 var(--hun);color:var(--muted)}
+.g-school-line .school-end.l{left:0;transform:translateX(-30%)}
+.g-school-line .school-end.r{right:0;transform:translateX(30%)}
+.g-school-line .school-tok{position:absolute;width:54px;height:54px;margin-left:-27px;transition:left .45s cubic-bezier(.3,1.3,.5,1)}
+.g-school-line .school-tok .pt{position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--ink);background:#F6DDD3;overflow:hidden}
+.g-school-line .school-tok.school-me{top:52px;z-index:3}
+.g-school-line .school-tok.school-me b{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);padding:0 7px;background:var(--stamp);color:#fff;border:2px solid var(--ink);border-radius:10px;font:14px/1.3 var(--hun)}
+.g-school-line .school-tok.school-h{top:52px;z-index:3}
+.g-school-line .school-tok.school-k{top:0;margin-left:-58px;z-index:2}
+.g-school-line .school-tok.school-m{top:0;margin-left:4px;z-index:2}
+.g-school-line .school-tok.school-k .pt{background:#F3D99A}
+.g-school-line .school-tok.school-m .pt{background:#DDEEEA}
+.g-school-line .school-tok.drop{animation:schoolDrop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes schoolDrop{0%{transform:translateY(-24px);opacity:0}100%{transform:none;opacity:1}}
+.g-school-line .school-stops{display:grid;gap:10px;margin:22px 0 8px}
+.g-school-line .school-stops.n3{grid-template-columns:repeat(3,1fr)}
+.g-school-line .school-stops.n5{grid-template-columns:repeat(5,1fr)}
+.g-school-line .school-stop{width:100%;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);color:var(--ink);cursor:pointer;font:inherit}
+.g-school-line .school-stop b{font:400 20px/1.25 var(--hand)}
+.g-school-line .school-stop .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#E9C15F}
+.g-school-line .gcell:first-child .school-stop .dot{background:#7FAE8A}
+.g-school-line .gcell:last-child .school-stop .dot{background:#D9826A}
+.g-school-line .school-stop:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.g-school-line .school-stop:disabled{cursor:default;opacity:.55}
+.g-school-line .school-stop.on{opacity:1;background:#FFF3C4;outline:3px solid var(--stamp);outline-offset:2px}
+.g-school-line .log{margin-top:10px}
+
+/* ---------- 練習場 ---------- */
+.g-school-practice{font-size:19px}
+.g-school-practice .school-pcard{position:relative;max-width:340px;margin:14px auto 0;padding:10px 14px 12px;background:#F2F7F4;border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);text-align:center}
+.g-school-practice .school-pcard .nm{margin:0 52px 2px;font-family:var(--wen);font-size:24px;line-height:1.35}
+.g-school-practice .school-pcard .art{width:220px;max-width:100%;margin:0 auto}
+.g-school-practice .school-pcard .art svg{display:block;width:100%;height:auto}
+.g-school-practice .school-pcard .dots{display:flex;justify-content:center;gap:8px;margin:6px 0 0}
+.g-school-practice .school-pcard .dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:var(--paper2)}
+.g-school-practice .school-pcard .dots i.on{background:#E9C15F}
+.g-school-practice .school-pcard.yay{animation:schoolYay .6s ease}
+.g-school-practice .school-pcard.oops{animation:shake .4s ease}
+@keyframes schoolYay{0%{transform:scale(1)}40%{transform:scale(1.06) rotate(-1deg)}100%{transform:scale(1)}}
+.g-school-practice .school-meter{position:relative;max-width:420px;height:34px;margin:18px auto 0;background:#F6DDD3;border:2.5px solid var(--ink);border-radius:17px;overflow:hidden}
+.g-school-practice .school-meter .zone{position:absolute;top:0;bottom:0;background:#7FAE8A;border-left:2px dashed var(--ink);border-right:2px dashed var(--ink);transition:left .4s ease,width .4s ease}
+.g-school-practice .school-meter .zone b{position:absolute;inset:0;display:grid;place-items:center;font:15px/1 var(--hun);color:var(--ink)}
+.g-school-practice .school-meter .needle{position:absolute;top:-2px;bottom:-2px;width:8px;margin-left:-4px;background:var(--ink);border-radius:4px}
+.g-school-practice .school-pline{min-height:1.5em;margin:12px 0 4px;text-align:center;font-family:var(--wen);font-size:21px;line-height:1.45}
+.g-school-practice .row.center .gcell.row{align-items:center}
+.g-school-practice .log{margin-top:10px}
+
+@media (max-width:640px){
+  .g-school-line,.g-school-practice{font-size:17px}
+  .g-school-line .school-card p{font-size:21px}
+  .g-school-line .school-track{height:124px;margin:4px 30px 0}
+  .g-school-line .school-line{top:96px}
+  .g-school-line .school-end{display:none}
+  .g-school-line .school-tok{width:44px;height:44px;margin-left:-22px}
+  .g-school-line .school-tok.school-me,.g-school-line .school-tok.school-h{top:44px}
+  .g-school-line .school-tok.school-k{margin-left:-38px}
+  .g-school-line .school-tok.school-m{margin-left:-6px}
+  /* 手機：五個位置改成一列一個，喇叭在按鈕右邊，不蓋到字 */
+  .g-school-line .school-stops{margin-top:18px}
+  .g-school-line .school-stops.n5{grid-template-columns:1fr;gap:8px}
+  .g-school-line .school-stops.n5 .gcell{flex-direction:row;align-items:center}
+  .g-school-line .school-stops.n5 .school-stop{flex:1;min-width:0;min-height:52px;flex-direction:row;justify-content:flex-start;gap:10px;padding:6px 14px}
+  .g-school-line .school-stops.n3{gap:6px}
+  .g-school-line .school-stops.n3 .school-stop b{font-size:18px}
+  .g-school-practice .school-pcard .nm{font-size:21px}
+  .g-school-practice .school-pcard .art{width:170px}
+  .g-school-practice .school-pline{font-size:19px}
+}
+@media (prefers-reduced-motion: reduce){
+  .prop.school-fly,.g-school-line .school-card.in,.g-school-line .school-tok.drop,.g-school-practice .school-pcard.yay,.g-school-practice .school-pcard.oops{animation:none}
+  .g-school-line .school-tok,.g-school-practice .school-meter .zone{transition:none}
+}
