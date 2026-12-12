@@ -628,6 +628,9 @@ svg{max-width:100%}
 .say-btn svg{width:28px;height:28px}
 .say-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .say-btn.pop{animation:sayPop .45s ease}
+.node-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.node-head h3{margin:0}
+.node-head .say-btn{width:48px;height:48px}
 @keyframes sayPop{40%{transform:scale(1.15)}}
 .say-btn.in{position:absolute;top:6px;right:6px;width:46px;height:46px;box-shadow:0 3px 0 var(--ink);z-index:2}
 .say-btn.in svg{width:24px;height:24px}

@@ -682,12 +682,17 @@ function nodeSheet(id, lid) {
     fx('wrong'); toast(`先玩「${need}」，這一關才會打開。`); return;
   }
   fx('pop');
-  modal(`<span class="kicker">${l.main ? `第 ${l.no} 關` : '小遊戲'}${done ? ' · 玩過了' : ''}</span>
-    <h3>${esc(l.name)}</h3><p>${esc(l.desc)}</p>
-    ${l.old && young() ? '<p class="hard-hint">⭐ 這關比較難，本來是給 10–13 歲的挑戰。可以找大人一起玩！</p>' : ''}
+  // 不太識字的孩子也聽得懂：打開就由旁白念關卡名字和簡介，喇叭可以再聽一次
+  const hard = l.old && young();
+  const said = `${l.main ? `第 ${l.no} 關` : '小遊戲'}，${l.name}。${l.desc}${hard ? '這關比較難，可以找大人一起玩。' : ''}`;
+  const m = modal(`<span class="kicker">${l.main ? `第 ${l.no} 關` : '小遊戲'}${done ? ' · 玩過了' : ''}</span>
+    <div class="node-head"><h3>${esc(l.name)}</h3>${sayBtn(said)}</div><p>${esc(l.desc)}</p>
+    ${hard ? '<p class="hard-hint">⭐ 這關比較難，本來是給 10–13 歲的挑戰。可以找大人一起玩！</p>' : ''}
     <div class="row"><span class="pill">大約 ${l.mins} 分鐘</span><span class="pill">${l.main ? '主線' : '不玩也能點亮燈塔'}</span></div>
     <div class="stk-row" aria-label="這一關可以拿到的貼紙">${l.stickers.map(s => `<span class="${S.stickers[s] ? '' : 'dim'}">${A.sticker(s)}</span>`).join('')}</div>
     <div class="row center"><button type="button" class="btn ghost" data-close>再看看</button><a class="btn coral big" href="#play/${id}/${l.id}">${ICON.play}${done ? '再玩一次' : '開始'}</a></div>`, 'node-m');
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) stopSpeech(); });
+  speak(said, 'narr');
 }
 
 /* ---------- 關卡引擎 ---------- */
