@@ -1,0 +1,163 @@
+/* 問號群島 · 鄰居島的樣式
+   全部寫在 .g-neighbor-、.pt-neighbor-、.w-neighbor-、.neighbor- 底下，不改全域樣式。動畫名稱也都以 neighbor 開頭。 */
+
+/* 頭像：把角色裁成大頭；對話框顏色 */
+.pt-neighbor-beaver svg{width:171%;left:-36%;top:-20%}
+.pt-neighbor-hippo svg{width:167%;left:-33%;top:-10%}
+.pt-neighbor-crane svg{width:167%;left:-47%;top:-8%}
+.dlg.w-neighbor-beaver .face{background:#F3E3C8}.dlg.w-neighbor-beaver .nm{background:#A0805A;color:#fff}
+.dlg.w-neighbor-hippo .face{background:#F6DDD3}.dlg.w-neighbor-hippo .nm{background:#C98AA0;color:#fff}
+.dlg.w-neighbor-crane .face{background:#DDEEEA}.dlg.w-neighbor-crane .nm{background:#5E7F8E;color:#fff}
+.bhost .pt-neighbor-beaver,.pq .pt-neighbor-beaver{background:#F3E3C8}
+.bhost .pt-neighbor-hippo,.pq .pt-neighbor-hippo{background:#F6DDD3}
+.bhost .pt-neighbor-crane,.pq .pt-neighbor-crane{background:#DDEEEA}
+
+/* 小頭像（遊戲裡用） */
+[class*="g-neighbor-"] .neighbor-face{position:relative;flex:none;display:block;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:#F6DDD3;overflow:hidden}
+[class*="g-neighbor-"] .neighbor-face .pt{position:absolute;inset:0;width:auto;height:auto;border:0;border-radius:0;background:transparent}
+[class*="g-neighbor-"] .neighbor-face.q{display:grid;place-items:center;background:var(--paper2);font:700 26px/1 var(--wen);color:var(--stamp)}
+[class*="g-neighbor-"] .neighbor-ask{margin:12px 0 8px;text-align:center;font-family:var(--hun);font-size:18px}
+[class*="g-neighbor-"] .log{margin-top:12px}
+[class*="g-neighbor-"] .row.center{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:54px;margin-top:10px}
+
+/* ---------- 換雙眼睛 ---------- */
+.g-neighbor-eyes{font-size:19px}
+.g-neighbor-eyes .neighbor-ev{position:relative;max-width:560px;margin:14px auto 8px;padding:10px 60px 12px 18px;background:#FFF3C4;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);text-align:center}
+.g-neighbor-eyes .neighbor-ev.in{animation:popIn .4s cubic-bezier(.3,1.5,.5,1)}
+.g-neighbor-eyes .neighbor-ev small{display:block;font:14px/1.3 var(--hun);color:var(--stamp)}
+.g-neighbor-eyes .neighbor-ev p{margin:2px 0 0;font-family:var(--wen);font-size:22px;line-height:1.45}
+.g-neighbor-eyes .neighbor-thinks{display:flex;flex-direction:column;gap:10px;max-width:560px;margin:0 auto;min-height:70px}
+.g-neighbor-eyes .neighbor-think{position:relative;display:flex;align-items:center;gap:12px;padding:10px 60px 10px 12px;background:var(--paper2);border:2px dashed var(--ink);border-radius:22px}
+.g-neighbor-eyes .neighbor-think.known{border-style:solid;box-shadow:0 3px 0 var(--ink)}
+.g-neighbor-eyes .neighbor-think.in{animation:neighborFloat .5s cubic-bezier(.3,1.4,.5,1)}
+.g-neighbor-eyes .neighbor-think p{margin:0;font-family:var(--wen);font-size:21px;line-height:1.45}
+.g-neighbor-eyes .neighbor-think p b{display:block;font:400 14px/1.3 var(--hun);color:var(--muted)}
+@keyframes neighborFloat{0%{opacity:0;transform:translateY(14px) scale(.94)}100%{opacity:1;transform:none}}
+.g-neighbor-eyes .neighbor-whorow{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.g-neighbor-eyes .neighbor-whob{position:relative;min-width:150px;min-height:72px;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 10px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);color:var(--ink);cursor:pointer;font:inherit}
+.g-neighbor-eyes .neighbor-whob b{font:400 22px/1.2 var(--hand)}
+.g-neighbor-eyes .neighbor-whob:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.g-neighbor-eyes .neighbor-whob:disabled{cursor:default}
+.g-neighbor-eyes .neighbor-whob.on{background:#FFF3C4;outline:3px solid var(--stamp);outline-offset:2px}
+.g-neighbor-eyes .neighbor-whob.fade{opacity:.4}
+.g-neighbor-eyes .neighbor-whob.shake{animation:shake .4s ease}
+.g-neighbor-eyes .neighbor-specs{position:absolute;left:14px;top:2px;width:44px;opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s;pointer-events:none}
+.g-neighbor-eyes .neighbor-specs svg{display:block;width:100%;height:auto}
+.g-neighbor-eyes .neighbor-whob.on .neighbor-specs{opacity:1;transform:translateY(12px)}
+
+/* ---------- 習慣翻譯機 ---------- */
+.g-neighbor-translate{font-size:19px}
+.g-neighbor-translate .neighbor-mach{display:grid;grid-template-columns:1fr 150px 1fr;gap:12px;align-items:center;max-width:720px;margin:14px auto 6px}
+.g-neighbor-translate .neighbor-in,.g-neighbor-translate .neighbor-out{position:relative;min-height:120px;padding:10px 54px 12px 14px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink)}
+.g-neighbor-translate .neighbor-in{display:flex;flex-direction:column;justify-content:center;background:#FFF3C4}
+.g-neighbor-translate .neighbor-in .neighbor-face{width:44px;height:44px;margin-bottom:4px}
+.g-neighbor-translate .neighbor-in small,.g-neighbor-translate .neighbor-out small{display:block;font:14px/1.3 var(--hun);color:var(--muted)}
+.g-neighbor-translate .neighbor-in p,.g-neighbor-translate .neighbor-out p{margin:2px 0 0;font-family:var(--wen);font-size:21px;line-height:1.45}
+.g-neighbor-translate .neighbor-in.in{animation:popIn .4s cubic-bezier(.3,1.5,.5,1)}
+.g-neighbor-translate .neighbor-in.feed{animation:neighborFeed .6s ease both}
+@keyframes neighborFeed{0%{transform:none}50%{transform:translateX(14px) scale(.96)}100%{transform:none;opacity:.55}}
+.g-neighbor-translate .neighbor-out{display:flex;flex-direction:column;justify-content:center;background:#E7F2EC}
+.g-neighbor-translate .neighbor-out .wait{margin:0;text-align:center;font:700 40px/1 var(--wen);color:var(--line)}
+.g-neighbor-translate .neighbor-out.in{animation:neighborOut .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes neighborOut{0%{opacity:0;transform:translateX(-24px) scale(.9)}100%{opacity:1;transform:none}}
+.g-neighbor-translate .neighbor-box svg{display:block;width:100%;height:auto}
+.g-neighbor-translate .neighbor-box .neighbor-dial{transform-box:view-box}
+.g-neighbor-translate .neighbor-box.neighbor-run svg{animation:neighborShake .25s ease-in-out 4}
+.g-neighbor-translate .neighbor-box.neighbor-run .neighbor-dial{animation:neighborDial 1.2s ease-in-out}
+.g-neighbor-translate .neighbor-box.neighbor-run .neighbor-lamp{animation:neighborLamp .3s steps(2) 4}
+@keyframes neighborShake{0%,100%{transform:none}25%{transform:translate(-2px,1px) rotate(-1deg)}75%{transform:translate(2px,-1px) rotate(1deg)}}
+@keyframes neighborDial{0%{transform:rotate(0)}60%{transform:rotate(300deg)}100%{transform:rotate(360deg)}}
+@keyframes neighborLamp{0%{fill:#E9C15F}50%{fill:#D9826A}}
+.g-neighbor-translate .neighbor-guess{max-width:620px;margin:8px auto 0;display:flex;flex-direction:column;gap:10px}
+.g-neighbor-translate .neighbor-guess .gcell.row{align-items:center}
+.g-neighbor-translate .neighbor-guess .opt{flex:1;min-width:0;text-align:left;font-size:22px}
+.g-neighbor-translate .neighbor-strip{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;margin:0 auto}
+.g-neighbor-translate .neighbor-slip{padding:10px 14px;background:#E7F2EC;border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);animation:popIn .4s cubic-bezier(.3,1.5,.5,1) both}
+.g-neighbor-translate .neighbor-slip:nth-child(2){animation-delay:.1s}.g-neighbor-translate .neighbor-slip:nth-child(3){animation-delay:.2s}.g-neighbor-translate .neighbor-slip:nth-child(4){animation-delay:.3s}
+.g-neighbor-translate .neighbor-slip small{display:block;font:14px/1.3 var(--hun);color:var(--muted)}
+.g-neighbor-translate .neighbor-slip p{margin:2px 0 0;font-family:var(--wen);font-size:19px;line-height:1.4}
+
+/* ---------- 兩張餐桌找不同 ---------- */
+.g-neighbor-spot{font-size:19px}
+.g-neighbor-spot .neighbor-tables{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:14px auto 4px}
+.g-neighbor-spot .neighbor-tbl{padding:6px 8px 8px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink)}
+.g-neighbor-spot .neighbor-tbl small{display:block;margin:0 0 4px;text-align:center;font:16px/1.3 var(--hun)}
+.g-neighbor-spot .neighbor-tbl[data-v="hulu"] small{color:#B8533D}
+.g-neighbor-spot .neighbor-tbl[data-v="qiao"] small{color:#4F6F7E}
+.g-neighbor-spot .neighbor-pic{position:relative}
+.g-neighbor-spot .neighbor-pic svg{display:block;width:100%;height:auto}
+.g-neighbor-spot .neighbor-hot{position:absolute;padding:0;margin:0;background:transparent;border:0;border-radius:50%;cursor:pointer}
+.g-neighbor-spot .neighbor-hot:disabled{cursor:default}
+.g-neighbor-spot .neighbor-hot i{position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;pointer-events:none}
+.g-neighbor-spot .neighbor-hot.found i{border-color:var(--stamp);animation:popIn .4s cubic-bezier(.3,1.6,.5,1)}
+.g-neighbor-spot .neighbor-hot.demo i{border-color:var(--mustard);border-style:dashed;animation:neighborPulse 1s ease-in-out infinite}
+.g-neighbor-spot .neighbor-hot.peek i{border-color:var(--mustard);border-style:dashed;animation:neighborPulse .8s ease-in-out 3}
+.g-neighbor-spot .neighbor-hot.found.demo i,.g-neighbor-spot .neighbor-hot.found.peek i{border-color:var(--stamp);border-style:solid}
+@keyframes neighborPulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:1}}
+.g-neighbor-spot .neighbor-count{margin:8px 0 0;text-align:center;font:18px/1.4 var(--hun)}
+
+/* ---------- 可以，還是不行？ ---------- */
+.g-neighbor-fence{font-size:19px}
+.g-neighbor-fence .neighbor-fcard{position:relative;max-width:520px;min-height:86px;margin:16px auto 10px;padding:14px 60px 14px 18px;display:flex;align-items:center;justify-content:center;background:#FFF3C4;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);text-align:center}
+.g-neighbor-fence .neighbor-fcard p{margin:0;font-family:var(--wen);font-size:23px;line-height:1.45}
+.g-neighbor-fence .neighbor-fcard.in{animation:slideIn .45s cubic-bezier(.3,1.3,.5,1)}
+.g-neighbor-fence .neighbor-fcard.shake{animation:shake .4s ease}
+.g-neighbor-fence .neighbor-fcard.flyok{animation:neighborFlyL .6s ease-in forwards}
+.g-neighbor-fence .neighbor-fcard.flystop{animation:neighborFlyR .6s ease-in forwards}
+.g-neighbor-fence .neighbor-fcard.flyask{animation:neighborFlyD .6s ease-in forwards}
+@keyframes neighborFlyL{to{opacity:0;transform:translate(-30%,70%) scale(.5) rotate(-8deg)}}
+@keyframes neighborFlyR{to{opacity:0;transform:translate(30%,70%) scale(.5) rotate(8deg)}}
+@keyframes neighborFlyD{to{opacity:0;transform:translate(0,80%) scale(.5)}}
+.g-neighbor-fence .neighbor-bins{display:grid;gap:14px;max-width:720px;margin:0 auto}
+.g-neighbor-fence .neighbor-bins.n2{grid-template-columns:1fr 1fr}
+.g-neighbor-fence .neighbor-bins.n3{grid-template-columns:1fr 1fr 1fr}
+.g-neighbor-fence .neighbor-bins .gcell>.neighbor-bin{width:100%}
+.g-neighbor-fence .neighbor-bin{position:relative;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 12px 12px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);color:var(--ink);cursor:pointer;font:inherit}
+.g-neighbor-fence .neighbor-bin b{font:400 23px/1.25 var(--hand)}
+.g-neighbor-fence .neighbor-bin small{font:14px/1.35 var(--hun);color:var(--muted)}
+.g-neighbor-fence .neighbor-bin .cnt{position:absolute;top:-10px;right:-10px;min-width:28px;height:28px;padding:0 6px;border-radius:14px;border:2px solid var(--ink);background:var(--paper);font:700 15px/24px var(--hun)}
+.g-neighbor-fence .neighbor-bin.b-ok{background:#E3F0E6}
+.g-neighbor-fence .neighbor-bin.b-stop{background:#F6DDD3}
+.g-neighbor-fence .neighbor-bin.b-ask{background:#ECE6F2}
+.g-neighbor-fence .neighbor-bin:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.g-neighbor-fence .neighbor-bin:disabled{cursor:default;opacity:.7}
+.g-neighbor-fence .neighbor-bin.gulp{animation:drawerOpen .5s ease}
+.g-neighbor-fence .log .lg.b-ok{background:#BFDCC6}
+.g-neighbor-fence .log .lg.b-stop{background:#F0B9A3}
+.g-neighbor-fence .log .lg.b-ask{background:#D4C8E2}
+
+@media (max-width:640px){
+  .g-neighbor-eyes,.g-neighbor-translate,.g-neighbor-spot,.g-neighbor-fence{font-size:17px}
+  [class*="g-neighbor-"] .neighbor-face{width:44px;height:44px}
+  [class*="g-neighbor-"] .log{gap:6px;flex-wrap:wrap}
+  [class*="g-neighbor-"] .log .lg{flex:none;width:36px;height:36px;font-size:16px}
+  .g-neighbor-eyes .neighbor-ev p{font-size:20px}
+  .g-neighbor-eyes .neighbor-think{padding:8px 52px 8px 10px}
+  .g-neighbor-eyes .neighbor-think p{font-size:19px}
+  .g-neighbor-eyes .neighbor-whorow{gap:10px}
+  .g-neighbor-eyes .neighbor-whob{min-width:0;padding:6px 12px 6px 8px}
+  .g-neighbor-eyes .neighbor-whob b{font-size:20px}
+  /* 手機：機器縮成一條，放在兩張卡中間 */
+  .g-neighbor-translate .neighbor-mach{grid-template-columns:1fr;gap:6px}
+  .g-neighbor-translate .neighbor-in,.g-neighbor-translate .neighbor-out{min-height:0}
+  .g-neighbor-translate .neighbor-in p,.g-neighbor-translate .neighbor-out p{font-size:19px}
+  .g-neighbor-translate .neighbor-box{width:110px;margin:0 auto}
+  .g-neighbor-translate .neighbor-guess .opt{font-size:19px}
+  .g-neighbor-translate .neighbor-strip{grid-template-columns:1fr;gap:8px}
+  .g-neighbor-translate .neighbor-out .wait{font-size:30px}
+  .g-neighbor-spot .neighbor-tables{grid-template-columns:1fr;gap:8px;max-width:310px;margin-top:10px}
+  .g-neighbor-fence .neighbor-fcard p{font-size:20px}
+  .g-neighbor-fence .neighbor-bins{gap:10px}
+  .g-neighbor-fence .neighbor-bins.n3{grid-template-columns:1fr}
+  .g-neighbor-fence .neighbor-bins.n3 .gcell{flex-direction:row;align-items:center}
+  .g-neighbor-fence .neighbor-bins.n3 .neighbor-bin{flex:1;min-width:0;min-height:64px}
+  .g-neighbor-fence .neighbor-bin{min-height:92px}
+  .g-neighbor-fence .neighbor-bin b{font-size:20px}
+}
+@media (prefers-reduced-motion: reduce){
+  .g-neighbor-eyes .neighbor-ev.in,.g-neighbor-eyes .neighbor-think.in,.g-neighbor-eyes .neighbor-whob.shake,
+  .g-neighbor-translate .neighbor-in.in,.g-neighbor-translate .neighbor-in.feed,.g-neighbor-translate .neighbor-out.in,
+  .g-neighbor-translate .neighbor-box.neighbor-run svg,.g-neighbor-translate .neighbor-box.neighbor-run .neighbor-dial,.g-neighbor-translate .neighbor-box.neighbor-run .neighbor-lamp,
+  .g-neighbor-translate .neighbor-slip,.g-neighbor-spot .neighbor-hot i,.g-neighbor-fence .neighbor-fcard,.g-neighbor-fence .neighbor-bin.gulp{animation:none}
+  .g-neighbor-eyes .neighbor-specs{transition:none}
+}
