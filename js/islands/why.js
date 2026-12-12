@@ -21,7 +21,7 @@ window.ISLANDS.why = {
 
   // 3. 我先想：阿卡要不要貼公告？
   think: {
-    prompt: '要在答案郵局門口，貼公告嗎？',
+    prompt: '你覺得，要在答案郵局門口貼公告嗎？',
     choices: [
       { id: 'post', label: '貼公告', sub: '「請不要再問為什麼」', reasons: [
         { id: 'useless', label: '因為答不出來的問題沒有用' },
@@ -53,8 +53,8 @@ window.ISLANDS.why = {
     other: { ask: '如果整座島，只剩下一個問題可以問，你會留下哪一個？', more: '你的理由還一樣嗎？' }
   },
   kuaiQs: ['為什麼松果是尖的？', '為什麼我不能晚一點睡？', '為什麼小橡不會說話？'],
-  stayWhy: ['因為這個例子不一樣', '因為就算這樣，我的理由還在', '我說不太出來，可是我覺得是'],
-  changeWhy: ['阿卡的問題讓我想到新的情況', '我本來就沒有很確定', '我想到別人的心情'],
+  stayWhy: ['因為阿卡說的情況，跟我想的不一樣', '因為就算這樣，我還是覺得我的理由有道理', '我說不太出來，可是我還是這樣覺得'],
+  changeWhy: ['因為阿卡的問題，讓我想到別的情況', '因為我本來就沒有很確定', '因為我想到了別人的心情'],
 
   // 第二關：算不算好問題？
   goodq: {
@@ -79,7 +79,13 @@ window.ISLANDS.why = {
     host: 'aka', cls: 'mail',
     intro: '把信拖進對的郵筒。也可以先點信，再點郵筒。',
     pickFirst: '先選一封信喔。',
-    names: { fact: '查得到的事', feel: '我喜歡、我覺得', view: '要講理由的看法' },
+    names: { fact: '查得到答案', feel: '看自己喜歡', view: '要講理由' },
+    // 阿卡先示範：用不在遊戲裡的三封信，各說一次
+    demo: [
+      { t: '貓咪有幾隻腳？', to: 'fact', why: '數一數就知道，大家的答案都一樣。' },
+      { t: '你最喜歡什麼顏色？', to: 'feel', why: '每個人喜歡的不一樣，不用吵。' },
+      { t: '怎樣才算勇敢？', to: 'view', why: '沒有標準答案，要說出你的想法，還有為什麼。' }
+    ],
     slips: [
       { id: 'whale', t: '鯨魚會睡覺嗎？', d: 'fact' },
       { id: 'tasty', t: '哪一種麵包最好吃？', d: 'feel' },
@@ -94,8 +100,8 @@ window.ISLANDS.why = {
     ],
     hints: {
       fact: '這封查得到嗎？翻翻書、問問專家，就找得到答案喔。',
-      feel: '這封啊，每個人寄的都不一樣，不用吵。',
-      view: '這封要講理由，才寄得出去。'
+      feel: '這封啊，每個人喜歡的不一樣，不用吵。',
+      view: '這封沒有標準答案，要說出你的想法和理由。'
     },
     bothHint: '咦？這封好像兩個郵筒都可以寄耶！',
     allDone: '全部寄出！謝謝你。',
@@ -121,6 +127,7 @@ window.ISLANDS.why = {
   factory: {
     host: 'aka',
     intro: '普通的問題來了！選一台機器，把它加工一下。',
+    demo: { q: '貓咪喜歡魚嗎？', tool: '為什麼', out: '為什麼貓咪喜歡魚？' },
     tools: [{ k: 'why', l: '為什麼', sub: '問原因' }, { k: 'if', l: '如果', sub: '換個情況' }, { k: 'know', l: '怎麼知道', sub: '找證據' }],
     raws: [
       { q: '明天會下雨嗎？', out: { why: '為什麼下雨天，大家的心情會不一樣？', if: '如果一整年都不下雨，島上會變成怎樣？', know: '我怎麼知道明天會不會下雨？' } },
@@ -165,7 +172,7 @@ window.ISLANDS.why = {
     man1: '我想……有些問題……不是為了得到答案……是為了……',
     man2: '你怎麼知道，問題一定要有答案？',
     manOld: '……如果每個問題……都馬上有答案……我們還會……一直想嗎？',
-    agreeAsk: '你同意誰的哪一部分？可以兩邊都點。',
+    agreeAsk: '你覺得，誰說的話有道理？兩個人說的都可以選。',
     agrees: [
       { who: '快快', t: '一直問，有時候真的會讓人很累' },
       { who: '慢慢', t: '有些問題，不是為了得到答案' },
@@ -179,7 +186,8 @@ window.ISLANDS.why = {
     front: '兩千多年前，希臘有一個大叔，每天在市場上問別人問題，問到有些人很不高興。他覺得，知道自己不知道，才是聰明的開始。',
     older: '亞里斯多德說，人開始想哲學，是因為覺得這個世界很奇妙。',
     back: '你同意嗎？',
-    opts: ['同意', '不同意', '同意一部分']
+    claim: '知道自己不知道，才是聰明的開始。',
+    opts: ['同意，因為知道自己不知道，才會想去學', '不同意，因為知道很多事情，才叫聰明', '同意一部分，因為我還在想']
   },
 
   // 6. 帶回家的問題
@@ -209,6 +217,7 @@ window.ISLANDS.why = {
   myq: {
     host: 'aka',
     starters: ['為什麼', '如果', '怎麼知道', '算不算'],
+    demo: '例如先選「如果」，再選「做夢」，就會變成：「如果夢裡的事是真的，會怎樣？」',
     topics: {
       '問問題': ['為什麼人會想問問題？', '如果大家都不問問題，會怎樣？', '我怎麼知道一個問題問得好不好？', '一直問為什麼，算不算沒禮貌？'],
       '答不出來': ['為什麼有些問題，大人也答不出來？', '如果一個問題永遠沒有答案，還要想嗎？', '我怎麼知道一個問題有沒有答案？', '答不出來的問題，算不算好問題？'],
@@ -305,7 +314,7 @@ window.ISLANDS.why = {
         await g.say('aka', '我在想……要不要在門口貼一張公告？');
         await g.show(g.A.paper(['請不要再問', '為什麼'], { kind: 'notice', title: '公告', size: 24 }), '請不要再問為什麼。');
         await g.narr('阿卡看著小問。');
-        await g.say('aka', '你覺得呢？');
+        await g.say('aka', '你覺得呢？這題沒有標準答案，我想聽你的想法。');
 
         const c = await g.choose({
           key: 'choice', prompt: x.think.prompt, big: true,
@@ -315,7 +324,7 @@ window.ISLANDS.why = {
         g.emote('kid', '!');
         const ch = x.think.choices.find(o => o.id === c.v);
         const r = await g.choose({
-          key: 'reason', prompt: '為什麼？選一個最像你的理由。',
+          key: 'reason', prompt: `你覺得「${ch.label}」。為什麼？選一個最像你的理由。`,
           opts: ch.reasons.map(o => ({ v: o.id, l: o.label })),
           other: { l: '我有別的理由……', ph: '因為……' }
         });
@@ -323,7 +332,8 @@ window.ISLANDS.why = {
         g.note(`阿卡想貼「請不要再問為什麼」。我選了「${ch.label}」，${r.l}。`);
         await g.sticker('reason');
 
-        await g.say('aka', `你說「${r.l}」。我想再問問你。`);
+        await g.say('aka', `你說「${r.l}」。我想再問你一個問題，考考這個理由。`);
+        await g.say('aka', '想完以後，你可以守住原本的想法，也可以改。兩個都可以，沒有對錯。');
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
         if (f.act === 'oldletter') {
           await g.narr('阿卡翻出一封一百年前的信：');
@@ -364,21 +374,31 @@ window.ISLANDS.why = {
         if (!g.young && f.old) await g.say('aka', f.old);
         g.unprop('crab');
         const st = await g.choose({
-          key: 'stance', prompt: '聽完阿卡的問題，你呢？',
-          opts: [{ v: 'stay', l: '我還是這樣想' }, { v: 'change', l: '我想改一下' }]
+          key: 'stance', prompt: '聽完阿卡的問題，你覺得呢？',
+          opts: [{ v: 'stay', l: `我還是覺得「${ch.label}」` }, { v: 'change', l: '我想改一下我的想法' }]
         });
         g.pose('kid', {});
         if (st.v === 'stay') {
-          const w = await g.choose({ prompt: '為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
+          const w = await g.choose({ prompt: '你為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
           await g.say('aka', '守住了，而且說出了理由。我記下來了。');
           g.note(`被阿卡追問之後，我守住原本的想法：${w.l}。`);
           await g.sticker('hold');
         } else {
-          const all = x.think.choices.flatMap(o => o.reasons).filter(o => o.id !== r.v).map(o => ({ v: o.id, l: o.label }));
-          const nr = await g.choose({ prompt: '你想改成哪個理由？', opts: all, other: { l: '我有別的理由……', ph: '因為……' } });
+          // 先選想法，再選理由；選項不超過三個
+          const nc = await g.choose({
+            prompt: '你想改成什麼想法？',
+            opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${o.label}」，換一個理由` : `改成「${o.label}」` }))
+          });
+          const ch2 = x.think.choices.find(o => o.id === nc.v);
+          const nr = await g.choose({
+            prompt: `你覺得「${ch2.label}」。為什麼？`,
+            opts: ch2.reasons.filter(o => o.id !== r.v).map(o => ({ v: o.id, l: o.label })),
+            other: { l: '我有別的理由……', ph: '因為……' }
+          });
+          g.mem.choice = ch2.id;
           const w = await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
           await g.say('aka', '改了，也說出為什麼改。這也很不簡單。我記下來了。');
-          g.note(`被阿卡追問之後，我改成：${nr.l}。因為${w.l.replace(/^因為/, '')}。`);
+          g.note(`被阿卡追問之後，我改成「${ch2.label}」，${nr.l.startsWith('因為') ? nr.l : '因為' + nr.l}。會改是${w.l}。`);
           await g.sticker('change');
         }
         g.enter('kuai', { x: 340, from: 'right' });
@@ -395,12 +415,13 @@ window.ISLANDS.why = {
         g.enter('kid', { x: 110, from: 'left' });
         g.enter('aka', { x: 470, from: 'right', pose: { full: true } });
         await g.say('aka', '糟糕，又來了一大袋信！');
-        await g.say('aka', '門口有三個郵筒：「查得到的事」、「我喜歡、我覺得」、「要講理由的看法」。');
-        await g.say('aka', g.young ? '幫我把信，拖進對的郵筒。' : '十封信，幫我拖進對的郵筒。有一封有點奇怪，你注意看。');
+        await g.say('aka', `門口有三個郵筒：「${m.names.fact}」、「${m.names.feel}」、「${m.names.view}」。我先示範給你看。`);
         g.pose('aka', {});
+        for (const d of m.demo) await g.say('aka', `「${d.t}」${d.why}所以放進「${m.names[d.to]}」。`);
+        await g.say('aka', g.young ? '換你了！幫我把信，拖進你覺得對的郵筒。' : '換你了！十封信，拖進你覺得對的郵筒。有一封有點奇怪，你注意看。');
         await g.game('drawers', Object.assign({}, m, { slips: m.slips.filter(s => !s.old || !g.young) }));
-        await g.say('aka', '「我喜歡」的信，每個人寄的都不一樣，不用吵。');
-        await g.say('aka', '「要講理由」的信，沒有標準答案。');
+        await g.say('aka', `「${m.names.feel}」的信，每個人喜歡的不一樣，不用吵。`);
+        await g.say('aka', `「${m.names.view}」的信，沒有標準答案。`);
         await g.say('aka', g.young ? '我想聽聽你怎麼想，還有為什麼。' : '我想聽聽你怎麼想，還有為什麼。想法加上理由，才算回答完。');
         const which = g.young ? ['lie'] : ['lie', 'friend', 'dream'];
         const got = [];
@@ -429,9 +450,10 @@ window.ISLANDS.why = {
         g.enter('aka', { x: 470, from: 'right' });
         await g.say('aka', '郵局後面，有一間「提問工廠」。');
         await g.say('aka', '普通的問題放上輸送帶，加上「為什麼」「如果」「怎麼知道」，就會變成讓人想更多的問題。');
-        if (!g.young) await g.say('aka', '每個問題，三台機器都可以試。試完再挑一個收進成品箱。');
+        await g.say('aka', `我先示範一次：「${fz.demo.q}」放進「${fz.demo.tool}」機器，就變成「${fz.demo.out}」`);
+        await g.say('aka', g.young ? '換你了！選一台機器，按下去。' : '換你了！每個問題，三台機器都可以試。試完再挑一個收進成品箱。');
         const made = await g.game('factory', Object.assign({}, fz, { raws: fz.raws.filter(r => !r.old || !g.young) }));
-        const fav = await g.choose({ prompt: '成品箱裡，哪一個問題你最想一直想下去？', opts: made.map(z => z.q) });
+        const fav = await g.choose({ prompt: '你覺得，成品箱裡哪一個問題，最想一直想下去？', opts: made.map(z => z.q) });
         await g.say('aka', '這一個，我幫你貼上「好奇心」標籤。');
         if (!g.young) await g.say('aka', '你發現了嗎？同一個普通問題，加上不同的開頭，會走到完全不同的地方。');
         g.note(`我在提問工廠加工了 ${made.length} 個問題。最想一直想的是：「${fav.l}」`);
@@ -447,12 +469,13 @@ window.ISLANDS.why = {
         g.enter('kid', { x: 110, from: 'left' });
         g.enter('aka', { x: 470, from: 'right', pose: { full: true } });
         await g.say('aka', '我決定，先從退件室拿幾封信出來整理。');
-        await g.say('aka', '每一封信，你幫我蓋一個章：算不算好問題？');
+        await g.say('aka', '每一封信，你幫我蓋一個章：你覺得，這算不算好問題？');
+        await g.say('aka', '這也沒有標準答案。你覺得是，就蓋「好問題」；覺得不是，就蓋「不算」；拿不定，就蓋「看情況」。');
         g.pose('aka', {});
         const cases = g.young ? q.cases : q.cases.concat([q.oldCase]);
         const marks = await g.game('stamp', {
           cases, host: 'aka', labels: ['好問題', '不算', '看情況'],
-          intro: '算不算好問題？選一個章，蓋下去！', fin: '交給阿卡 →',
+          intro: '你覺得，這算不算好問題？選一個章，蓋下去！', fin: '交給阿卡 →',
           quips: ['收到。', '嗯……記下了。', '這封有意思。', '好，下一封。', '喔？', '最後一封！']
         });
         const maybe = marks.filter(m => m === '看情況').length;
@@ -464,12 +487,12 @@ window.ISLANDS.why = {
         });
         const counter = rule.v === '__other' ? q.otherCounter : q.rules.find(o => o.id === rule.v).counter;
         g.emote('aka', '!');
-        await g.say('aka', '我這裡剛好有一封信，專門來考你的規則。');
+        await g.say('aka', '我這裡剛好有一封信，專門來考你的規則。聽完以後，守住或修改都可以。');
         await g.say('aka', counter, { note: '念信' });
         g.emote('kid', '?');
         const rs = await g.choose({
-          key: 'ruleStance', prompt: '你的規則，要怎麼辦？',
-          opts: [{ v: 'keep', l: '我守住我的規則' }, { v: 'edit', l: '我想修改規則' }, { v: 'many', l: '好問題可能不只看一件事' }]
+          key: 'ruleStance', prompt: '你覺得，你的規則要改嗎？',
+          opts: [{ v: 'keep', l: '不用改，我的規則還是可以' }, { v: 'edit', l: '要改，我想改一改' }, { v: 'many', l: '我覺得好問題不只看一件事' }]
         });
         let ruleText = rule.l;
         if (rs.v === 'edit') {
@@ -502,7 +525,7 @@ window.ISLANDS.why = {
         await g.say('kuai', `我想通了！${s.claim}`);
         await g.say('man', '……先別急著說他錯……先找找看……他的話裡……有沒有一點點道理？');
         for (;;) {
-          const t = await g.choose({ prompt: '快快這句話裡，有沒有一點點道理？', opts: s.truths.map((o, n) => ({ v: String(n), l: o.t })) });
+          const t = await g.choose({ prompt: '你覺得，快快這句話裡，哪裡有一點點道理？', opts: s.truths.map((o, n) => ({ v: String(n), l: o.t })) });
           if (s.truths[Number(t.v)].ok) break;
           g.emote('man', 'dots');
           await g.say('man', s.nudge);
@@ -525,7 +548,7 @@ window.ISLANDS.why = {
         g.scribble('smoke', '焦味……', 420, 40, 6);
         await g.narr('烤箱裡的麵包快焦了，小問問到第三十七個為什麼。');
         const i = await g.choose({
-          multi: true, prompt: T('你心裡在想什麼？（可以選很多個）', '你心裡在想什麼？說「不要再問了」的時候，心裡只有一種感覺嗎？（可以選很多個）'),
+          multi: true, prompt: T('如果你是舅舅，你覺得你心裡會想什麼？（可以選很多個）', '如果你是舅舅，你覺得你心裡會想什麼？說「不要再問了」的時候，心裡只有一種感覺嗎？（可以選很多個）'),
           opts: x.ifyou.opts, other: { l: '我自己說……' }
         });
         g.unprop('smoke');
@@ -563,9 +586,11 @@ window.ISLANDS.why = {
         await g.say('man', '……噢。', { note: '驚醒' });
         await g.say('man', b.man2);
         if (!g.young) await g.say('man', b.manOld);
+        await g.say('man', '……同意一個人……不用同意他說的全部……');
+        const agrees = g.young ? b.agrees.slice(0, 2) : b.agrees;
         const ag = await g.choose({
           multi: true, prompt: b.agreeAsk,
-          opts: b.agrees.map(a => ({ v: a.who + '：' + a.t, l: `同意${a.who}：「${a.t}」` })).concat([{ v: 'none', l: '我都不同意', only: true }]),
+          opts: agrees.map(a => ({ v: a.who + '：' + a.t, l: `同意${a.who}：「${a.t}」` })).concat([{ v: 'none', l: '我都不同意', only: true }]),
           other: { l: '我同意的是別的……' }
         });
         if (ag.v.includes('none')) await g.say('man', b.disagreeNice);
@@ -590,7 +615,7 @@ window.ISLANDS.why = {
           g.emote('kid', '?');
           const qn = '一座沒有人問問題的島，會變成什麼樣子？';
           await g.say('kid', qn, { note: '心裡冒出一個問題' });
-          const w = await g.choose({ prompt: qn, opts: ['會變得很安靜、很無聊', '大家會少知道很多事', '我還在想'] });
+          const w = await g.choose({ prompt: `你覺得，${qn}`, opts: ['會變得很無聊，因為沒有人在想新的事', '大家會少知道很多事，因為不問，就不會去找答案', '我還在想'] });
           g.note(`結局：公告貼上了。一座沒有人問問題的島，我覺得：${w.l}。`);
         } else if (which === 'table') {
           g.scene('post', 1);
@@ -604,8 +629,8 @@ window.ISLANDS.why = {
           g.emote('kid', '?');
           const qn = '什麼時候問問題最好？由誰來決定？';
           await g.say('kid', qn, { note: '心裡冒出一個問題' });
-          const w = await g.choose({ prompt: qn, opts: ['問問題的人', '被問的人', '大家一起決定', '我還在想'] });
-          g.note(`結局：郵局有了問問題時刻表。什麼時候問問題最好，我覺得應該由：${w.l}。`);
+          const w = await g.choose({ prompt: `你覺得，${qn}`, opts: ['被問的人，因為他知道自己忙不忙', '大家一起決定，因為問的人和被問的人都重要', '我還在想'] });
+          g.note(`結局：郵局有了問問題時刻表。什麼時候問問題最好，我覺得應該由${w.l}。`);
         } else {
           g.scene('dead', 1);
           g.enter('kid', { x: 170, from: 'left' });
@@ -617,7 +642,7 @@ window.ISLANDS.why = {
           g.emote('kid', '?');
           const qn = '問題這麼多，怎麼挑出值得一直想下去的？';
           await g.say('kid', qn, { note: '心裡冒出一個問題' });
-          const w = await g.choose({ prompt: qn, opts: ['挑自己最想知道的', '挑大家想一起想的', '我還在想'] });
+          const w = await g.choose({ prompt: `你覺得，${qn}`, opts: ['挑自己最想知道的，因為想知道，才會一直想', '挑大家想一起想的，因為一起想比較好玩', '我還在想'] });
           g.note(`結局：退件室變成「最好的問題收藏室」。值得一直想的問題，我會：${w.l}。`);
         }
         g.unprop('notice'); g.unprop('tt'); g.unprop('sign');
@@ -631,20 +656,21 @@ window.ISLANDS.why = {
         g.enter('aka', { x: 470, from: 'right' });
         await g.say('aka', '退件室最裡面，有一張很舊很舊的卡片。給你看。');
         await g.game('philo', x.philo);
-        const p = await g.choose({ prompt: `「${x.philo.name}」：你同意嗎？`, opts: x.philo.opts });
-        const u = await g.choose({ prompt: '有沒有一個問題，你也不知道答案，可是很想一直想下去？', opts: ['有！', '還在找', '我想到好幾個'] });
+        const p = await g.choose({ prompt: `${x.philo.name}覺得：「${x.philo.claim}」你同意嗎？`, opts: x.philo.opts });
+        const u = await g.choose({ prompt: '你有沒有一個問題，不知道答案，可是很想一直想下去？', opts: ['有！', '還在找', '我想到好幾個'] });
         await g.say('aka', '說「我不知道」，然後繼續想。退件室的信，就是這樣來的。');
         await g.sticker('unknown');
-        const chg = await g.choose({ prompt: '從晚餐桌到現在，你的想法有沒有改變？', opts: ['沒有變', '改了一點點', '改了很多'] });
+        const chg = await g.choose({ prompt: '從晚餐桌到現在，你覺得你的想法有沒有改變？', opts: ['沒有變', '改了一點點', '改了很多'] });
         await g.say('aka', '守住，或改一下，兩個都算完成。');
-        g.note(`哲學家卡片「${x.philo.name}」：我${p.l}。不知道答案、可是想一直想的問題：${u.l}。我的想法${chg.l}。`);
+        g.note(`哲學家卡片「${x.philo.name}」：「${x.philo.claim}」我${p.l}。不知道答案、可是想一直想的問題：${u.l}。我的想法${chg.l}。`);
 
         g.enter('kid', { x: 150, from: 'left' });
         await g.say('aka', '換你寄一封。', { note: '遞出一個空白信封' });
         await g.narr('寫下一個你真的想問的問題。');
+        await g.say('aka', x.myq.demo);
         const q = await g.game('blocks', x.myq);
         if (!g.young) {
-          const box = await g.choose({ prompt: '你的問題要投哪個郵筒？查得到的，還是值得一直想的？', opts: ['查得到的', '值得一直想的', '兩個都有一點'] });
+          const box = await g.choose({ prompt: '你覺得，你的問題比較像哪一種？', opts: ['查得到答案的', '要講理由、可以一直想的', '兩種都有一點'] });
           g.note(`我的問題「${q}」，我投進：${box.l}。`);
         }
         g.question(q);
