@@ -19,20 +19,20 @@ window.ISLANDS.zhenjia = {
   },
 
   think: {
-    prompt: '燈籠漂流節要照常辦，還是取消？',
+    prompt: '你覺得燈籠漂流節要怎麼辦？',
     choices: [
       { id: 'go', label: '照常辦', sub: '明天一早放燈籠', reasons: [
         { id: 'nosee', label: '因為沒有人真的親眼看到' },
         { id: 'blurry', label: '因為線索都糊糊的' },
-        { id: 'rumor', label: '因為不能每次聽到傳言就躲起來' }
+        { id: 'rumor', label: '因為不能每次聽別人說，就躲起來' }
       ] },
       { id: 'cancel', label: '取消', sub: '今年不放燈籠', reasons: [
         { id: 'danger', label: '因為萬一是真的很危險' },
-        { id: 'many', label: '因為很多人都說有' },
-        { id: 'scared', label: '因為快快很害怕，要照顧他' }
+        { id: 'many', label: '因為很多人都說有怪獸' },
+        { id: 'scared', label: '因為快快很害怕，要照顧他的心情' }
       ] },
       { id: 'wait', label: '延一天，先查清楚', sub: '查好了再決定', reasons: [
-        { id: 'notenough', label: '因為現在證據不夠，不能決定' },
+        { id: 'notenough', label: '因為現在還不知道是不是真的' },
         { id: 'calm', label: '因為查清楚大家才會安心' }
       ] }
     ]
@@ -50,8 +50,8 @@ window.ISLANDS.zhenjia = {
     calm: { ask: '誰去查？', more: '要查到什麼程度，大家才會安心？' },
     other: { ask: '我來想一個例外……如果嘎嘎明天又播：「怪獸搬家了！」', more: '你的理由，還一樣嗎？' }
   },
-  stayWhy: ['因為這個例子不一樣', '因為就算這樣，我的理由還在', '我說不太出來，可是我覺得是'],
-  changeWhy: ['海獺奶奶的問題讓我想到新的情況', '我本來就沒有很確定', '我想到要先查證據'],
+  stayWhy: ['因為奶奶說的例子，跟這次不一樣', '因為就算這樣，我的理由還是站得住', '我說不太出來，可是我還是這樣覺得'],
+  changeWhy: ['因為奶奶的問題，讓我想到別的情況', '因為我本來就沒有很確定', '因為我想到，要先查清楚'],
 
   // 第二關：算不算證據？
   evidence: {
@@ -65,9 +65,9 @@ window.ISLANDS.zhenjia = {
     ],
     youngCases: [0, 1, 3, 4],
     rules: [
-      { id: 'saw', label: '親眼看到的', counter: '魔術師把兔子變不見了，全場都親眼看到。兔子真的不見了嗎？' },
-      { id: 'photo', label: '拍得到的', counter: 'photo' },
-      { id: 'many', label: '很多人都說的', counter: 'newsmap' }
+      { id: 'saw', label: '有人親眼看到的，就算證據', counter: '魔術師把兔子變不見了，全場都親眼看到。兔子真的不見了嗎？' },
+      { id: 'photo', label: '拍得到照片的，就算證據', counter: 'photo' },
+      { id: 'many', label: '很多人都這樣說，就算證據', counter: 'newsmap' }
     ],
     otherCounter: '如果有一件事，只有你一個人看到，別人都沒看到呢？那算不算證據？'
   },
@@ -75,7 +75,7 @@ window.ISLANDS.zhenjia = {
   // 小遊戲：事實還是意見（卡片左右滑）
   swipe: {
     host: 'otter',
-    intro: '海獺奶奶的桌上堆滿了卡片。往左滑：可以查證的事。往右滑：是感覺、是想法。也可以按下面的按鈕。',
+    intro: '往左滑：可以查證的事，去看、去量、去問就知道。往右滑：是感覺、是想法。也可以按下面的按鈕。',
     sides: {
       L: { k: 'fact', l: '可以查證的事', sub: '去看、去量、去問，就知道' },
       R: { k: 'op', l: '是感覺、是想法', sub: '我覺得、我喜歡、我認為' }
@@ -99,7 +99,7 @@ window.ISLANDS.zhenjia = {
     },
     oks: ['對。', '嗯哼，放好了。', '好眼力。', '叮！'],
     second: {
-      intro: '右邊那疊，我們再分一次。往左：我覺得、我喜歡。往右：要講理由的看法。',
+      intro: '右邊那疊，再分一次。像「我喜歡吃魚」，是我喜歡，往左。像「明天應該放假」，要講理由、可以比一比，往右。',
       sides: {
         L: { k: 'feel', l: '我覺得、我喜歡', sub: '每個人不一樣，誰都沒錯' },
         R: { k: 'view', l: '要講理由的看法', sub: '可以比一比誰的理由好' }
@@ -121,22 +121,22 @@ window.ISLANDS.zhenjia = {
       {
         who: 'kuai',
         steps: [{ t: '沙灘上有大腳印。', kind: 'ok' }, { t: '所以，那是怪獸！', kind: 'jump' }],
-        ask: '哪裡怪怪的？',
+        ask: '你覺得，快快從第一句跳到第二句，哪裡跳太快了？',
         opts: [
-          { l: '大腳印不一定是怪獸的', ok: true, say: '對……腳印……也可能是別的東西留下的。從第一步到第二步……跳太快了。' },
-          { l: '腳印太小了', say: '真的……是這樣嗎？我們……量過嗎？' },
-          { l: '快快在說謊', by: 'kid', say: '快快沒有說謊，他是真的這樣想。那他是哪一步想太快了？' }
+          { l: '大腳印，不一定是怪獸留下的', ok: true, say: '對……腳印……也可能是別的東西留下的。從第一步到第二步……跳太快了。' },
+          { l: '腳印太小了，不像怪獸', say: '真的……是這樣嗎？我們……量過嗎？' },
+          { l: '快快在說謊騙人', by: 'kid', say: '快快沒有說謊，他是真的這樣想。那他是哪一步想太快了？' }
         ],
         done: [['kuai', '……好嘛。我只是太緊張了啦。']]
       },
       {
         who: 'man',
         steps: [{ t: '沒有人拍到清楚的照片。', kind: 'ok' }, { t: '所以，海裡什麼都沒有。', kind: 'jump' }],
-        ask: '慢慢的推理，哪裡怪怪的？',
+        ask: '你覺得，慢慢的推理哪裡跳太快了？',
         opts: [
           { l: '拍不到，不等於沒有', ok: true, by: 'kid', say: '拍不到，不等於沒有。風也拍不到啊。' },
-          { l: '照片很清楚啊', by: 'kid', say: '我們看過那張照片……清楚嗎？再想想看。' },
-          { l: '慢慢不會錯', by: 'kuai', say: '慢慢也會跳喔！我們再看一次。' }
+          { l: '照片其實很清楚', by: 'kid', say: '我們看過那張照片……清楚嗎？再想想看。' },
+          { l: '慢慢沒有跳，他不會錯', by: 'kuai', say: '慢慢也會跳喔！我們再看一次。' }
         ],
         done: [['man', '……嗯。我……也跳了。'], ['man', '跳……不丟臉。……發現了……再走回來……就好。']]
       }
@@ -170,7 +170,7 @@ window.ISLANDS.zhenjia = {
   // 小遊戲：傳話接力
   relay: {
     host: 'gaga',
-    intro: '嘎嘎想知道，消息是怎麼傳到他這裡的。這次，換你來傳！',
+    intro: '每一站，你可以照原樣說、加一點，或說清楚是聽來的。怎麼傳都可以，看看最後會變成什麼！',
     from: '小螃蟹',
     start: '海裡好像有東西。',
     ladder: ['海裡好像有東西。', '海裡有一個很大的東西！', '海裡有怪獸！', '怪獸的牙齒跟房子一樣大！', '據說，怪獸最愛吃松鼠！'],
@@ -195,46 +195,46 @@ window.ISLANDS.zhenjia = {
     go: {
       lines: [['narr', '大家划船出海。海面突然隆起，所有人尖叫。', 'rise'], ['narr', '原來是海草阿嬤，醒來看燈籠。', 'grandma'],
         ['narr', '快快當場暈倒，小橡滾進海裡，被阿嬤用鼻子頂了回來。', 'faint']],
-      q: '如果那天真的是怪獸呢？當初的理由，還算是好理由嗎？',
-      opts: ['還算', '不算了', '要看是什麼理由']
+      q: '你覺得，如果那天真的是怪獸，你當初的理由還算好理由嗎？',
+      opts: ['還算，因為那時候知道的就只有這些', '不算了，因為結果很危險', '要看當初的理由是什麼']
     },
     cancel: {
       lines: [['narr', '隔天，海灣空空的。', ''], ['narr', '傍晚，海草阿嬤自己爬上岸。', 'grandma'],
         ['grandma', '今年怎麼沒有燈籠？我每年都等著看。', ''], ['narr', '大家把燈籠一盞一盞點給她看。', 'lanterns']],
-      q: '小心和害怕，差在哪裡？',
-      opts: ['小心會去查，害怕會躲起來', '小心有想過，害怕是心裡發抖', '我還說不出來']
+      q: '你覺得，「小心」和「害怕」一樣嗎？',
+      opts: ['不一樣，因為小心會去查，害怕會躲起來', '差不多，因為都是怕出事', '我還說不出來']
     },
     wait: {
       lines: [['narr', '那天晚上，小問、快快和慢慢提著燈籠夜探海灣。', ''], ['narr', '他們聽著打呼聲，找到了海草阿嬤。', 'snore'],
         ['narr', '快快鬆了一口氣，然後又問：', ''], ['kuai', '那海裡還有沒有別的東西？', '']],
-      q: '我們查到的，就一定是全部的真相嗎？',
-      opts: ['不一定', '應該是', '我還在想']
+      q: '你覺得，我們查到的，就是全部的真相嗎？',
+      opts: ['不一定，因為海那麼大，還可能有別的', '應該是，因為我們查得很仔細', '我還在想']
     }
   },
   ifyou: {
-    opts: ['先查清楚再播', '先播再說，大家想知道', '播，但說「還不確定」']
+    opts: ['先查清楚再播，因為怕說錯', '馬上播，因為大家都想知道', '播，但要說「還不確定」，因為這樣最老實']
   },
   treat: {
     opts: [
-      { v: 'pause', l: '讓他暫停廣播一陣子', say: '讓他休息一下、想一想，也是一種辦法。' },
-      { v: 'laugh', l: '笑他一下就好', say: '這件事真的很好笑。笑這件事，可以；笑他這個人，他會很難過喔。' },
-      { v: 'check', l: '請他以後先查清楚再播', say: '這樣，大家以後就比較敢相信他了。' }
+      { v: 'pause', l: '讓他暫停廣播一陣子，因為他要想一想', say: '讓他休息一下、想一想，也是一種辦法。' },
+      { v: 'laugh', l: '笑他一下就好，因為這件事很好笑', say: '這件事真的很好笑。笑這件事，可以；笑他這個人，他會很難過喔。' },
+      { v: 'check', l: '請他以後先查清楚再播，因為這樣大家才敢相信', say: '這樣，大家以後就比較敢相信他了。' }
     ],
     kinds: ['謝謝你說出來', '大家還是想聽你的電台', '我也講錯過話'],
-    trust: ['如果他以後先查清楚再播', '如果他會說「還不確定」', '如果他錯了，會自己更正']
+    trust: ['可以，只要他以後先查清楚再播', '可以，只要他說錯了會自己更正', '要等一陣子，看他有沒有改']
   },
 
   // 第四關：四拍討論
   fourbeat: {
     kuai1: '我還是覺得小心一點比較好嘛。小心又不是壞事！',
-    guessAsk: '猜猜看，快快為什麼這樣想？',
-    guesses: ['他真的很怕', '萬一出事，他不想後悔'],
+    guessAsk: '你覺得，快快為什麼這樣想？',
+    guesses: ['因為他真的很怕', '因為萬一出事，他不想後悔'],
     kuai2: '……兩個都是啦。',
     man1: '小心……很好。可是……小心之前……可以先問……你怎麼知道？',
-    agreeAsk: '你同意誰的哪一部分？可以兩邊都點。',
+    agreeAsk: '你覺得誰說得有道理？可以兩個都選。',
     agrees: [
       { who: '快快', t: '小心不是壞事' },
-      { who: '快快', t: '萬一出事會後悔' },
+      { who: '快快', t: '萬一出事會後悔', old: true },
       { who: '慢慢', t: '小心之前，先問你怎麼知道' }
     ],
     disagreeKuai: '你不同意我，可是你有聽懂我在說什麼。',
@@ -246,7 +246,7 @@ window.ISLANDS.zhenjia = {
     front: '三百年前，蘇格蘭有一位哲學家叫休謨。他說：一件事你相信多少，要看它的證據有多少。證據一點點，就只相信一點點。',
     older: '中國的墨子也說，判斷一件事，要去看看大家真的親眼看到、親耳聽到的是什麼。',
     back: '你同意他嗎？',
-    opts: ['同意', '不同意', '同意一部分']
+    opts: ['同意，因為證據少，就該少相信一點', '不同意，因為有些事沒有證據，我也相信', '同意一半，要看是什麼事']
   },
 
   // 6. 帶回家的問題
@@ -336,7 +336,7 @@ window.ISLANDS.zhenjia = {
         g.prop('ph', g.A.photo(), { x: 470, y: 150, w: 86, cls: 'pop' });
         let found = 0;
         await g.find({
-          prompt: '沙灘上有三個線索。點點看！',
+          prompt: '沙灘上藏著三個線索，就是能幫我們查出真相的東西。點點看！',
           spots: [
             { id: 'foot', x: 262, y: 246, w: 112, h: 74, label: '沙灘上的大腳印', on: async () => {
               found++; g.move('kid', 160); g.emote('kid', '!');
@@ -369,14 +369,15 @@ window.ISLANDS.zhenjia = {
         g.look('otter');
         await g.narr('她轉頭看小問。');
         await g.say('otter', '你來幫我想想。', { note: '很認真' });
+        await g.say('otter', '這題沒有標準答案。我想聽你怎麼想，還有為什麼。');
         const c = await g.choose({
-          key: 'choice', prompt: '你會怎麼做？先選一個。', big: true,
+          key: 'choice', prompt: x.think.prompt, big: true,
           opts: x.think.choices.map(o => ({ v: o.id, l: o.label, sub: o.sub, icon: g.A.icons[o.id] }))
         });
         g.mem.choice = c.v;
         const ch = x.think.choices.find(o => o.id === c.v);
         const r = await g.choose({
-          key: 'reason', prompt: '為什麼？選一個理由。',
+          key: 'reason', prompt: `你選「${ch.label}」。為什麼？`,
           opts: ch.reasons.map(o => ({ v: o.id, l: o.label })),
           other: { l: '我有別的理由……', ph: '因為……' }
         });
@@ -384,7 +385,7 @@ window.ISLANDS.zhenjia = {
         g.note(`燈籠節，我選「${ch.label}」，${r.l}。`);
         await g.sticker('reason');
 
-        await g.say('otter', `你說「${r.l}」。我來考考這個理由。`);
+        await g.say('otter', `你說「${r.l}」。我想多問你一個問題，沒有對錯喔。`);
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
         if (f.pre) await g.narr(f.pre);
         if (f.art === 'photo2') await g.show(g.A.photo(true), '還是一團黑影，但大很多。');
@@ -392,25 +393,25 @@ window.ISLANDS.zhenjia = {
         await g.say('otter', f.ask);
         if (f.more) await g.say('otter', f.more);
         const st = await g.choose({
-          key: 'stance', prompt: '聽完海獺奶奶的問題，你呢？',
-          opts: [{ v: 'stay', l: '我還是這樣想' }, { v: 'change', l: '我想改一下' }]
+          key: 'stance', prompt: `聽完奶奶的問題，你覺得呢？還是選「${ch.label}」嗎？`,
+          opts: [{ v: 'stay', l: `我還是選「${ch.label}」` }, { v: 'change', l: '我想改成別的' }]
         });
         if (st.v === 'stay') {
-          const w = await g.choose({ prompt: '為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
+          const w = await g.choose({ prompt: `你還是選「${ch.label}」。為什麼？`, opts: x.stayWhy, other: { l: '我自己說……', ph: '因為……' } });
           await g.say('otter', '原來你在這裡想了一下。守住了，也說出了理由。');
           g.note(`被海獺奶奶追問之後，我守住原本的想法：${w.l}。`);
           await g.sticker('hold');
         } else {
-          const all = x.think.choices.map(o => ({ v: o.id, l: o.label }));
+          const all = x.think.choices.filter(o => o.id !== ch.id).map(o => ({ v: o.id, l: o.label, sub: o.sub }));
           const nc = await g.choose({ prompt: '你想改成哪一個？', opts: all });
           g.mem.choice = nc.v;
           const nr = await g.choose({
-            prompt: '新的理由是？',
+            prompt: `你改成「${nc.l}」。為什麼？`,
             opts: x.think.choices.find(o => o.id === nc.v).reasons.map(o => ({ v: o.id, l: o.label })),
             other: { l: '我有別的理由……', ph: '因為……' }
           });
           g.mem.reason = nr.l;
-          const w = await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
+          const w = await g.choose({ prompt: '是什麼讓你改變想法？', opts: x.changeWhy, other: { l: '我自己說……', ph: '因為……' } });
           await g.say('otter', '原來你在這裡想了一下。改了，也說得出為什麼改。');
           g.note(`被海獺奶奶追問之後，我改成「${nc.l}」，${nr.l}。因為${w.l.replace(/^因為/, '')}。`);
           await g.sticker('change');
@@ -426,17 +427,32 @@ window.ISLANDS.zhenjia = {
         g.enter('kid', { x: 120, from: 'left' });
         g.enter('otter', { x: 470, from: 'right', flip: true });
         await g.say('otter', '哎呀，大家送來的卡片，全混在一起了。');
-        await g.say('otter', '有的可以去查，有的是自己的感覺和想法。幫我分一分？');
+        await g.say('otter', '有的可以去查，有的是自己的感覺和想法。我先分兩張給你看。');
+        await g.say('otter', '「燈籠是紙做的」：摸一摸、看一看，就知道是不是真的。這叫「可以查證」，放左邊。');
+        await g.say('otter', '「紅色的燈籠最漂亮」：這是我覺得。你可能覺得藍色的才漂亮。這是感覺和想法，放右邊。');
+        await g.say('otter', '換你了！分錯也沒關係，我會告訴你為什麼。');
         const s = x.swipe;
         const log = await g.game('swipe', Object.assign({}, s, { cards: s.cards.filter(cd => !cd.old || !g.young) }));
         const facts = s.cards.filter(cd => cd.k === 'fact' && (!cd.old || !g.young)).map(cd => cd.t);
         await g.say('otter', '分好了。我再問你一件事。');
         const why = g.mem.reason;
-        const pk = await g.choose({
-          who: 'otter',
-          prompt: why ? `你在第一關說「${why}」。你的理由，靠的是哪一張可以查證的卡片？` : '如果要決定燈籠節辦不辦，你會靠哪一張可以查證的卡片？',
-          opts: facts.concat(['我的理由不是靠卡片，是一種感覺'])
-        });
+        const feel = '我的理由不是靠卡片，是一種感覺';
+        let pk;
+        if (g.young) {
+          // 7–9 歲：先問有沒有，再挑卡片，每一步最多三個選項
+          const yn = await g.choose({
+            who: 'otter',
+            prompt: why ? `你在第一關說「${why}」。你覺得，這個理由有靠一件可以查證的事嗎？` : '要決定燈籠節辦不辦，你覺得要靠可以查證的事嗎？',
+            opts: [{ v: 'card', l: '有，靠的是可以查證的事' }, { v: 'feel', l: '沒有，靠的是我的感覺' }]
+          });
+          pk = yn.v === 'card' ? await g.choose({ who: 'otter', prompt: '你覺得是哪一張卡片？', opts: facts }) : { l: feel };
+        } else {
+          pk = await g.choose({
+            who: 'otter',
+            prompt: why ? `你在第一關說「${why}」。你覺得，哪一張可以查證的卡片，最能撐住這個理由？` : '要決定燈籠節辦不辦，你覺得哪一張可以查證的卡片最有用？',
+            opts: facts.concat([feel])
+          });
+        }
         if (/感覺/.test(pk.l)) await g.say('otter', '感覺也很重要。只是，感覺和線索，最好都說出來，大家才聽得懂。');
         else await g.say('otter', '有可以查的線索撐著，理由就站得比較穩。');
         const wrong = log.filter(l => l.tries > 1).length;
@@ -455,6 +471,11 @@ window.ISLANDS.zhenjia = {
         g.emote('kuai', '!');
         await g.say('kuai', '我想通了！我用推理證明，海裡一定有怪獸！');
         await g.say('man', '……好啊。我們……一步一步……聽。');
+        await g.say('man', '……我先……示範一次。「我聽到門鈴響。」……這是真的……我聽到了。');
+        await g.say('man', '「所以……是送包裹的叔叔來了！」……咦？……也可能是郵差……是鄰居。');
+        await g.say('man', '聽到的……只有門鈴……話卻說到……包裹叔叔。這就叫……跳太快。');
+        if (!g.young) await g.say('man', '等一下……你點一步……我們就幫它蓋章：去看、去聽就知道的……蓋「查得到」；說不定對、還要再查的……蓋「有可能」；說得太遠的……蓋「跳太快」。');
+        await g.say('kuai', '哼，我才不會跳太快！你們聽好喔！');
         const d = x.sleuth;
         const log = await g.game('sleuth', Object.assign({}, d, { cases: g.young ? d.young : d.old }));
         await g.say('kuai', '推理就像走樓梯。一次跳太多階，會跌倒。');
@@ -475,7 +496,7 @@ window.ISLANDS.zhenjia = {
         await g.say('otter', '嘎嘎，我們想問你一件事。');
         await g.say('gaga', '問吧問吧！嘎嘎電台，有問必答！');
         const q = await g.choose({
-          prompt: '你想問嘎嘎什麼？',
+          prompt: '你覺得，要先問嘎嘎什麼？',
           opts: [{ v: 'who', l: '是誰看到的？' }, { v: 'how', l: '你怎麼知道？' }, { v: 'look', l: '怪獸長什麼樣子？' }]
         });
         if (q.v === 'look') {
@@ -486,13 +507,13 @@ window.ISLANDS.zhenjia = {
         } else if (q.v === 'how') {
           await g.say('gaga', '我……我是聽說的！');
           await g.say('otter', '好問題。那，是誰看到的？');
-        } else await g.say('otter', '對，就是這一句。');
+        } else await g.say('otter', '好，我也想知道。就問這一句。');
         g.emote('gaga', 'sweat');
         await g.say('gaga', '我是聽螃蟹說的。', { note: '有點心虛' });
         g.enter('crab', { x: 360, from: 'right' });
         const more = await g.choose({
-          prompt: '要再問下去嗎？',
-          opts: [{ v: 'more', l: '再問：螃蟹呢？' }, { v: 'stop', l: '問到這裡就好' }]
+          prompt: '你想再問下去嗎？',
+          opts: [{ v: 'more', l: '要，問問螃蟹是聽誰說的' }, { v: 'stop', l: '不用，問到這裡就好' }]
         });
         if (more.v === 'stop') await g.say('otter', '問到這裡也可以。不過……我有點好奇。我們再問一句就好？');
         await g.say('otter', '螃蟹呢？');
@@ -509,10 +530,13 @@ window.ISLANDS.zhenjia = {
         const E = x.evidence;
         const cases = g.young ? E.youngCases.map(i => E.cases[i]) : E.cases;
         await g.narr(`海獺奶奶攤開${'零一二三四五六七八'[cases.length]}張卡。`);
-        await g.say('otter', '每一張，你幫我蓋一個章：算不算證據？');
+        await g.say('otter', '「證據」，就是能幫我們知道一件事是不是真的東西。');
+        await g.say('otter', '像是：我摸了一下鍋子，好燙！「我摸到很燙」，就可以當「鍋子很燙」的證據。');
+        await g.say('otter', '隔壁的阿伯說「鍋子很燙」呢？要看他有沒有摸過。這種，就蓋「看情況」。');
+        await g.say('otter', '這題沒有標準答案。每一張卡片，你覺得算不算證據，就蓋一個章。');
         const marks = await g.game('stamp', {
           cases, host: 'otter', labels: ['算證據', '不算', '看情況'],
-          intro: '算不算證據？選一個章，蓋下去！', fin: '交給海獺奶奶 →',
+          intro: '你覺得這張算不算證據？選一個章，蓋下去！', fin: '交給海獺奶奶 →',
           quips: ['嗯哼。', '記下了。', '有意思……', '好，下一張。', '喔？', '最後一張！']
         });
         const maybe = marks.filter(m => m === '看情況').length;
@@ -538,15 +562,15 @@ window.ISLANDS.zhenjia = {
         }
         g.emote('kid', '?');
         const rs = await g.choose({
-          key: 'ruleStance', prompt: '你的規則，要怎麼辦？',
-          opts: [{ v: 'keep', l: '守住規則' }, { v: 'edit', l: '改一改規則' }, { v: 'many', l: '證據可能要好幾種一起看' }]
+          key: 'ruleStance', prompt: '聽完這個例子，你覺得你的規則要改嗎？',
+          opts: [{ v: 'keep', l: '不用改，我還是這樣想' }, { v: 'edit', l: '要改一改' }, { v: 'many', l: '要好幾種證據一起看才行' }]
         });
         let ruleText = rule.l;
         if (rs.v === 'edit') {
           const t = await g.write({ prompt: '把規則改一改：證據是……', ph: g.young ? '證據是……' : '證據是……，可是要……', sayOut: true });
           ruleText += t ? ` → 改成：${t}` : '（我用說的改了規則）';
         }
-        if (rs.v === 'many') ruleText += '（證據可能要好幾種一起看）';
+        if (rs.v === 'many') ruleText += '（要好幾種證據一起看才行）';
         await g.say('otter', '要多清楚才算證據……我當了五十年村長，還在想。', { note: '笑笑地把卡片收好' });
         g.note(`算不算證據：我蓋了 ${marks.length} 個章。我覺得證據是：${ruleText}`);
         await g.sticker('weigh');
@@ -561,6 +585,7 @@ window.ISLANDS.zhenjia = {
         g.enter('gaga', { x: 470, from: 'right' });
         await g.say('gaga', '我一直在想：消息是怎麼變成「怪獸最愛吃松鼠」的？');
         await g.say('gaga', '我們來玩傳話接力！一開始，是小螃蟹說的一句話。');
+        await g.say('gaga', '你會輪流當海星、小魚和海膽，把聽到的話告訴下一個。');
         const rl = x.relay;
         const art = [g.A.starfish('#E9A23F'), '<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 20 C18 4 40 4 48 20 C40 36 18 36 8 20 Z" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.6"/><path d="M48 20 L58 10 V30 Z" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="18" r="2.4" fill="#2F2E38"/></svg>',
           '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="34" r="16" fill="#7B6E9E" stroke="#2F2E38" stroke-width="1.6"/>' + Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180; return `<path d="M${30 + Math.cos(a) * 16} ${34 + Math.sin(a) * 16} L${30 + Math.cos(a) * 27} ${34 + Math.sin(a) * 27}" stroke="#2F2E38" stroke-width="2" stroke-linecap="round"/>`; }).join('') + '<circle cx="25" cy="32" r="2" fill="#FBF7EE"/><circle cx="35" cy="32" r="2" fill="#FBF7EE"/></svg>',
@@ -609,7 +634,8 @@ window.ISLANDS.zhenjia = {
         await g.say('man', '……姑婆。', { note: '看了一眼' });
         g.emote('kid', '?');
         await g.say('kid', e.q, { note: '心裡冒出一個問題' });
-        const a = await g.choose({ prompt: e.q, opts: e.opts, other: { l: '我自己說……' } });
+        await g.narr('這題沒有標準答案，說說你怎麼想。');
+        const a = await g.choose({ prompt: e.q, opts: e.opts, other: { l: '我自己說……', ph: '我覺得……，因為……' } });
         g.note(`結局（${{ go: '照常辦', cancel: '取消', wait: '延一天' }[which]}）：「怪獸」是海草阿嬤。${e.q} 我覺得：${a.l}。`);
 
         g.clearCast();
@@ -630,7 +656,8 @@ window.ISLANDS.zhenjia = {
         g.hideCast(false);
         g.enter('crab', { x: 370, from: 'right' });
         await g.say('crab', '海裡好像有東西！', { note: '小聲、緊張' });
-        const ify = await g.choose({ prompt: '你是嘎嘎。你會怎麼播？', opts: x.ifyou.opts, other: { l: '我自己說……' } });
+        await g.say('otter', '換你當嘎嘎。這題沒有標準答案，你會怎麼做？');
+        const ify = await g.choose({ prompt: '你是嘎嘎。你覺得要怎麼播？', opts: x.ifyou.opts, other: { l: '我自己說……', ph: '我會……，因為……' } });
         g.leave('crab');
         g.note(`如果我是嘎嘎，我會：${ify.l}。`);
         await g.sticker('shoes');
@@ -640,7 +667,7 @@ window.ISLANDS.zhenjia = {
         await g.say('gaga', '我怕沒有新消息，大家就不聽我的電台了。', { note: '低著頭' });
         await g.narr('他不是故意騙人，只是太想被聽見。');
         const tr = await g.choose({
-          who: 'otter', prompt: '我們要怎麼對嘎嘎？',
+          who: 'otter', prompt: '你覺得，我們要怎麼對嘎嘎？',
           opts: x.treat.opts.map(o => ({ v: o.v, l: o.l })), other: { l: '我自己說……' }
         });
         const said = (x.treat.opts.find(o => o.v === tr.v) || {}).say || '嗯，這也是一種辦法。我們聽聽嘎嘎怎麼說。';
@@ -652,7 +679,7 @@ window.ISLANDS.zhenjia = {
         g.enter('kuai', { x: 330, from: 'right' });
         await g.say('kuai', '……我也常常講太快。', { note: '抱著小橡' });
         const t = await g.choose({
-          who: 'otter', prompt: '說錯話的人，下次還可以相信他嗎？要怎樣才能再相信他？',
+          who: 'otter', prompt: '你覺得，說錯話的嘎嘎，以後還可以相信嗎？',
           opts: x.treat.trust, other: { l: '我自己說……' }
         });
         await g.say('otter', '原來你在這裡想了一下。我會把這個，告訴全島的人。');
@@ -676,9 +703,10 @@ window.ISLANDS.zhenjia = {
         await g.say('kuai', b.kuai2, { note: '抱緊小橡、小聲' });
         g.enter('man', { x: 470, from: 'right', flip: true });
         await g.say('man', b.man1);
+        await g.narr('快快和慢慢想得不一樣。這題沒有標準答案。');
         const ag = await g.choose({
           multi: true, prompt: b.agreeAsk,
-          opts: b.agrees.map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: '兩個我都不同意', only: true }]),
+          opts: b.agrees.filter(o => !o.old || !g.young).map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: '兩個我都不同意', only: true }]),
           other: { l: '我同意的是別的……' }
         });
         if (ag.v.includes('none')) {
@@ -695,8 +723,8 @@ window.ISLANDS.zhenjia = {
         g.enter('otter', { x: 470, from: 'right', flip: true, pose: { lamp: true } });
         await g.say('otter', '我年輕的時候，有人送我一張卡片。給你看。');
         await g.game('philo', x.philo);
-        const p = await g.choose({ who: 'otter', prompt: `「${x.philo.name}」說，證據多少，就相信多少。你同意他嗎？`, opts: x.philo.opts });
-        const chg = await g.choose({ prompt: '從聽到快訊到現在，你的想法有沒有改變？', opts: ['沒有變', '變了一點', '變很多'] });
+        const p = await g.choose({ who: 'otter', prompt: `「${x.philo.name}」說，證據多少，就相信多少。你覺得呢？`, opts: x.philo.opts });
+        const chg = await g.choose({ prompt: '你覺得，從聽到快訊到現在，你的想法有沒有變？', opts: ['沒有變', '變了一點', '變很多'] });
         let where = '';
         if (!g.young && chg.v !== '沒有變') where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });
         await g.say('otter', '守住，或改一下，兩個都算完成。');

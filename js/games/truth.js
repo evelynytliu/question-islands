@@ -54,8 +54,8 @@
       bindDrag();
     };
     const decide = side => {
-      if (busy || n >= deck.length) return;
       const c = deck[n], card = K.$('swcard');
+      if (busy || n >= deck.length || !card) return; // 換下一輪的空檔還沒有卡片，按了不算
       tries++;
       if (sides[side].k === keyOf(c)) {
         busy = true; K.fx('ok');
@@ -73,7 +73,8 @@
             phase = 2; sides = x.second.sides; deck = x.cards.filter(z => z.k2); n = 0;
             K.$('swdeck').innerHTML = ''; label();
             K.hostSay(x.second.intro, hw);
-            setTimeout(show, 500);
+            busy = true;
+            setTimeout(() => { busy = false; show(); }, 500);
             return;
           }
           K.$('swdeck').innerHTML = '<p class="sw-done">全部分好了！</p>';
@@ -251,7 +252,7 @@
         { k: 'from', l: `說清楚是聽來的：「我聽${hop ? st[hop - 1].name : x.from}說，${x.ladder[Math.min(lvl, x.ladder.length - 1)]}還不確定是不是真的。」` }
       ];
       const order = [[0, 1, 2], [1, 2, 0], [2, 0, 1]][hop % 3];
-      K.$('rpick').innerHTML = `<p class="sl-ask">你是${K.esc(me.name)}。你要怎麼告訴${K.esc(next.name)}？</p>` + order.map(i => `<button type="button" class="opt" data-k="${opts[i].k}"><span><b>${K.esc(opts[i].l)}</b></span></button>`).join('');
+      K.$('rpick').innerHTML = `<p class="sl-ask">你是${K.esc(me.name)}。你想怎麼告訴${K.esc(next.name)}？</p>` + order.map(i => `<button type="button" class="opt" data-k="${opts[i].k}"><span><b>${K.esc(opts[i].l)}</b></span></button>`).join('');
       K.speak(`你是${me.name}。你要怎麼告訴${next.name}？`, 'narr');
     };
     const end = () => {
