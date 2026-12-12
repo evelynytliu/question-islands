@@ -22,9 +22,9 @@ window.ISLANDS.mirror = {
   // 第一關：鏡子的三個問題（沒有對的答案，說真的就好）
   warmup: {
     young: [
-      { q: '你最喜歡做什麼事？', opts: ['畫畫、做東西', '跑跑跳跳', '看書、聽故事', '跟朋友玩'], other: true },
-      { q: '你什麼時候會生氣？', opts: ['被冤枉的時候', '東西被拿走的時候', '輸了的時候', '我很少生氣'] },
-      { q: '你覺得自己最像哪一種動物？', opts: ['松鼠，動來動去', '烏龜，慢慢想', '貓，想一個人待著', '小鳥，喜歡熱鬧'], other: true }
+      { q: '你最喜歡做什麼事？', opts: ['跑跑跳跳、玩遊戲', '畫畫、看書、做東西'] },
+      { q: '你什麼時候會生氣？', opts: ['東西被拿走的時候', '輸了的時候'] },
+      { q: '你覺得自己比較像哪一種動物？', opts: ['松鼠，喜歡動來動去', '烏龜，喜歡慢慢來'] }
     ],
     old: [
       { q: '你最喜歡做什麼事？', opts: ['畫畫、做東西', '跑跑跳跳', '看書、聽故事', '跟朋友玩'], other: true,
@@ -68,8 +68,13 @@ window.ISLANDS.mirror = {
     mood: { ask: '心情變來變去的時候，是誰發現它在變的？', more: '能發現心情在變，算不算了解自己？' },
     other: { ask: '你可以舉一個例子嗎？', more: '有沒有一個例子，剛好相反呢？' }
   },
-  stayWhy: ['因為就算這樣，我的理由還在', '因為鏡子問的是別的情況', '我說不太出來，可是我覺得是'],
-  changeWhy: ['鏡子的問題讓我想到新的情況', '我本來就沒有很確定', '我發現自己沒想過這件事'],
+  // 聽完追問：立場＋因為，7–9 歲只有前兩個
+  stances: [
+    { v: 'stay', l: '我還是這樣想，因為我的理由還在' },
+    { v: 'change', l: '我想改一下，因為鏡子讓我想到新的情況' },
+    { v: 'stay', l: '我還是這樣想，因為鏡子問的是別的情況', old: true },
+    { v: 'change', l: '我想改一下，因為我本來就沒有很確定', old: true }
+  ],
 
   // 第二關：問到底（玩家當鏡子，只問問題）
   ladder: {
@@ -117,9 +122,9 @@ window.ISLANDS.mirror = {
     ],
     youngCases: [0, 1, 2, 3],
     rules: [
-      { id: 'nofear', label: '一點都不害怕', counter: '那……一點都不怕黑的貓頭鷹……晚上出門……也算勇敢嗎？' },
-      { id: 'scared', label: '害怕了，還是去做', counter: '快快……很怕高……可是還是……從最高的樹枝跳下來……只因為……大家在看。……這也算嗎？' },
-      { id: 'right', label: '為了對的事，不怕被笑', counter: '那……什麼是「對的事」……是誰……說了算呢？' }
+      { id: 'nofear', label: '勇敢就是一點都不害怕', counter: '那……一點都不怕黑的貓頭鷹……晚上出門……也算勇敢嗎？' },
+      { id: 'scared', label: '勇敢就是害怕了，還是去做', counter: '快快……很怕高……可是還是……從最高的樹枝跳下來……只因為……大家在看。……這也算嗎？' },
+      { id: 'right', label: '勇敢就是為了對的事，不怕被笑', counter: '那……什麼是「對的事」……是誰……說了算呢？' }
     ],
     otherCounter: '可以……舉一個例子嗎？……再舉一個……剛好相反的？'
   },
@@ -170,7 +175,7 @@ window.ISLANDS.mirror = {
   // 第三關：阿殼換到第幾樣，就不是阿殼了？
   swap: {
     host: 'mirror-glass',
-    intro: '如果阿殼一直換、一直換……換到哪一次，他就不是阿殼了呢？每一次，你都選一個，好嗎？',
+    intro: '阿殼會一樣一樣慢慢改變。每變一次，你就選他「還是阿殼」還是「不是阿殼了」。這題沒有標準答案，你覺得呢？',
     ask: '這樣的他，還是阿殼嗎？',
     btns: [{ k: 'same', l: '還是阿殼', short: '還是' }, { k: 'not', l: '不是阿殼了', short: '不是了' }, { k: 'unsure', l: '說不準', short: '說不準' }],
     steps: [
@@ -191,15 +196,15 @@ window.ISLANDS.mirror = {
     end: '你覺得，是哪一樣東西，讓阿殼是阿殼的呢？'
   },
   core: {
-    prompt: '那你呢？什麼東西換掉了，「你」就不是「你」了？',
+    prompt: '那你呢？你覺得，哪一樣東西換掉了，你就不是你了？',
     opts: [
-      { v: 'memory', l: '我記得的事', counter: '那……你忘了三歲時候的事，三歲的你，就不是你了嗎？' },
-      { v: 'heart', l: '我在乎的人和事', counter: '你小時候最在乎的玩具，現在可能沒那麼在乎了。那時候的你，跟現在的你，不是同一個人嗎？' },
-      { v: 'body', l: '我的身體', counter: '你的身體一直在長大，頭髮、指甲都剪掉又長出來。去年的你，跟現在的你，身體一樣嗎？' },
+      { v: 'memory', l: '我記得的事。全部忘光，我就不是我了', counter: '那……你忘了三歲時候的事，三歲的你，就不是你了嗎？' },
+      { v: 'heart', l: '我在乎的人和事。不在乎了，我就不是我了', old: true, counter: '你小時候最在乎的玩具，現在可能沒那麼在乎了。那時候的你，跟現在的你，不是同一個人嗎？' },
+      { v: 'body', l: '我的身體。換掉身體，我就不是我了', counter: '你的身體一直在長大，頭髮、指甲都剪掉又長出來。去年的你，跟現在的你，身體一樣嗎？' },
       { v: 'nothing', l: '換什麼都沒關係，我還是我', counter: '那如果你變成一棵樹呢？還是你嗎？' }
     ],
     otherCounter: '可以舉一個例子嗎？那個東西換掉以後，會發生什麼事？',
-    after: ['還是一樣', '要好幾樣加起來才算', '我還在想']
+    after: ['我還是原來的想法', '我覺得要好幾樣加起來才算', '我還在想，還不確定']
   },
 
   // 小遊戲：往心裡走三步
@@ -222,6 +227,8 @@ window.ISLANDS.mirror = {
       game: ['因為贏了很開心', '因為可以一直挑戰', '因為可以跟朋友一起玩'],
       other: ['因為做的時候很開心', '因為做完覺得自己很厲害', '因為可以跟別人在一起']
     },
+    youngStarts: ['play', 'run', 'draw'],
+    youngValues: ['我想跟別人在一起', '我想變得更厲害', '我想開開心心的'],
     values: ['我想自由自在', '我想跟別人在一起', '我想變得更厲害', '我想被看見', '我想知道更多', '我想安安心心的'],
     endFound: '原來在心裡最裡面的，是「{c}」嗎？你以前就知道嗎？',
     endStuck: '說不出來，也走到底了，不是嗎？說不定下次，就看得見了？'
@@ -235,6 +242,12 @@ window.ISLANDS.mirror = {
     kuai2: '……都有一點啦。被別人說「膽小」，很難受。',
     man1: '……自己……很重要。可是……有時候……朋友……看得到……你自己……看不到的地方。……像你的……後腦勺。',
     agreeAsk: '你同意誰的哪一部分？可以兩邊都點。',
+    youngAgreeAsk: '你覺得誰說得比較有道理？',
+    youngAgrees: [
+      { v: 'kuai', l: '我同意快快：我的感覺，我自己最知道' },
+      { v: 'man', l: '我同意慢慢：朋友看得到我看不到的地方' },
+      { v: 'both', l: '兩個都有道理' }
+    ],
     agrees: [
       { who: '快快', t: '被別人亂說，很難受' },
       { who: '快快', t: '我的感覺，我自己最知道' },
@@ -249,7 +262,7 @@ window.ISLANDS.mirror = {
     front: '兩千四百年前，希臘的雅典城有一位哲學家，叫蘇格拉底。他每天在市場裡拉著人問問題：「什麼是勇敢？」「你怎麼知道？」他說，自己唯一知道的，就是自己知道得很少。',
     older: '那時候，有一座神殿的門口刻著一句話：「認識你自己。」蘇格拉底覺得，要認識自己，就要一直問自己問題、檢查自己的想法。中國的老子也說：「知人者智，自知者明。」了解別人是聰明，了解自己，才是真的看得清楚。',
     back: '你同意他嗎？',
-    opts: ['同意', '不同意', '同意一部分']
+    opts: ['同意，因為問自己問題，會發現新的事', '不同意，因為有些事做了就知道，不用一直問', '同意一部分，因為有時候要問，有時候不用']
   },
 
   // 帶回家的問題
@@ -341,7 +354,7 @@ window.ISLANDS.mirror = {
         for (let i = 0; i < qs.length; i++) {
           const q = qs[i];
           const opts = q.opts.map(l => ({ v: l, l })).concat([{ v: '__idk', l: W.idk }]);
-          const a = await g.choose({ who: 'mirror-glass', prompt: q.q, opts, other: q.other ? { l: '我自己說……', ph: '我……' } : null });
+          const a = await g.choose({ who: 'mirror-glass', prompt: q.q, opts, other: q.other && !g.young ? { l: '我自己說……', ph: '我……' } : null });
           let ans = a.l;
           if (a.v === '__idk') { idk++; await g.say('mirror-glass', W.idkSay); }
           else if (q.write !== undefined && a.v === q.opts[q.write]) {
@@ -363,6 +376,7 @@ window.ISLANDS.mirror = {
         await g.sticker('mirror-honest');
 
         await g.say('mirror-glass', '那我想再問你一個，可以嗎？');
+        await g.say('mirror-glass', '這一題沒有標準答案。你真的怎麼想，就選哪一個，好嗎？');
         const c = await g.choose({
           key: 'choice', who: 'mirror-glass', prompt: x.think.prompt, big: true,
           opts: x.think.choices.map(o => ({ v: o.id, l: o.label, sub: o.sub, icon: g.A.icons['mirror-' + o.id] }))
@@ -370,40 +384,43 @@ window.ISLANDS.mirror = {
         g.mem.choice = c.v;
         const ch = x.think.choices.find(o => o.id === c.v);
         const r = await g.choose({
-          key: 'reason', prompt: '為什麼？選一個理由。',
-          opts: ch.reasons.map(o => ({ v: o.id, l: o.label })),
-          other: { l: '我有別的理由……', ph: '因為……' }
+          key: 'reason', prompt: `你覺得自己「${ch.label}」。為什麼呢？`,
+          opts: ch.reasons.map(o => ({ v: o.id, l: `${ch.label}，${o.label}`, why: o.label })),
+          other: g.young ? null : { l: '我有別的理由……', ph: '因為……' }
         });
-        g.mem.reason = r.l;
-        g.note(`我對自己「${ch.label}」，${r.l}。`);
+        const why = r.v === '__other' ? r.l : ch.reasons.find(o => o.id === r.v).label;
+        g.mem.reason = why;
+        g.note(`我對自己「${ch.label}」，${why}。`);
         await g.sticker('reason');
 
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
         await g.say('mirror-glass', f.ask);
         if (!g.young && f.more) await g.say('mirror-glass', f.more);
+        const sts = x.stances.filter(o => !o.old || !g.young);
         const st = await g.choose({
-          key: 'stance', prompt: '聽完鏡子的問題，你呢？',
-          opts: [{ v: 'stay', l: '我還是這樣想' }, { v: 'change', l: '我想改一下' }]
+          key: 'stance', prompt: '聽完鏡子的問題，你覺得呢？',
+          opts: sts.map((o, i) => ({ v: o.v + i, l: o.l }))
         });
-        if (st.v === 'stay') {
-          const w = await g.choose({ prompt: '為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
+        if (/^stay/.test(st.v)) {
           g.pose('mirror-glass', { fog: 0, glow: true }); g.fx('sparkle');
           await g.say('mirror-glass', '你守住了，也說出了為什麼。鏡子是不是更亮了？');
-          g.note(`被鏡子追問之後，我守住原本的想法：${w.l}。`);
+          g.note(`被鏡子追問之後，${st.l}。`);
           await g.sticker('hold');
         } else {
-          const nc = await g.choose({ prompt: '你想改成哪一個？', opts: x.think.choices.map(o => ({ v: o.id, l: o.label })) });
+          const rest = x.think.choices.filter(o => o.id !== ch.id);
+          const nc = await g.choose({ prompt: '你想改成哪一個？', opts: rest.map(o => ({ v: o.id, l: o.label, sub: o.sub })) });
           g.mem.choice = nc.v;
+          const nch = x.think.choices.find(o => o.id === nc.v);
           const nr = await g.choose({
-            prompt: '新的理由是？',
-            opts: x.think.choices.find(o => o.id === nc.v).reasons.map(o => ({ v: o.id, l: o.label })),
-            other: { l: '我有別的理由……', ph: '因為……' }
+            prompt: `你覺得自己「${nch.label}」。為什麼呢？`,
+            opts: nch.reasons.map(o => ({ v: o.id, l: `${nch.label}，${o.label}` })),
+            other: g.young ? null : { l: '我有別的理由……', ph: '因為……' }
           });
-          g.mem.reason = nr.l;
-          const w = await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
+          const nwhy = nr.v === '__other' ? nr.l : nch.reasons.find(o => o.id === nr.v).label;
+          g.mem.reason = nwhy;
           g.pose('mirror-glass', { fog: 0, glow: true }); g.fx('sparkle');
           await g.say('mirror-glass', '你改了，也說得出為什麼改。鏡子是不是更亮了？');
-          g.note(`被鏡子追問之後，我改成「${nc.l}」，${nr.l}。因為${w.l.replace(/^因為/, '')}。`);
+          g.note(`被鏡子追問之後，${st.l.replace(/，因為/, '。因為')}。我改成「${nch.label}」，${nwhy}。`);
           await g.sticker('change');
         }
         await g.narr('遠遠傳來快快的聲音：「慢慢！那面鏡子一直問我問題！」');
@@ -450,11 +467,12 @@ window.ISLANDS.mirror = {
         await g.say('man', '……我不是……說你膽小。……我只是……想知道。');
         g.emote('kid', '!');
         await g.say('kid', '我有一個辦法！我們像鏡子一樣，只問問題，不說答案。');
+        await g.say('kid', '像這樣：「你為什麼這樣想？」這是一個問題。「你才不勇敢呢。」這不是問題，是替他說答案。', { note: '示範一次' });
         const L = x.ladder;
         const log = await g.game('mirror-ladder', Object.assign({}, L, { rounds: L.rounds.filter(r => !r.old || !g.young) }));
         g.pose('kuai', {});
         await g.say('kuai', '我一直以為，勇敢就是不怕。原來，我不太了解我自己的「勇敢」。', { note: '小聲' });
-        const k = await g.choose({ prompt: '快快說出了怕打雷。你想回他什麼？', opts: x.kindToKuai.map(o => ({ v: o.l, l: o.l })), other: { l: '我自己說……' } });
+        const k = await g.choose({ prompt: '快快說出了怕打雷。你想回他什麼？', opts: x.kindToKuai.map(o => ({ v: o.l, l: o.l })), other: g.young ? null : { l: '我自己說……' } });
         g.emote('kuai', 'heart');
         await g.say('kuai', (x.kindToKuai.find(o => o.l === k.v) || {}).say || '……謝謝你。');
         const wrong = log.reduce((s, l) => s + l.wrong, 0);
@@ -464,6 +482,7 @@ window.ISLANDS.mirror = {
         const B = x.brave;
         const cases = g.young ? B.youngCases.map(i => B.cases[i]) : B.cases;
         await g.say('man', '……那……我們來……想一想。……哪些……算勇敢？');
+        await g.say('man', '……每一張卡片……是一件事。……你覺得……算勇敢……就蓋「算勇敢」。……拿不定……就蓋「看情況」。');
         const marks = await g.game('stamp', {
           cases, host: 'man', labels: ['算勇敢', '不算', '看情況'],
           intro: '算不算勇敢？……選一個章……蓋下去。', fin: '交給慢慢 →',
@@ -471,16 +490,17 @@ window.ISLANDS.mirror = {
         });
         const maybe = marks.filter(m => m === '看情況').length;
         await g.say('man', maybe >= 2 ? `……你蓋了 ${maybe} 個……「看情況」。……那是……看什麼情況呢？` : '……蓋好了。……嗯。');
+        await g.say('man', '……這一題……沒有……標準答案。');
         const rule = await g.choose({
           key: 'rule', who: 'man', prompt: '那你覺得，怎樣才算勇敢？',
           opts: B.rules.map(o => ({ v: o.id, l: o.label })),
-          other: { l: '我自己訂一條規則……', ph: '勇敢是……' }
+          other: g.young ? null : { l: '我自己訂一條規則……', ph: '勇敢是……' }
         });
         g.emote('man', '?');
         await g.say('man', rule.v === '__other' ? B.otherCounter : B.rules.find(o => o.id === rule.v).counter);
         const rs = await g.choose({
-          key: 'ruleStance', prompt: '你的規則，要怎麼辦？',
-          opts: [{ v: 'keep', l: '守住規則' }, { v: 'edit', l: '改一改規則' }, { v: 'many', l: '勇敢可能不只一種' }]
+          key: 'ruleStance', prompt: '聽完慢慢的問題，你覺得呢？',
+          opts: [{ v: 'keep', l: '我的規則不用改，因為它還是對的' }, { v: 'edit', l: '我想改一改規則，因為慢慢說的有道理' }, { v: 'many', l: '我覺得勇敢不只一種，因為每次情況都不一樣' }]
         });
         let ruleText = rule.l;
         if (rs.v === 'edit') {
@@ -490,7 +510,7 @@ window.ISLANDS.mirror = {
         if (rs.v === 'many') ruleText += '（勇敢可能不只一種）';
         await g.say('man', '……「什麼是勇敢」……兩千多年前……就有人……在問了。……到現在……還在問。', { note: '慢慢眨眼' });
         await g.say('kuai', '那我也要問！一直問到我知道為止！……好吧，一直問。');
-        g.note(`算不算勇敢：我蓋了 ${marks.length} 個章。我覺得勇敢是：${ruleText}`);
+        g.note(`算不算勇敢：我蓋了 ${marks.length} 個章。我的勇敢規則：${ruleText}`);
         await g.sticker('stamp');
       }
     },
@@ -506,9 +526,10 @@ window.ISLANDS.mirror = {
         await g.say('mirror-glass', '他們看到的，是哪一刻的你呢？');
         const E = x.eyes;
         const got = await g.game('mirror-match', Object.assign({}, E, { views: E.views.filter(v => !v.old || !g.young), moments: E.moments.filter(m => !m.old || !g.young) }));
+        await g.say('mirror-glass', '這一題沒有標準答案。你覺得呢？');
         const real = await g.choose({
-          who: 'kuai', prompt: '所以……哪一個才是真正的我？',
-          opts: ['都是，看是哪一刻', '要看大部分的時候', '要問快快自己'], other: { l: '我自己說……' }
+          who: 'kuai', prompt: '你覺得，哪一個才是真正的快快？',
+          opts: ['都是真的，只是不同的時候', '要看他大部分的時候是怎樣', '要問快快自己才知道'], other: g.young ? null : { l: '我自己說……' }
         });
         if (/問快快/.test(real.l)) await g.say('kuai', '可是……我以前一直以為自己什麼都不怕耶。我自己看的，也不一定準。');
         else if (/大部分/.test(real.l)) await g.say('kuai', '大部分的時候……那我要一直被大家看著，才知道嗎？好累喔。');
@@ -542,8 +563,8 @@ window.ISLANDS.mirror = {
         await g.narr('如果你是阿殼。');
         g.hideCast(true);
         await g.narr('你剛搬進一個大家都沒看過的新家，有人笑了。');
-        const feel = await g.choose({ prompt: '如果你是阿殼，你心裡會怎樣？', opts: ['有點難過', '想躲起來', '也覺得有點好笑', '還好，我不在意'], other: { l: '我自己說……' } });
-        const hope = await g.choose({ prompt: '你會希望大家怎麼做？', opts: ['先問我喜不喜歡', '可以笑杯子，不要笑我', '讓我自己決定要不要換'], other: { l: '我自己說……' } });
+        const feel = await g.choose({ prompt: '如果你是阿殼，你心裡會怎樣？', opts: g.young ? ['有點難過', '想躲起來', '還好，我不在意'] : ['有點難過', '想躲起來', '也覺得有點好笑', '還好，我不在意'], other: g.young ? null : { l: '我自己說……' } });
+        const hope = await g.choose({ prompt: '你會希望大家怎麼做？', opts: ['先問我喜不喜歡', '可以笑杯子，不要笑我', '讓我自己決定要不要換'], other: g.young ? null : { l: '我自己說……' } });
         g.hideCast(false);
         g.note(`如果我是阿殼，被笑的時候我會${feel.l}。我希望大家：${hope.l}。`);
         await g.sticker('shoes');
@@ -551,7 +572,7 @@ window.ISLANDS.mirror = {
         const act = await g.choose({
           prompt: '快快還在笑。你想怎麼做？',
           opts: [{ v: 'tell', l: '跟快快說：可以笑杯子，不要笑阿殼' }, { v: 'ask', l: '問阿殼：你喜歡這個新殼嗎？' }, { v: 'sit', l: '先不說話，坐到阿殼旁邊' }],
-          other: { l: '我自己說……' }
+          other: g.young ? null : { l: '我自己說……' }
         });
         if (act.v === 'ask') { await g.say('mirror-hermit', '……我還不知道。我才剛搬進來。'); }
         else if (act.v === 'sit') { g.move('kid', 250); await g.narr('你坐到阿殼旁邊。快快看了看，也走過來坐下。'); g.move('kuai', 200); }
@@ -565,11 +586,12 @@ window.ISLANDS.mirror = {
         const S = x.swap;
         const res = await g.game('mirror-swap', Object.assign({}, S, { steps: S.steps.filter(s => !s.old || !g.young) }));
         const C = x.core;
-        const core = await g.choose({ who: 'mirror-hermit', prompt: C.prompt, opts: C.opts.map(o => ({ v: o.v, l: o.l })), other: { l: '我覺得是別的……', ph: '是……' } });
+        await g.say('mirror-hermit', '這一題沒有標準答案。我自己也還在想。');
+        const core = await g.choose({ who: 'mirror-hermit', prompt: C.prompt, opts: C.opts.filter(o => !o.old || !g.young).map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我覺得是別的……', ph: '是……' } });
         await g.say('kid', core.v === '__other' ? C.otherCounter : C.opts.find(o => o.v === core.v).counter, { note: '自己問自己' });
-        const now = await g.choose({ prompt: '那你現在覺得呢？', opts: C.after, other: { l: '我自己說……' } });
+        const now = await g.choose({ prompt: '聽完這個問題，你現在覺得呢？', opts: C.after, other: g.young ? null : { l: '我自己說……' } });
         await g.say('mirror-hermit', '我決定先住在杯子裡。不管住在哪個殼，我都還是那個……會怕水、愛朋友的阿殼……吧？');
-        g.note(`阿殼換殼：${res.line ? `第 ${res.line} 次改變（${res.answers[res.line - 1].t}）我覺得他不是阿殼了` : '換了這麼多，我覺得他還是阿殼'}。讓我是我的：${core.l}；聽了反例，我覺得${now.l}。`);
+        g.note(`阿殼換殼：${res.line ? `第 ${res.line} 次改變（${res.answers[res.line - 1].t}）我覺得他不是阿殼了` : '換了這麼多，我覺得他還是阿殼'}。我覺得：${core.l}。聽了反例：${now.l}。`);
         await g.sticker('mirror-thought');
       }
     },
@@ -582,7 +604,8 @@ window.ISLANDS.mirror = {
         g.enter('kid', { x: 140, from: 'left' });
         await g.say('kid', '鏡子，要怎樣才能更了解自己？');
         await g.say('mirror-glass', '你有沒有試過，問自己「為什麼」？');
-        const res = await g.game('mirror-steps', x.steps);
+        const St = x.steps;
+        const res = await g.game('mirror-steps', g.young ? Object.assign({}, St, { starts: St.youngStarts.map(id => St.starts.find(o => o.id === id)), values: St.youngValues }) : St);
         g.pose('mirror-glass', { fog: res.value ? 0 : 1, glow: !!res.value });
         let alt = '';
         if (!g.young && res.value) alt = await g.write({ prompt: `如果有一天，不能再做${res.start === 'other' ? '你最喜歡的那件事' : `「${res.startL}」`}了，你還可以用什麼方法，得到「${res.value.replace(/^我想/, '')}」？`, ph: '我還可以……', sayOut: true });
@@ -604,12 +627,16 @@ window.ISLANDS.mirror = {
         await g.narr('傍晚，大家回到老鏡子前面。快快還有話想說。');
         g.emote('kuai', '!');
         await g.say('kuai', b.kuai1);
-        await g.choose({ prompt: b.guessAsk, opts: b.guesses, other: { l: '我自己猜……' } });
+        await g.choose({ prompt: b.guessAsk, opts: b.guesses, other: g.young ? null : { l: '我自己猜……' } });
         g.emote('kuai', 'sweat');
         await g.say('kuai', b.kuai2, { note: '抱緊小橡、小聲' });
         g.enter('man', { x: 340, from: 'right', flip: true });
         await g.say('man', b.man1);
-        const ag = await g.choose({
+        await g.say('kid', '快快和慢慢想得不一樣。這一題沒有標準答案，我來想想看。');
+        const ag = g.young ? await (async () => {
+          const a = await g.choose({ prompt: b.youngAgreeAsk, opts: b.youngAgrees });
+          return { v: a.v === 'kuai' ? ['快快：'] : a.v === 'man' ? ['慢慢：'] : ['快快：', '慢慢：'], l: a.l.replace(/^我同意/, '同意') };
+        })() : await g.choose({
           multi: true, prompt: b.agreeAsk,
           opts: b.agrees.map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: '兩個我都不同意', only: true }]),
           other: { l: '我同意的是別的……' }
@@ -625,12 +652,12 @@ window.ISLANDS.mirror = {
 
         await g.say('mirror-glass', '很久以前，也有一個人很愛問問題。你想認識他嗎？');
         await g.game('philo', x.philo);
-        const p = await g.choose({ who: 'mirror-glass', prompt: `${x.philo.name}說，要認識自己，就要一直問自己問題。你同意他嗎？`, opts: x.philo.opts });
+        const p = await g.choose({ who: 'mirror-glass', prompt: `${x.philo.name}說，要認識自己，就要一直問自己問題。你同意他嗎？`, opts: x.philo.opts, other: g.young ? null : { l: '我自己說……' } });
         const chg = await g.choose({ prompt: '從碰到老鏡子到現在，你對「了解自己」的想法，有沒有改變？', opts: ['沒有變', '變了一點', '變很多'] });
         let where = '';
         if (!g.young && chg.v !== '沒有變') where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });
         await g.say('mirror-glass', '守住，或改一下，都是在認識自己，不是嗎？');
-        g.note(`哲學家卡片「${x.philo.name}」：我${p.l}。我對「了解自己」的想法${chg.l}${where ? `：${where}` : ''}。`);
+        g.note(`哲學家卡片「${x.philo.name}」：我${p.l.replace(/，因為/, '。因為')}。我對「了解自己」的想法${chg.l}${where ? `：${where}` : ''}。`);
 
         g.pose('mirror-glass', { fog: 0, glow: true }); g.fx('light');
         await g.narr('鏡子上的霧，全部散了。');
