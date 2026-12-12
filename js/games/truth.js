@@ -34,22 +34,23 @@
         <div class="sw-deck" id="swdeck" aria-live="polite"></div>
         <button type="button" class="sw-bin r" data-side="R"><b id="swlR"></b><small id="swsR"></small><span class="cnt" id="swcR">0</span></button>
       </div>
-      <div class="sw-btns" id="swbtns"><button type="button" class="btn sea big" data-side="L" id="swbL"></button><button type="button" class="btn coral big" data-side="R" id="swbR"></button></div>
+      <div class="sw-btns" id="swbtns"></div>
       <div class="log" id="swlog"></div>`, 'g-swipe');
     K.hostSay(x.intro, hw);
     const label = () => {
       ['L', 'R'].forEach(s => {
         K.$('swl' + s).textContent = sides[s].l; K.$('sws' + s).textContent = sides[s].sub || '';
-        K.$('swb' + s).textContent = s === 'L' ? `← ${sides[s].l}` : `${sides[s].l} →`;
         counts[s] = 0; K.$('swc' + s).textContent = '0';
       });
+      // 每顆分類按鈕旁邊一顆喇叭（先聽再選）
+      K.$('swbtns').innerHTML = ['L', 'R'].map(s => `<div class="gcell row"><button type="button" class="btn ${s === 'L' ? 'sea' : 'coral'} big" data-side="${s}" id="swb${s}">${s === 'L' ? '<i class="swa">← </i>' : ''}${K.esc(sides[s].l)}${s === 'R' ? '<i class="swa"> →</i>' : ''}</button>${K.sayBtn(sides[s].l + (sides[s].sub ? '，' + sides[s].sub : ''))}</div>`).join('');
       K.$('swlog').innerHTML = deck.map((_, i) => `<span class="lg" id="swd${i}">${i + 1}</span>`).join('');
     };
     const keyOf = c => phase === 1 ? c.k : c.k2;
     const show = () => {
       tries = 0;
       const c = deck[n];
-      K.$('swdeck').innerHTML = `${n < deck.length - 1 ? '<div class="sw-card under" aria-hidden="true"></div>' : ''}<div class="sw-card top in" id="swcard" tabindex="0" aria-label="${K.esc(c.t)}"><span class="n">${n + 1} / ${deck.length}</span><p>${K.esc(c.t)}</p><span class="tagL">${K.esc(sides.L.l)}</span><span class="tagR">${K.esc(sides.R.l)}</span></div>`;
+      K.$('swdeck').innerHTML = `${n < deck.length - 1 ? '<div class="sw-card under" aria-hidden="true"></div>' : ''}<div class="sw-card top in" id="swcard" tabindex="0" aria-label="${K.esc(c.t)}"><span class="n">${n + 1} / ${deck.length}</span><p>${K.esc(c.t)}</p>${K.sayBtn(c.t, true)}<span class="tagL">${K.esc(sides.L.l)}</span><span class="tagR">${K.esc(sides.R.l)}</span></div>`;
       setTimeout(() => K.speak(c.t, 'narr'), 250);
       bindDrag();
     };
@@ -94,7 +95,7 @@
     const bindDrag = () => {
       const card = K.$('swcard'); if (!card) return;
       card.addEventListener('pointerdown', e => {
-        if (busy) return;
+        if (busy || e.target.closest('.say-btn')) return; // 按卡片上的喇叭，不要開始拖
         drag = { x0: e.clientX, y0: e.clientY, dx: 0, pid: e.pointerId };
         try { card.setPointerCapture(e.pointerId); } catch (err) {}
         card.style.transition = 'none';
@@ -153,11 +154,11 @@
       const c = x.cases[n], who = c.who || 'kuai';
       K.$('srow').innerHTML = ''; K.$('sopts').innerHTML = '';
       K.$('sch').innerHTML = `<p class="who">${K.portrait(who)}<span>${K.esc(K.name(who))}的推理（${c.steps.length} 步）</span></p>` +
-        c.steps.map((s, i) => `${i ? `<span class="arr" id="sa${i}" aria-hidden="true">↓</span>` : ''}<${tapMode() ? 'button type="button"' : 'div'} class="step" data-i="${i}"><i>${i + 1}</i><span>${K.esc(s.t)}</span><em class="sk"></em></${tapMode() ? 'button' : 'div'}>`).join('');
+        c.steps.map((s, i) => `${i ? `<span class="arr" id="sa${i}" aria-hidden="true">↓</span>` : ''}<div class="ocell"><${tapMode() ? 'button type="button"' : 'div'} class="step" data-i="${i}"><i>${i + 1}</i><span>${K.esc(s.t)}</span><em class="sk"></em></${tapMode() ? 'button' : 'div'}>${K.sayBtn(s.t)}</div>`).join('');
       [...K.$('sch').querySelectorAll('.step')].forEach((z, i) => { z.style.animationDelay = (i * 90) + 'ms'; });
       if (!tapMode()) {
         setTimeout(() => {
-          K.$('sopts').innerHTML = `<p class="sl-ask">${K.esc(c.ask)}</p>` + c.opts.map((o, k) => `<button type="button" class="opt" data-o="${k}"><span><b>${K.esc(o.l)}</b></span></button>`).join('');
+          K.$('sopts').innerHTML = `<p class="sl-ask">${K.esc(c.ask)}</p>` + c.opts.map((o, k) => `<div class="ocell"><button type="button" class="opt" data-o="${k}"><span><b>${K.esc(o.l)}</b></span></button>${K.sayBtn(o.l)}</div>`).join('');
           K.speak(c.ask, 'kid');
         }, K.reduce ? 0 : 500);
       } else talk(c.tapIntro || x.tapIntro || '點點看每一步。哪一步……跳太快了？', hw);
@@ -235,11 +236,11 @@
     const st = x.stops;
     const b = K.board(R, `${K.host(hw, x.intro)}
       <div class="relay" id="rl">${st.map((s, i) => `${i ? '<span class="rarr" aria-hidden="true">→</span>' : ''}<div class="rstop" id="rs${i}"><span class="rface">${s.art}</span><small>${K.esc(s.name)}</small></div>`).join('')}</div>
-      <div class="rmsg" id="rmsg"><small id="rwho"></small><p class="hand" id="rtext"></p></div>
+      <div class="rmsg" id="rmsg"><small id="rwho"></small><p class="hand" id="rtext"></p><span id="rsay"></span></div>
       <div class="rpick" id="rpick"></div>`, 'g-relay');
     K.hostSay(x.intro, hw);
     const mark = () => st.forEach((_, i) => { const e = K.$('rs' + i); e.classList.toggle('on', i === hop || i === hop + 1); e.classList.toggle('past', i < hop); });
-    const showMsg = (who, t) => { K.$('rwho').textContent = who; const p = K.$('rtext'); p.textContent = `「${t}」`; p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); };
+    const showMsg = (who, t) => { K.$('rwho').textContent = who; const p = K.$('rtext'); p.textContent = `「${t}」`; K.$('rsay').innerHTML = K.sayBtn(who + t, true); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); };
     const turn = () => {
       mark();
       const me = st[hop], next = st[hop + 1];
@@ -252,8 +253,8 @@
         { k: 'from', l: `說清楚是聽來的：「我聽${hop ? st[hop - 1].name : x.from}說，${x.ladder[Math.min(lvl, x.ladder.length - 1)]}還不確定是不是真的。」` }
       ];
       const order = [[0, 1, 2], [1, 2, 0], [2, 0, 1]][hop % 3];
-      K.$('rpick').innerHTML = `<p class="sl-ask">你是${K.esc(me.name)}。你想怎麼告訴${K.esc(next.name)}？</p>` + order.map(i => `<button type="button" class="opt" data-k="${opts[i].k}"><span><b>${K.esc(opts[i].l)}</b></span></button>`).join('');
-      K.speak(`你是${me.name}。你要怎麼告訴${next.name}？`, 'narr');
+      K.$('rpick').innerHTML = `<p class="sl-ask">你是${K.esc(me.name)}。你想怎麼告訴${K.esc(next.name)}？</p>` + order.map(i => `<div class="ocell"><button type="button" class="opt" data-k="${opts[i].k}"><span><b>${K.esc(opts[i].l)}</b></span></button>${K.sayBtn(opts[i].l)}</div>`).join('');
+      K.speak(`你是${me.name}。你想怎麼告訴${next.name}？`, 'narr');
     };
     const end = () => {
       hop = st.length - 1; mark();

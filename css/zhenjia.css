@@ -92,6 +92,15 @@
 .rcompare small{font-family:var(--hun);font-size:14px;color:var(--muted)}
 .rcompare p{margin:4px 0 0;font-size:20px;line-height:1.4}
 
+/* 先聽再選：選項、步驟、分類按鈕旁邊的喇叭（引擎的 .say-btn），不要壓到字 */
+.sw-btns .gcell.row{gap:8px}.sw-btns .swa{font-style:normal}
+.sw-card .say-btn.in{top:auto;bottom:8px;right:8px}
+.sw-card{padding-bottom:40px}
+.g-sleuth .chain .ocell,.sl-opts .ocell,.rpick .ocell{width:100%}
+.g-sleuth .chain .ocell .step{flex:1;min-width:0}.sl-opts .opt,.rpick .opt{font-size:1em}
+.rmsg{position:relative;padding-left:62px;padding-right:62px}
+.rmsg .say-btn.in{top:50%;right:8px;transform:translateY(-50%)}
+.rmsg .say-btn.in:active{transform:translateY(calc(-50% + 3px))}
 @media (max-width:640px){
   .g-swipe .sw-table{grid-template-columns:1fr 1fr;gap:10px}
   .sw-deck{grid-column:1 / -1;order:-1;height:170px}
@@ -103,5 +112,13 @@
   .rmsg p{font-size:20px}
   .sl-opts,.rpick{font-size:18px}
   .g-sleuth .step{min-height:48px;font-size:18px;padding:6px 12px}
+  .sw-btns{flex-wrap:nowrap;gap:8px}
+  .sw-btns .gcell.row{flex:1;min-width:0;gap:4px}
+  .sw-btns .say-btn{width:44px;height:44px}
+  .sw-btns .btn{font-size:15px;padding:0 8px;white-space:nowrap}.sw-btns .swa{display:none}
+  .sw-btns .say-btn svg{width:22px;height:22px}
+  .g-sleuth .chain .say-btn,.sl-opts .say-btn,.rpick .say-btn{width:44px;height:44px}
+  .rmsg{padding-left:12px;padding-right:56px}
+  .rmsg .say-btn.in{width:40px;height:40px;right:6px}
   .rcompare p{font-size:17px}
 }
