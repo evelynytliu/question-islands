@@ -411,6 +411,7 @@ function lobby() {
     </div>
   </main>`;
   // 捲到下一站附近
+  fitHud();
   requestAnimationFrame(() => { const b = document.querySelector(`.isle[data-val="${stop}"]`); if (b && b.getBoundingClientRect().top > innerHeight * .6) b.scrollIntoView({ block: 'center' }); });
 }
 
@@ -532,10 +533,22 @@ async function syncAfterSignin() {
   refreshChrome(true);
 }
 // 雲端狀態改變時，更新畫面上的雲朵按鈕；不在關卡裡時，順便重畫畫面（讓合併後的進度出現）
+// 標題列擠不下時一步一步縮：先縮小字和按鈕，再拿掉貼紙按鈕上的小圖，最後只留 logo。
+// 用量的，不靠螢幕寬度猜：手機開了「放大文字」、字型還沒載入完，都量得到。
+function fitHud() {
+  const h = document.querySelector('.lobby .hud'); if (!h) return;
+  const t = h.querySelector('.brand h1'); if (!t) return;
+  h.classList.remove('t1', 't2', 't3');
+  const over = () => t.scrollWidth > t.clientWidth + 1 || t.clientWidth < 4;
+  for (const c of ['t1', 't2', 't3']) { if (!over()) break; h.classList.add(c); }
+}
+addEventListener('resize', () => fitHud());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitHud());
 function refreshChrome(rerender) {
   const scr = document.body.dataset.screen;
   if (rerender && scr !== 'play' && !document.querySelector('.modal')) { route(); return; }
   document.querySelectorAll('.hb.cloud').forEach(b => { b.outerHTML = b.classList.contains('kid') ? kidBtn() : cloudBtn(); });
+  fitHud();
   const st = $('syncst'); if (st) st.textContent = syncText();
   const ar = document.querySelector('.acct-row'); if (ar) ar.innerHTML = acctLine();
   if (scr === 'adults') { const c = $('cloudrec'); if (c && !c.dataset.loaded) loadPlays(); }

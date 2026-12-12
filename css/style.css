@@ -62,6 +62,11 @@ svg{max-width:100%}
   .brand{gap:6px} .brand .seal{width:36px;height:36px} .brand h1{font-size:17px;letter-spacing:0}
   .hud{gap:6px;padding:0 8px} .hud-r{gap:6px} .hud-r .hb{min-width:40px;padding:0 6px}
 }
+/* 擠不下時（fitHud 量出來的）：t1 縮字和按鈕、t2 貼紙按鈕只留數字、t3 只留 logo */
+.hud.t1{gap:4px;padding:0 6px} .hud.t1 .hud-r{gap:4px} .hud.t1 .hud-r .hb{min-width:38px;padding:0 5px}
+.hud.t1 .brand{gap:4px} .hud.t1 .brand .seal{width:32px;height:32px} .hud.t1 .brand h1{font-size:15px;letter-spacing:0}
+.hud.t2 .hb.wide .mini-stk{display:none}
+.hud.t3 .brand h1{display:none}
 
 /* ---------- 大地圖 ---------- */
 .lobby{min-height:100dvh;background:var(--sea) var(--wave)}
