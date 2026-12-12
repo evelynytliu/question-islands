@@ -581,7 +581,9 @@ svg{max-width:100%}
 .kfilter button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:20px;background:var(--paper2);font:16px var(--hun);cursor:pointer}
 .kfilter button svg{width:26px;height:26px}
 .kfilter button[aria-pressed=true]{background:var(--mustard)}
-@media (max-width:480px){ .hb.kid .kn{display:none} .hb.kid{padding:0 3px} .hb.kid svg{width:32px;height:32px} .kids{grid-template-columns:1fr 1fr} }
+/* 手機和小平板只放頭像、不放名字，標題「問號群島」才不會被擠掉 */
+@media (max-width:600px){ .hb.kid .kn{display:none} }
+@media (max-width:480px){ .hb.kid{padding:0 3px} .hb.kid svg{width:32px;height:32px} .kids{grid-template-columns:1fr 1fr} }
 .btn.gbtn svg,.btn.ghost svg{width:18px;height:18px;flex:none}
 .acct-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0}
 .acct-row p{margin:0;flex:1 1 200px}
