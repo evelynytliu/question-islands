@@ -234,7 +234,7 @@ const SEAS = [
   { name: '第一片海域 · 思考工具', isles: [
     { no: 'No.01', n: '為什麼島', id: 'why', s: 'a', t: 'green', lm: 'mailbox', st: 'open' },
     { no: 'No.02', n: '真假島', id: 'zhenjia', s: 'b', t: 'coral', lm: 'magnifier', st: 'open' },
-    { no: 'No.03', n: '鏡子島', id: 'mirror', s: 'c', t: 'mirror-lilac', lm: 'mirror-glass', st: 'open' }, { n: '岔路島', id: 'fork', s: 'a' }] },
+    { no: 'No.03', n: '鏡子島', id: 'mirror', s: 'c', t: 'mirror-lilac', lm: 'mirror-glass', st: 'open' }, { no: 'No.04', n: '岔路島', id: 'fork', s: 'a', t: 'fork-sand', lm: 'fork-sign', st: 'open' }] },
   { name: '第二片海域 · 東方智慧', isles: [
     { no: 'No.05', n: '好人島', id: 'haoren', s: 'c', t: 'yellow', lm: 'house', st: 'open' },
     { n: '約定島', id: 'promise', s: 'b' }, { n: '河流島', id: 'river', s: 'a' }, { n: '木匠島', id: 'carpenter', s: 'c' }] },
