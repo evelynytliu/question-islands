@@ -378,7 +378,7 @@ window.ISLANDS.why = {
           g.note(`阿卡問我：「${f.ask}」我說：${a.l}。`);
           await g.say('aka', `「${a.l}」。嗯，我懂了。`);
         }
-        if (!g.young && f.old) await g.say('aka', `再多想一步：${f.old}`);
+        if (!g.young && f.old) await g.say('aka', `再多想一步：${f.old}這個不用回答我，放在心裡想就好。`);
         g.unprop('crab');
         // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
         await g.say('aka', `我們回到剛剛的公告。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
