@@ -45,17 +45,19 @@ window.ISLANDS.haoren = {
   },
 
   // 第一回合：鵝阿姨考考你的理由
+  // 順序：鵝阿姨說 ask（more 是題目的一部分或一小段故事，兩個年齡都說）→ 孩子先回答 prompt（預設就是 ask）
+  // → 10–13 歲再聽 old（不用回答）→ 鵝阿姨把話接回剛剛的選擇 → 才問要不要改
   followups: {
-    'not-mine': { ask: '海浪沖上來一顆漂亮的貝殼，它也不是你的。可以撿回家嗎？', more: '什麼東西，才算是「某個人的」？' },
-    'sad': { ask: '如果主人是島上最有錢的海豹先生，家裡有一百包，根本不會發現少了一包呢？' },
-    'scolded': { ask: '我這裡有一件隱形披風。穿上它，保證沒有人會發現。', more: '你還會還嗎？', art: 'cloak' },
-    'nobody': { ask: '如果島上每個人撿到東西都這樣想，會怎樣？', more: '……下一格，小問自己的貝雷帽，被風吹走了。', art: 'island' },
-    'hungry': { ask: '如果你剛吃飽，你會怎麼做？', more: '如果主人比你更餓呢？' },
-    'noname': { ask: '你看這張卡片：「給今天的我：辛苦了。」', more: '如果你知道主人是誰，會不一樣嗎？', art: 'note' },
-    'other': { ask: '我來想一個例外……如果主人就站在你面前，看著你手上的點心呢？', more: '你的理由還一樣嗎？' }
+    'not-mine': { ask: '海浪沖上來一顆漂亮的貝殼，它也不是你的。可以撿回家嗎？', ans: ['可以，貝殼不是別人的東西', '不可以，它也不是我的', '要看情況'], old: '什麼東西，才算是「某個人的」？' },
+    'sad': { ask: '如果主人是島上最有錢的海豹先生，家裡有一百包，根本不會發現少了一包呢？', prompt: '如果主人有一百包，根本不會發現少了一包，你會怎麼做？', ans: ['還是要還，那還是他的', '那就可以留下來', '我不確定'], old: '東西是誰的，跟他有多少，有關係嗎？' },
+    'scolded': { ask: '我這裡有一件隱形披風。穿上它，保證沒有人會發現。', more: '你還會還嗎？', art: 'cloak', prompt: '穿上隱形披風，沒有人會發現。你還會還嗎？', ans: ['會，還是要還', '不會，反正不會被罵', '我不確定'], old: '沒有人看到的時候，跟有人看到的時候，你做的事一樣嗎？' },
+    'nobody': { ask: '如果島上每個人撿到東西都這樣想，會怎樣？', more: '……下一格，小問自己的貝雷帽，被風吹走了。', art: 'island', ans: ['大家弄丟的東西，都找不回來了', '小問的帽子，就被別人拿走了', '好像也還好'] },
+    'hungry': { ask: '如果你剛吃飽，你會怎麼做？', ans: ['那就還回去', '還是想留下來', '我不確定'], old: '如果主人比你更餓呢？' },
+    'noname': { ask: '你看這張卡片：「給今天的我：辛苦了。」', more: '如果你知道主人是誰，會不一樣嗎？', art: 'note', prompt: '如果你知道主人是誰，會不一樣嗎？', ans: ['會，那就可以還給他', '不會，我還是一樣做', '我不確定'], old: '沒寫名字的東西，就沒有主人嗎？' },
+    'other': { ask: '我來想一個例外……如果主人就站在你面前，看著你手上的點心呢？', prompt: '如果主人就站在你面前，看著你手上的點心，你會怎麼做？', ans: ['那我會還給他', '我還是一樣做', '我會有點不好意思'] }
   },
-  stayWhy: ['因為這個例子不一樣', '因為就算這樣，我的理由還在', '我說不太出來，可是我覺得是'],
-  changeWhy: ['鵝阿姨的問題讓我想到新的情況', '我本來就沒有很確定', '我想到別人的心情'],
+  stayWhy: ['因為鵝阿姨說的情況，跟我想的不一樣', '因為就算這樣，我還是覺得我的理由有道理', '我說不太出來，可是我還是這樣覺得'],
+  changeWhy: ['因為鵝阿姨的問題，讓我想到別的情況', '因為我本來就沒有很確定', '因為我想到了別人的心情'],
 
   // 第二回合：情境轉盤
   spinner: {
@@ -294,24 +296,43 @@ window.ISLANDS.haoren = {
         await g.say('goose', f.ask);
         if (f.art === 'note') await g.show(g.A.note(), '給今天的我：辛苦了。');
         if (f.more) await g.say('goose', f.more);
+        // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
+        const q = f.prompt || f.ask;
+        const a = await g.choose({ prompt: q, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
+        g.note(`鵝阿姨問我：「${q}」我說：${a.l}。`);
+        await g.say('goose', `「${a.l}」。嗯，我懂了。`);
+        if (!g.young && f.old) await g.say('goose', `再多想一步：${f.old}這個不用回答我，放在心裡想就好。`);
         if (f.art === 'island') { g.scene('bench', 2); g.hideCast(false); }
+        g.pose('goose', {});
+        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
+        await g.say('goose', `我們回到剛剛的點心。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
+        await g.say('goose', g.young ? '想了剛剛那個問題以後，你還是這樣覺得嗎？還是想改一改？兩個都可以喔。'
+          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
         const st = await g.choose({
-          key: 'stance', prompt: '聽完鵝阿姨的問題，你呢？',
-          opts: [{ v: 'stay', l: '我還是這樣想' }, { v: 'change', l: '我想改一下' }]
+          key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`,
+          opts: [{ v: 'stay', l: `對，我還是覺得「${ch.label}」` }, { v: 'change', l: '我想改一下我的想法' }]
         });
         if (st.v === 'stay') {
-          const w = await g.choose({ prompt: '為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
-          g.pose('goose', {});
+          const w = await g.choose({ prompt: '你為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
           await g.say('goose', '守住了，而且說出了理由。我記下來了。');
           g.note(`被鵝阿姨追問之後，我守住原本的想法：${w.l}。`);
           await g.sticker('hold');
         } else {
-          const all = x.think.choices.flatMap(o => o.reasons).filter(o => o.id !== r.v).map(o => ({ v: o.id, l: o.label }));
-          const nr = await g.choose({ prompt: '你想改成哪個理由？', opts: all, other: { l: '我有別的理由……', ph: '因為……' } });
+          // 先選想法，再選理由；選項不超過三個
+          const nc = await g.choose({
+            prompt: '你想改成什麼想法？',
+            opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${o.label}」，換一個理由` : `改成「${o.label}」` }))
+          });
+          const ch2 = x.think.choices.find(o => o.id === nc.v);
+          const nr = await g.choose({
+            prompt: `你覺得「${ch2.label}」。為什麼？`,
+            opts: ch2.reasons.filter(o => o.id !== r.v).map(o => ({ v: o.id, l: o.label })),
+            other: { l: '我有別的理由……', ph: '因為……' }
+          });
+          g.mem.choice = ch2.id;
           const w = await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
-          g.pose('goose', {});
           await g.say('goose', '改了，也說出為什麼改。這也很不簡單。我記下來了。');
-          g.note(`被鵝阿姨追問之後，我改成：${nr.l}。因為${w.l.replace(/^因為/, '')}。`);
+          g.note(`被鵝阿姨追問之後，我改成「${ch2.label}」，${nr.l.startsWith('因為') ? nr.l : '因為' + nr.l}。會改是${w.l}。`);
           await g.sticker('change');
         }
         g.enter('kuai', { x: 360, from: 'right' });
