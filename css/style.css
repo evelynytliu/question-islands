@@ -113,8 +113,8 @@ svg{max-width:100%}
 .node.locked{cursor:not-allowed}
 .node.locked .disc{background:#E3DACA;box-shadow:0 2px 0 rgba(47,46,56,.5);border-color:rgba(47,46,56,.55)}
 .node.locked .nm{color:var(--muted);border-color:rgba(47,46,56,.4)}
-.node.aged .disc{opacity:.6}
-.node.aged .nm::after{content:"・10–13 歲";color:var(--muted)}
+.node.aged .nm::after{content:"・挑戰";color:var(--muted)}
+.hard-hint{margin:8px 0;padding:8px 12px;background:#FBEFD0;border:2px dashed var(--mustard);border-radius:10px;font-size:16px}
 .me{position:absolute;z-index:3;width:42px;transform:translate(-50%,calc(-100% - 26px));pointer-events:none;animation:bounce 1.4s ease-in-out infinite}
 .me svg{display:block;width:100%;height:auto}
 

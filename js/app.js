@@ -493,10 +493,10 @@ function nodeSheet(id, lid) {
     const need = (l.needs || []).map(n => x.levels.find(z => z.id === n).name).join('、');
     fx('wrong'); toast(`先玩「${need}」，這一關才會打開。`); return;
   }
-  if (l.old && young()) { fx('wrong'); toast('這一關給 10–13 歲的思考探險家。可以在設定裡換年齡。'); return; }
   fx('pop');
   modal(`<span class="kicker">${l.main ? `第 ${l.no} 關` : '小遊戲'}${done ? ' · 玩過了' : ''}</span>
     <h3>${esc(l.name)}</h3><p>${esc(l.desc)}</p>
+    ${l.old && young() ? '<p class="hard-hint">⭐ 這關比較難，本來是給 10–13 歲的挑戰。可以找大人一起玩！</p>' : ''}
     <div class="row"><span class="pill">大約 ${l.mins} 分鐘</span><span class="pill">${l.main ? '主線' : '不玩也能點亮燈塔'}</span></div>
     <div class="stk-row" aria-label="這一關可以拿到的貼紙">${l.stickers.map(s => `<span class="${S.stickers[s] ? '' : 'dim'}">${A.sticker(s)}</span>`).join('')}</div>
     <div class="row center"><button type="button" class="btn ghost" data-close>再看看</button><a class="btn coral big" href="#play/${id}/${l.id}">${ICON.play}${done ? '再玩一次' : '開始'}</a></div>`, 'node-m');
@@ -573,7 +573,7 @@ function complete(R, x, l) {
   fx('fanfare'); confetti(80);
   const nx = nextMain(x);
   const final = l.final;
-  const bonus = x.levels.filter(z => z.bonus && !prog(x.id).done.includes(z.id) && unlocked(x, z) && !(z.old && young()));
+  const bonus = x.levels.filter(z => z.bonus && !prog(x.id).done.includes(z.id) && unlocked(x, z));
   const m = modal(`<div class="done-head"><span class="kicker">${l.main ? `第 ${l.no} 關` : '小遊戲'}</span><h3>${final ? `${x.name}的燈塔亮了！` : '過關！'}</h3></div>
     <p class="center">${final ? `你拿到了徽章：${esc(x.badge.name)}。` : `「${esc(l.name)}」完成了。`}這一關拿到：</p>
     <div class="stk-row big">${R.got.map(s => `<span class="pop">${A.sticker(s)}<small>${A.STICKERS[s].n}</small></span>`).join('') || '<span class="small">（這次沒有新貼紙）</span>'}</div>
