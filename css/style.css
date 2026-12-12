@@ -56,6 +56,12 @@ svg{max-width:100%}
 .seal{width:40px;height:40px;flex:none;border:2px solid var(--stamp);border-radius:8px;color:var(--stamp);display:grid;place-items:center;font-family:var(--wen);font-size:24px;font-weight:700;transform:rotate(-6deg);background:var(--paper2)}
 /* 標題列的 logo：問號羅盤（img/logo.svg），取代原本的「問」字印章；任務卡上的「問」印章不變 */
 .brand .seal{width:46px;height:46px;border:0;border-radius:0;transform:none;font-size:0;color:transparent;background:url(../img/logo.svg) center/contain no-repeat}
+.brand{min-width:0;flex:0 1 auto} .brand h1{min-width:0;overflow:hidden}
+/* 手機：logo、標題和右邊四顆按鈕都縮一點，標題才不會被貼紙數字蓋住 */
+@media (max-width:480px){
+  .brand{gap:6px} .brand .seal{width:36px;height:36px} .brand h1{font-size:17px;letter-spacing:0}
+  .hud{gap:6px;padding:0 8px} .hud-r{gap:6px} .hud-r .hb{min-width:40px;padding:0 6px}
+}
 
 /* ---------- 大地圖 ---------- */
 .lobby{min-height:100dvh;background:var(--sea) var(--wave)}
