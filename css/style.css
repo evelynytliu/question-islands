@@ -170,6 +170,8 @@ svg{max-width:100%}
 .dlg.w-kuai .face{background:#F3E3B0}.dlg.w-kuai .nm{background:var(--mustard)}
 .dlg.w-man .face{background:#DDEEEA}.dlg.w-man .nm{background:var(--moss)}
 .dlg.w-goose .face{background:#F6DDD3}.dlg.w-goose .nm{background:var(--stamp);color:#fff}
+.dlg.w-aka .face{background:#DDE6EE}.dlg.w-aka .nm{background:#3B4A6B;color:#fff}
+.dlg.w-baker .face{background:#F3E3B0}.dlg.w-baker .nm{background:#C98F4E;color:#fff}
 .dlg.hint{cursor:default;background:var(--mustard);border-style:solid;align-items:center;min-height:0;padding:14px 18px}
 .dlg.hint .line{min-height:0}
 .hand-ic{font-size:30px;animation:poke 1s ease-in-out infinite}
@@ -180,6 +182,8 @@ svg{max-width:100%}
 .pt-kuai svg{width:175%;left:-45%;top:-14%}
 .pt-man svg{width:200%;left:-120%;top:-26%}
 .pt-goose svg{width:200%;left:-46%;top:-4%}
+.pt-aka svg{width:230%;left:-48%;top:-10%}
+.pt-baker svg{width:190%;left:-45%;top:-48%}
 
 .ask{animation:dlgIn .2s ease-out}
 .pq{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-family:var(--wen);font-size:1.05em;line-height:1.4;font-weight:700}
@@ -260,6 +264,35 @@ svg{max-width:100%}
 .drawer.over{background:var(--mustard);transform:scale(1.05)}
 .drawer.open{animation:drawerOpen .6s ease}
 .shake{animation:shake .4s ease}
+
+/* 為什麼島：三個郵筒 */
+.g-drawers.mail .cab{background:#A9D8D3}
+.g-drawers.mail .drawer{background:var(--coral);border-radius:40px 40px 8px 8px}
+.g-drawers.mail .drawer .knob{width:46px;height:8px;border-radius:4px}
+.g-drawers.mail .drawer.over{background:var(--mustard)}
+
+/* 為什麼島：提問工廠 */
+.factory{display:flex;flex-direction:column;align-items:center;gap:12px}
+.belt{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:86px;padding:12px 44px;background:repeating-linear-gradient(90deg,#8A8A94 0 18px,#77777F 18px 36px);border:2.5px solid var(--ink);border-radius:40px;box-shadow:0 5px 0 var(--ink)}
+.belt .gear{position:absolute;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:var(--paper2);border:5px dotted var(--ink);animation:spin 3s linear infinite}
+.belt .g1{left:10px}.belt .g2{right:10px}
+.raw{padding:8px 18px;background:var(--paper2);border:2px solid var(--ink);border-radius:6px;font-family:var(--hand);font-size:22px;text-align:center}
+.raw.in{animation:slideIn .45s cubic-bezier(.3,1.3,.5,1)}
+.machs{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.mach{display:flex;flex-direction:column;align-items:center;gap:2px;width:132px;padding:10px 8px 12px;background:var(--mustard);border:2.5px solid var(--ink);border-radius:14px 14px 8px 8px;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+.mach b{font-family:var(--hun);font-size:22px;font-weight:400}
+.mach small{font-size:13px;color:var(--muted)}
+.mach .lamp{width:16px;height:16px;border-radius:50%;background:#C9C2B4;border:2px solid var(--ink)}
+.mach.on{background:#F3D99A}.mach.on .lamp{background:var(--moss)}
+.mach.press{animation:press .4s ease}
+.fout{min-height:90px;display:flex;justify-content:center}
+.qcard{max-width:520px;padding:12px 20px;background:var(--paper2) repeating-linear-gradient(transparent 0 35px,rgba(47,46,56,.12) 35px 36px);border:2.5px solid var(--ink);border-radius:8px;box-shadow:0 5px 0 var(--coral);text-align:center}
+.qcard small{display:block;font-family:var(--hun);font-size:14px;color:var(--stamp)}
+.qcard b{font-size:24px;font-weight:400;line-height:1.5}
+.bin{display:flex;align-items:center;justify-content:center;gap:10px}
+.bin .lg{width:42px;height:42px;border-radius:50%;border:2px dashed rgba(47,46,56,.5);display:grid;place-items:center;font-family:var(--hun);font-size:18px;color:var(--muted)}
+.bin .lg.on{border-style:solid;border-color:var(--ink);background:var(--moss);color:#fff;animation:popIn .4s cubic-bezier(.3,1.6,.5,1)}
+
 
 /* 情境拉霸機 */
 .machine{display:flex;align-items:stretch;gap:10px;padding:16px;background:var(--coral);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink)}
@@ -476,6 +509,8 @@ svg{max-width:100%}
   .rb{width:96px}
   .drawer .lbl{font-size:14px}
   .slip{font-size:18px;padding:10px 12px}
+  .mach{width:100px;padding:8px 4px 10px}.mach b{font-size:18px}
+  .raw{font-size:19px}.qcard b{font-size:20px}
   .machine{padding:10px;gap:6px}
   .strip span{font-size:15px}
   .lever{width:44px}

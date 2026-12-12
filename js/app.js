@@ -128,7 +128,7 @@ document.addEventListener('keydown', () => SND.init(), { capture: true });
 
 /* ---------- 朗讀：每個角色不同的聲音（試玩用瀏覽器語音，之後換成錄音） ---------- */
 const canSpeak = 'speechSynthesis' in window;
-const VOICE = { kuai: [1.6, 1.12], man: [.7, .74], goose: [1.15, .95], kid: [1.3, 1], narr: [1, .92] };
+const VOICE = { kuai: [1.6, 1.12], man: [.7, .74], goose: [1.15, .95], aka: [.95, 1.05], baker: [.8, .95], kid: [1.3, 1], narr: [1, .92] };
 function stopSpeech() { if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {} }
 function speak(text, who = 'narr') {
   if (!canSpeak || !S.voice || !text) return;
@@ -147,8 +147,13 @@ const CAST = {
   kid: { n: '小問', w: 150, ar: 180 / 160, art: o => A.kid(o) },
   kuai: { n: '快快', w: 96, ar: 1, art: () => A.squirrel() },
   man: { n: '慢慢', w: 126, ar: 100 / 140, art: o => A.turtle(o) },
-  goose: { n: '鵝阿姨', w: 124, ar: 1, art: o => A.goose(o) }
+  goose: { n: '鵝阿姨', w: 124, ar: 1, art: o => A.goose(o) },
+  aka: { n: '阿卡', w: 124, ar: 1, art: o => A.pelican(o) },
+  baker: { n: '大餅舅舅', w: 140, ar: 190 / 140, art: o => A.baker(o) }
 };
+// 新島可以在自己的檔案裡用 window.CAST_EXT / VOICE_EXT 加角色和朗讀聲音（要在 app.js 之前載入）
+Object.assign(CAST, window.CAST_EXT || {});
+Object.assign(VOICE, window.VOICE_EXT || {});
 const portrait = who => `<span class="pt pt-${who}">${CAST[who].art({})}</span>`;
 const ICON = {
   gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 5-1.9-.4a7 7 0 0 1-.7 1.6l1.1 1.6-1.9 1.9-1.6-1.1a7 7 0 0 1-1.6.7l-.4 1.9h-2.8l-.4-1.9a7 7 0 0 1-1.6-.7l-1.6 1.1-1.9-1.9 1.1-1.6a7 7 0 0 1-.7-1.6l-1.9-.4v-2.8l1.9-.4a7 7 0 0 1 .7-1.6L4.8 6.5l1.9-1.9 1.6 1.1a7 7 0 0 1 1.6-.7l.4-1.9h2.8l.4 1.9a7 7 0 0 1 1.6.7l1.6-1.1 1.9 1.9-1.1 1.6a7 7 0 0 1 .7 1.6l1.9.4Z" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1.5" stroke-linejoin="round"/></svg>',
@@ -191,7 +196,7 @@ function closeModals() { document.querySelectorAll('.modal').forEach(m => m.remo
 /* ---------- 大地圖：群島 ---------- */
 const SEAS = [
   { name: '第一片海域 · 思考工具', isles: [
-    { no: 'No.01', n: '為什麼島', s: 'a', t: 'green', lm: 'mailbox', st: 'build' },
+    { no: 'No.01', n: '為什麼島', id: 'why', s: 'a', t: 'green', lm: 'mailbox', st: 'open' },
     { no: 'No.02', n: '真假島', s: 'b', t: 'coral', lm: 'magnifier', st: 'build' },
     { n: '鏡子島', s: 'c' }, { n: '岔路島', s: 'a' }] },
   { name: '第二片海域 · 東方智慧', isles: [
@@ -202,16 +207,23 @@ const SEAS = [
 ];
 const islandDone = id => S.badges.includes(I[id].badge.id);
 
-function isleHTML(x) {
+// 開放的島（照地圖順序）；「下一站」= 玩到一半的島，不然是第一座還沒點亮的島
+const openIsles = () => SEAS.flatMap(s => s.isles).filter(z => z.st === 'open' && I[z.id]);
+function nextStop() {
+  const open = openIsles();
+  return open.find(z => !islandDone(z.id) && prog(z.id).done.length) || open.find(z => !islandDone(z.id)) || null;
+}
+
+function isleHTML(x, stop) {
   if (!x.st) return `<div class="isle locked">${A.island(x.s, 'locked')}<span class="tag">${x.n}</span></div>`;
-  if (x.st === 'build') return `<button type="button" class="isle" data-act="building" data-val="${x.n}" aria-label="${x.n}，還在蓋">${A.island(x.s, x.t, x.lm)}<span class="tag">${x.n}</span><span class="soon">還在蓋</span></button>`;
+  if (x.st === 'build' || !I[x.id]) return `<button type="button" class="isle" data-act="building" data-val="${x.n}" aria-label="${x.n}，還在蓋">${A.island(x.s, x.t, x.lm)}<span class="tag">${x.n}</span><span class="soon">還在蓋</span></button>`;
   const lit = islandDone(x.id), p = prog(x.id), lv = I[x.id].levels.filter(l => l.main);
   const n = lv.filter(l => p.done.includes(l.id)).length;
   return `<button type="button" class="isle open${lit ? ' lit' : ''}" data-act="sail" data-val="${x.id}" aria-label="${x.n}，主線 ${n} / ${lv.length} 關${lit ? '，燈塔已點亮' : ''}">
-    ${lit ? '<span class="glow"></span>' : '<span class="flag">下一站！</span>'}
+    ${lit ? '<span class="glow"></span>' : ''}${stop === x.id ? '<span class="flag">下一站！</span>' : ''}
     ${A.island(x.s, x.t, x.lm)}<span class="tag">${x.n}</span>
     <span class="pips">${lv.map(l => `<i class="${p.done.includes(l.id) ? 'on' : ''}"></i>`).join('')}</span>
-    <span class="boat" id="boat">${A.boat()}</span></button>`;
+    ${stop === x.id ? `<span class="boat">${A.boat()}</span>` : ''}</button>`;
 }
 
 function dueLetters() {
@@ -225,10 +237,13 @@ function dueLetters() {
 function lobby() {
   dueLetters();
   const unread = S.questions.filter(q => q.unread).length;
-  const p = prog('haoren');
+  const nx = nextStop(), open = openIsles(), lit = open.filter(z => islandDone(z.id));
+  const stop = nx ? nx.id : (open[0] || {}).id;
   const line = unread ? '阿卡送信來了！是你上次留下的問題的回信。'
-    : islandDone('haoren') ? '好人島的燈塔亮了！下一座島還在蓋。想不想回好人島，試試別的選擇？'
-    : p.done.length ? '好人島還沒點亮。我們繼續吧！' : '下一站：好人島。點一下島，我們出發！';
+    : !nx ? `${lit.map(z => z.n).join('和')}的燈塔都亮了！下一座島還在蓋。想不想回去，試試別的選擇？`
+    : prog(nx.id).done.length ? `${nx.n}還沒點亮。我們繼續吧！`
+    : lit.length ? `${lit[lit.length - 1].n}的燈塔亮了！下一站：${nx.n}。點一下島，我們出發！`
+    : `下一站：${nx.n}。點一下島，我們出發！`;
   app.innerHTML = `<main class="lobby">
     <header class="hud">
       <div class="brand"><div class="seal" aria-hidden="true">問</div><h1>問號群島</h1></div>
@@ -237,17 +252,17 @@ function lobby() {
         ${cloudBtn()}<button type="button" class="hb" data-act="settings" aria-label="設定">${ICON.gear}</button></div>
     </header>
     <div class="ocean" id="ocean">
-      ${SEAS.map(s => `<section class="seaband"><h2 class="ribbon">${s.name}</h2><div class="isles">${s.isles.map(isleHTML).join('')}</div></section>`).join('')}
+      ${SEAS.map(s => `<section class="seaband"><h2 class="ribbon">${s.name}</h2><div class="isles">${s.isles.map(z => isleHTML(z, stop)).join('')}</div></section>`).join('')}
       <div class="ocean-end">更多島嶼，慢慢浮上來中……</div>
     </div>
     <div class="dock">
       <div class="crew" aria-hidden="true"><span>${A.kid()}</span><span>${A.squirrel()}</span><span>${A.turtle()}</span></div>
       <p class="bub"><b>小問</b>${line}</p>
-      ${unread ? '<button type="button" class="btn coral big" data-act="letter">打開信</button>' : '<button type="button" class="btn coral big" data-act="sail" data-val="haoren">出發！</button>'}
+      ${unread ? '<button type="button" class="btn coral big" data-act="letter">打開信</button>' : `<button type="button" class="btn coral big" data-act="sail" data-val="${stop}">出發！</button>`}
     </div>
   </main>`;
-  // 捲到好人島附近
-  requestAnimationFrame(() => { const b = document.querySelector('.isle.open'); if (b && b.getBoundingClientRect().top > innerHeight * .6) b.scrollIntoView({ block: 'center' }); });
+  // 捲到下一站附近
+  requestAnimationFrame(() => { const b = document.querySelector(`.isle[data-val="${stop}"]`); if (b && b.getBoundingClientRect().top > innerHeight * .6) b.scrollIntoView({ block: 'center' }); });
 }
 
 function letterModal() {
@@ -404,7 +419,7 @@ function isleMap(id) {
     </header>
     <div class="isle-body">
       <aside class="bigq" data-act="intro" role="button" tabindex="0"><small>這座島的大問題</small><b>${esc(x.bigQuestion)}</b><span class="small">${lit ? '燈塔亮了！可以再玩一次，試試別的選擇。' : '走完四關，點亮燈塔。'}</span></aside>
-      <div class="imap">${A.islandMap(path, branches)}${nodes}
+      <div class="imap">${A.islandMap(path, branches, x.isle.map)}${nodes}
         <span class="me" style="left:${at[0] / 4}%;top:${at[1] / 5.2}%" aria-hidden="true">${A.kid()}</span></div>
     </div>
   </main>`;
@@ -451,7 +466,9 @@ function pend(R, setup) {
   return new Promise((res, rej) => {
     if (R.dead) return rej(ABORT);
     R.rej = rej;
-    setup(v => { R.rej = null; R.tap = null; R.cleanup = null; res(v); });
+    // 只收第一次：孩子連點兩下時，第二下不能把下一句台詞的點擊清掉
+    let settled = false;
+    setup(v => { if (settled) return; settled = true; R.rej = null; R.tap = null; R.cleanup = null; res(v); });
   });
 }
 function abortRun() {
@@ -515,7 +532,7 @@ function complete(R, x, l) {
   const final = l.final;
   const bonus = x.levels.filter(z => z.bonus && !prog(x.id).done.includes(z.id) && unlocked(x, z) && !(z.old && young()));
   const m = modal(`<div class="done-head"><span class="kicker">${l.main ? `第 ${l.no} 關` : '小遊戲'}</span><h3>${final ? `${x.name}的燈塔亮了！` : '過關！'}</h3></div>
-    <p class="center">${final ? '你拿到了心窗徽章。' : `「${esc(l.name)}」完成了。`}這一關拿到：</p>
+    <p class="center">${final ? `你拿到了徽章：${esc(x.badge.name)}。` : `「${esc(l.name)}」完成了。`}這一關拿到：</p>
     <div class="stk-row big">${R.got.map(s => `<span class="pop">${A.sticker(s)}<small>${A.STICKERS[s].n}</small></span>`).join('') || '<span class="small">（這次沒有新貼紙）</span>'}</div>
     ${final ? '<div class="row center"><button type="button" class="btn mustard" id="home-card">帶回家的問題單</button></div>' : ''}
     <div class="row center">
@@ -789,7 +806,7 @@ function api(R, x) {
       b.hidden = true; b.innerHTML = '';
     },
 
-    async game(name, data) { alive(); const r = await GAMES[name](R, data, g); alive(); return r; },
+    async game(name, data) { alive(); const r = await GAMES[name](R, data, g, K); alive(); return r; },
 
     async sticker(id) {
       alive();
@@ -827,20 +844,20 @@ function board(R, html, cls) {
   return b;
 }
 function unboard() { const b = $('board'); if (b) { b.hidden = true; b.innerHTML = ''; b.onclick = null; } }
-const host = (who, t) => `<div class="bhost">${portrait(who)}<p id="bh">${esc(t)}</p></div>`;
-const hostSay = (t, who = 'goose') => { const p = $('bh'); if (p) { p.textContent = t; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } speak(t, who); };
+// 主持角色：不是角色表裡的名字（例如舊資料把說明文字放在 host）就退回鵝阿姨
+const hostOf = who => (CAST[who] ? who : 'goose');
+const host = (who, t) => `<div class="bhost">${portrait(hostOf(who))}<p id="bh">${esc(t)}</p></div>`;
+const hostSay = (t, who = 'goose') => { who = hostOf(who); const p = $('bh'); if (p) { p.textContent = t; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } speak(t, who); };
 
 const GAMES = {
   // 好人登記處：一張一張蓋章
-  stamp(R, { cases }) {
+  stamp(R, { cases, host: hw = 'goose', labels = ['算', '不算', '看情況'], intro = '算不算好人？選一個章，蓋下去！', fin = '交給鵝阿姨 →', quips = ['嗯哼。', '記下了。', '有意思……', '好，下一張。', '喔？', '最後一張！'] }) {
     const colors = ['#4F7F5C', '#B8533D', '#B8892A'];
-    const labels = ['算', '不算', '看情況'];
-    const quips = ['嗯哼。', '記下了。', '有意思……', '好，下一張。', '喔？', '最後一張！'];
     const marks = [];
-    const b = board(R, `${host('goose', '算不算好人？選一個章，蓋下去！')}
+    const b = board(R, `${host(hw, intro)}
       <div class="clip"><span class="clip-top" aria-hidden="true"></span><div class="sheet" id="sheet"></div></div>
       <div class="rubbers" role="group" aria-label="印章">${labels.map((v, k) => `<button type="button" class="rb" data-k="${k}"><span class="rbi">${A.rubber(colors[k])}</span><b>${v}</b></button>`).join('')}</div>`, 'g-stamp');
-    hostSay('算不算好人？選一個章，蓋下去！');
+    hostSay(intro, hw);
     let n = 0, busy = false;
     const show = () => {
       $('sheet').innerHTML = `<div class="case-card in"><span class="cnt">${n + 1} / ${cases.length}</span><p>${esc(cases[n])}</p><div class="ink" id="ink"></div></div>`;
@@ -856,14 +873,14 @@ const GAMES = {
           btn.classList.add('press'); fx('stamp');
           marks.push(labels[k]);
           $('ink').innerHTML = `<span class="mark" style="--c:${colors[k]};--r:${(Math.random() * 24 - 12).toFixed(0)}deg">${labels[k]}</span>`;
-          setTimeout(() => { btn.classList.remove('press'); hostSay(quips[Math.min(n, quips.length - 1)]); }, 260);
+          setTimeout(() => { btn.classList.remove('press'); hostSay(quips[Math.min(n, quips.length - 1)], hw); }, 260);
           setTimeout(() => { $('sheet').firstElementChild.classList.add('out'); fx('whoosh'); }, 700);
           setTimeout(() => {
             n++;
             if (n < cases.length) { show(); busy = false; return; }
             $('sheet').innerHTML = `<div class="summary">${cases.map((c, i) => `<div class="mini"><p>${esc(c)}</p><span class="mark sm" style="--c:${colors[labels.indexOf(marks[i])]};--r:${(i % 2 ? 6 : -6)}deg">${marks[i]}</span></div>`).join('')}</div>`;
-            b.querySelector('.rubbers').innerHTML = '<button type="button" class="btn coral big" id="fin">交給鵝阿姨 →</button>';
-            hostSay('蓋完了！這是你的登記表。');
+            b.querySelector('.rubbers').innerHTML = `<button type="button" class="btn coral big" id="fin">${esc(fin)}</button>`;
+            hostSay('蓋完了！這是你的登記表。', hw);
             fx('ok');
           }, 1000);
           return;
@@ -875,30 +892,31 @@ const GAMES = {
 
   // 三個抽屜：把紙條拖進去（也可以點紙條、再點抽屜）
   drawers(R, x) {
+    const hw = x.host || 'goose', intro = x.intro || '把紙條拖進對的抽屜。也可以先點紙條，再點抽屜。';
     const left = new Set(x.slips.map(s => s.id));
     const counts = { fact: 0, feel: 0, view: 0 };
     let sel = null, drag = null;
-    const b = board(R, `${host('goose', '把紙條拖進對的抽屜。也可以先點紙條，再點抽屜。')}
+    const b = board(R, `${host(hw, intro)}
       <div class="slips" id="slips">${x.slips.map((s, k) => `<button type="button" class="slip" data-id="${s.id}" style="--r:${[-3, 2, -1, 3, -2, 1][k % 6]}deg">${esc(s.t)}</button>`).join('')}</div>
-      <div class="cab" id="cab">${Object.entries(x.names).map(([k, n]) => `<button type="button" class="drawer" data-k="${k}"><span class="lbl">${esc(n)}</span><span class="knob"></span><span class="cnt" id="c-${k}">0</span></button>`).join('')}</div>`, 'g-drawers');
-    hostSay('把紙條拖進對的抽屜。也可以先點紙條，再點抽屜。');
+      <div class="cab" id="cab">${Object.entries(x.names).map(([k, n]) => `<button type="button" class="drawer" data-k="${k}"><span class="lbl">${esc(n)}</span><span class="knob"></span><span class="cnt" id="c-${k}">0</span></button>`).join('')}</div>`, 'g-drawers' + (x.cls ? ' ' + x.cls : ''));
+    hostSay(intro, hw);
     return pend(R, done => {
       const drop = (id, k) => {
         const s = x.slips.find(z => z.id === id), dr = b.querySelector(`.drawer[data-k=${k}]`), sl = b.querySelector(`.slip[data-id="${id}"]`);
-        if (s.d === k) {
+        if ([].concat(s.d).includes(k)) {
           left.delete(id); counts[k]++; fx('ok');
           sl.classList.add('gone'); setTimeout(() => sl.remove(), 300);
           dr.classList.remove('open'); void dr.offsetWidth; dr.classList.add('open');
           $('c-' + k).textContent = counts[k];
           sel = null; b.querySelectorAll('.drawer').forEach(z => z.classList.remove('armed'));
           if (!left.size) {
-            hostSay('全部歸檔！謝謝你。');
+            hostSay(x.allDone || '全部歸檔！謝謝你。', hw);
             setTimeout(() => { $('slips').innerHTML = '<button type="button" class="btn coral big" id="fin">完成 →</button>'; }, 400);
-          } else hostSay(['放好了！', '對，就是這個抽屜。', '叮！', '好眼力。'][left.size % 4]);
+          } else hostSay((Array.isArray(s.d) && x.bothHint) || (x.oks || ['放好了！', '對，就是這個抽屜。', '叮！', '好眼力。'])[left.size % 4], hw);
         } else {
           fx('wrong'); dr.classList.remove('shake'); void dr.offsetWidth; dr.classList.add('shake');
           sl.classList.remove('shake'); void sl.offsetWidth; sl.classList.add('shake');
-          hostSay(x.hints[s.d]);
+          hostSay(x.wrong ? `${x.wrong}${x.hints[[].concat(s.d)[0]]}` : x.hints[[].concat(s.d)[0]], hw);
         }
       };
       const select = sl => {
@@ -945,7 +963,7 @@ const GAMES = {
         const sl = e.target.closest('.slip');
         if (sl) { if (!sl.dataset.dragged) select(sl); return; }
         const dr = e.target.closest('.drawer');
-        if (dr) { if (sel) drop(sel, dr.dataset.k); else { fx('tap'); hostSay('先選一張紙條喔。'); } }
+        if (dr) { if (sel) drop(sel, dr.dataset.k); else { fx('tap'); hostSay(x.pickFirst || '先選一張紙條喔。', hw); } }
       };
       R.cleanup = () => { document.querySelectorAll('.slip.ghost').forEach(z => z.remove()); };
     });
@@ -1015,7 +1033,7 @@ const GAMES = {
         <div class="side front"><span class="kicker">哲學家卡片</span><h3>${esc(x.name)}</h3><p>${esc(x.front)}</p>${!young() ? `<p class="older">${esc(x.older)}</p>` : ''}</div>
         <div class="side back"><h3>${esc(x.back)}</h3><p>沒有標準答案。你怎麼想，就怎麼選。</p></div></div></div>
       <div class="row center"><button type="button" class="btn coral big" id="pf">翻到背面</button></div>`, 'g-philo');
-    fx('flip'); speak(x.front + (!young() ? x.older : ''), 'goose');
+    fx('flip'); speak(x.front + (!young() ? x.older : ''), x.host || 'goose');
     return pend(R, done => {
       b.onclick = e => {
         const pc = $('pc');
@@ -1030,12 +1048,12 @@ const GAMES = {
   // 問句積木：開頭 + 想問的事 = 一個問題
   blocks(R, x) {
     let s = null, t = null, own = false;
-    const b = board(R, `${host('goose', '選一塊開頭積木，再選一塊你想問的事。')}
+    const b = board(R, `${host(x.host || 'goose', '選一塊開頭積木，再選一塊你想問的事。')}
       <div class="qpaper"><span class="slotb" id="sb1">開頭</span><span class="plus">＋</span><span class="slotb" id="sb2">想問的事</span><p class="qtext hand" id="qt"></p></div>
       <div class="tiles" id="tiles1">${x.starters.map(v => `<button type="button" class="tile a" data-s="${esc(v)}">${esc(v)}</button>`).join('')}</div>
       <div class="tiles" id="tiles2">${Object.keys(x.topics).map(v => `<button type="button" class="tile b" data-t="${esc(v)}">${esc(v)}</button>`).join('')}</div>
       <div class="row center" id="qrow"><button type="button" class="btn ghost" id="own">我想自己寫</button><button type="button" class="btn coral big" id="qok" disabled>就是這個問題 ✓</button></div>`, 'g-blocks');
-    hostSay('選一塊開頭積木，再選一塊你想問的事。');
+    hostSay('選一塊開頭積木，再選一塊你想問的事。', x.host || 'goose');
     const compose = () => {
       $('sb1').textContent = s || '開頭'; $('sb1').classList.toggle('on', !!s);
       $('sb2').textContent = t || '想問的事'; $('sb2').classList.toggle('on', !!t);
@@ -1072,6 +1090,60 @@ const GAMES = {
     });
   },
 
+  // 提問工廠：普通的問題放上輸送帶，選一台機器（為什麼／如果／怎麼知道）加工
+  factory(R, x) {
+    const hw = x.host || 'aka', made = [];
+    let n = 0, cur = null, busy = false;
+    const b = board(R, `${host(hw, x.intro)}
+      <div class="factory"><div class="belt"><span class="gear g1" aria-hidden="true"></span><div class="raw" id="raw"></div><span class="gear g2" aria-hidden="true"></span></div>
+        <div class="machs" role="group" aria-label="加工機器">${x.tools.map(t => `<button type="button" class="mach" data-k="${t.k}"><span class="lamp" aria-hidden="true"></span><b>${esc(t.l)}</b><small>${esc(t.sub)}</small></button>`).join('')}</div>
+        <div class="fout" id="fout" aria-live="polite"></div>
+        <div class="row center" id="frow"></div>
+        <div class="bin"><span class="small">成品箱</span>${x.raws.map((_, i) => `<span class="lg" id="fb${i}">${i + 1}</span>`).join('')}</div></div>`, 'g-factory');
+    hostSay(x.intro, hw);
+    const show = () => {
+      cur = null; $('fout').innerHTML = ''; $('frow').innerHTML = '';
+      const r = $('raw'), q = x.raws[n].q, i = n; r.textContent = q; r.classList.remove('in'); void r.offsetWidth; r.classList.add('in');
+      setTimeout(() => { if (i === n) speak(q, 'kid'); }, 300);
+    };
+    return pend(R, done => {
+      show();
+      b.onclick = e => {
+        const m = e.target.closest('.mach');
+        if (m && !busy && n < x.raws.length) {
+          busy = true; fx('stamp'); const i = n;
+          b.querySelectorAll('.mach').forEach(z => z.classList.toggle('on', z === m));
+          m.classList.remove('press'); void m.offsetWidth; m.classList.add('press');
+          setTimeout(() => {
+            busy = false;
+            if (i !== n || !x.raws[i]) return;
+            const t = x.tools.find(z => z.k === m.dataset.k), q = x.raws[i].out[t.k];
+            cur = { raw: x.raws[i].q, tool: t.l, q };
+            $('fout').innerHTML = `<div class="qcard pop"><small>加上「${esc(t.l)}」</small><b class="hand">${esc(q)}</b></div>`;
+            $('frow').innerHTML = '<button type="button" class="btn coral big" id="keep">收進成品箱 ✓</button>';
+            fx('sparkle'); speak(q, 'kid');
+            hostSay(x.quips[t.k] + (x.tools.length > 1 ? x.tryMore : ''), hw);
+          }, reduce ? 0 : 520);
+          return;
+        }
+        if (e.target.closest('#keep') && cur && !busy) {
+          fx('ok'); made.push(cur);
+          const lg = $('fb' + n); lg.classList.add('on'); lg.textContent = '?';
+          b.querySelectorAll('.mach').forEach(z => z.classList.remove('on'));
+          n++;
+          if (n < x.raws.length) { hostSay(n === x.raws.length - 1 ? x.last : x.next, hw); show(); }
+          else {
+            cur = null; $('raw').textContent = '（輸送帶空了）'; $('fout').innerHTML = '';
+            $('frow').innerHTML = '<button type="button" class="btn coral big" id="fin">打開成品箱 →</button>';
+            hostSay(x.full, hw);
+          }
+          return;
+        }
+        if (e.target.closest('#fin')) { fx('tap'); unboard(); done(made); }
+      };
+    });
+  },
+
   // 點亮燈塔
   lighthouse(R) {
     const b = board(R, `<div class="lh-scene"><div class="lh" id="lh">${A.lighthouse()}</div><div class="lh-kid" id="lk">${A.kid({ mark: '?' })}</div></div>
@@ -1101,38 +1173,43 @@ const GAMES = {
   }
 };
 
+// 新島的小遊戲：window.GAME_EXT.名字 = (R, data, g, K) => Promise，K 是引擎給的工具
+const K = { board, unboard, host, hostSay, pend, fx, speak, portrait, name: who => (CAST[who] || {}).n || who, esc, $, young, reduce };
+Object.keys(window.GAME_EXT || {}).forEach(k => { if (!GAMES[k]) GAMES[k] = window.GAME_EXT[k]; });
+
 /* ---------- 思考日記（貼紙簿 + 信 + 想過的事） ---------- */
 function diary() {
   const name = id => (I[id] || {}).name || id;
   const ids = Object.keys(A.STICKERS).filter(k => !A.STICKERS[k].badge);
+  const badges = S.badges.map(id => Object.values(I).find(x => x.badge.id === id)).filter(Boolean);
   app.innerHTML = `<main class="page">
     <header class="hud"><a class="hb" href="#map" aria-label="回群島地圖">${ICON.back}</a><div class="title"><b>我的思考日記</b></div><div class="hud-r">${stickerChip()}</div></header>
     <div class="notebook">
       <section><h2>想法貼紙簿</h2><p class="small">貼紙不是因為「選對」，是因為你用了一種想事情的方法。</p>
         <div class="album">${ids.map(k => { const n = S.stickers[k] || 0, s = A.STICKERS[k]; return `<div class="slot${n ? '' : ' dim'}"><span>${A.sticker(k)}</span><b>${n ? s.n : '？？？'}</b>${n > 1 ? `<i>×${n}</i>` : ''}<small>${n ? s.why : '還沒拿到'}</small></div>`; }).join('')}</div></section>
-      <section><h2>徽章</h2><div class="row">${S.badges.length ? S.badges.map(() => `<div class="badge"><span>${A.heartWindow()}</span><div><b>心窗</b><br><span class="small">好人島</span></div><button type="button" class="btn" data-act="homecard">帶回家的問題單</button></div>`).join('') : '<p class="empty">還沒有徽章。走完好人島的四關，點亮第一座燈塔吧。</p>'}</div></section>
-      <section><h2>我的問題和回信</h2>${S.questions.length ? S.questions.map(q => `<div class="entry"><span class="when">${esc(q.date)} · ${esc(name(q.island))}</span><span class="hand big">「${esc(q.text)}」</span>${q.letter ? `<span class="small">阿卡的回信：${esc(q.letter)}</span>` : '<span class="small">回信還在路上。下次打開群島地圖就會收到。</span>'}</div>`).join('') : '<p class="empty">還沒有問題。好人島的最後一關，可以留下一個今天還沒想完的問題。</p>'}</section>
+      <section><h2>徽章</h2><div class="row">${badges.length ? badges.map(x => `<div class="badge"><span>${A.sticker(x.badge.id)}</span><div><b>${esc(x.badge.name)}</b><br><span class="small">${esc(x.name)}</span></div><button type="button" class="btn" data-act="homecard" data-val="${x.id}">帶回家的問題單</button></div>`).join('') : '<p class="empty">還沒有徽章。走完一座島的四關，點亮第一座燈塔吧。</p>'}</div></section>
+      <section><h2>我的問題和回信</h2>${S.questions.length ? S.questions.map(q => `<div class="entry"><span class="when">${esc(q.date)} · ${esc(name(q.island))}</span><span class="hand big">「${esc(q.text)}」</span>${q.letter ? `<span class="small">阿卡的回信：${esc(q.letter)}</span>` : '<span class="small">回信還在路上。下次打開群島地圖就會收到。</span>'}</div>`).join('') : '<p class="empty">還沒有問題。每座島的最後一關，都可以留下一個今天還沒想完的問題。</p>'}</section>
       <section><h2>我想過的事</h2>${S.records.length ? S.records.map(r => `<div class="entry"><span class="when">${esc(r.date)} · ${esc(name(r.island))} · ${esc(r.level || '')}</span>${(r.lines || []).map(t => `<span class="hand">${esc(t)}</span>`).join('')}</div>`).join('') : '<p class="empty">這裡會記下你選了什麼、為什麼，還有想法怎麼變。</p>'}</section>
     </div></main>`;
 }
 
 /* ---------- 大人專區 ---------- */
 function adults() {
-  const x = I.haoren;
+  const isles = openIsles().map(z => I[z.id]);
+  const guide = x => `<section class="guide"><h2>${esc(x.name)}陪聊指南</h2>
+    <p>這座島的問題是「${esc(x.bigQuestion)}」。${esc(x.guide.story)}</p>
+    <h3>可以接著問的問題</h3>
+    <ol>${x.takeHome.qs.concat(x.guide.moreQs || []).map(q => `<li>${esc(q)}</li>`).join('')}</ol>
+    <h3>概念小抄</h3>
+    ${x.guide.concepts.map(([k, t]) => `<p><b>${esc(k)}</b>：${esc(t)}</p>`).join('')}</section>`;
   app.innerHTML = `<main class="page adult">
     <header class="hud"><a class="hb" href="#map" aria-label="回群島地圖">${ICON.back}</a><div class="title"><b>大人專區</b></div><div class="hud-r"></div></header>
     <div class="notebook">
-    <h2>好人島陪聊指南</h2>
-    <p>這座島的問題是「${x.bigQuestion}」。孩子撿到一包沒人看到的點心，要決定還不還。兩個結局都不獎勵也不懲罰：還回去不會換來好處，留下來也不會被抓到。</p>
-    <p>島上分成四關主線（每關 3–5 分鐘）和幾個小遊戲。貼紙獎勵的是思考的方法（說出理由、守住或改變想法、換位子想、先聽懂別人），不是「選對答案」。</p>
+    <h2>怎麼陪孩子玩</h2>
+    <p>每座島分成四關主線（每關 3–5 分鐘）和幾個小遊戲。貼紙獎勵的是思考的方法（說出理由、守住或改變想法、換位子想、先聽懂別人），不是「選對答案」。</p>
     <h3>陪聊的三個原則</h3>
     <ul><li>多問「你怎麼知道？」「有沒有例外？」「如果換成……呢？」，少給答案。</li><li>不評對錯，只在意孩子有沒有說出理由。孩子改變想法時，問「是什麼讓你改的？」。</li><li>可以分享自己沒做到的經驗。大人說「我也不知道」，孩子會更敢想。</li></ul>
-    <h3>可以接著問的問題</h3>
-    <ol>${x.takeHome.qs.map(q => `<li>${esc(q)}</li>`).join('')}<li>如果有一件隱形披風，穿上就沒有人會發現，你做的事會不一樣嗎？</li></ol>
-    <h3>概念小抄</h3>
-    <p><b>慎獨</b>：出自儒家經典《大學》，意思是一個人獨處、沒有人看到的時候，更要謹慎自己的行為。</p>
-    <p><b>隱形戒指</b>：柏拉圖《理想國》裡有個故事，一個牧羊人撿到能讓自己隱形的戒指。故事問的是：如果做壞事保證不會被發現，人還會選擇做對的事嗎？島上鵝阿姨的「隱形披風」就是從這裡來的。</p>
-    <p><b>己所不欲，勿施於人</b>：出自《論語》。自己不希望別人怎麼對你，就不要那樣對別人。</p>
+    ${isles.map(guide).join('')}
     <p class="small">這是試玩版。之後每座島都會有可以下載的討論卡和更完整的概念說明。</p>
     ${CLOUD.configured ? `<h2>孩子的遊玩紀錄</h2><div id="cloudrec">${cloudRecHTML()}</div>` : ''}
     </div></main>`;
@@ -1160,16 +1237,16 @@ async function loadPlays() {
 /* ---------- 點擊 ---------- */
 const ACT = {
   settings, letter: letterModal, pause: pauseMenu,
-  building(v) { fx('wrong'); toast(`${v}還在蓋。先去好人島看看吧！`); },
+  building(v) { fx('wrong'); toast(`${v}還在蓋。先去已經蓋好的島看看吧！`); },
   sail(id) {
-    const boat = $('boat'), isle = document.querySelector(`.isle[data-val="${id}"]`);
+    const isle = document.querySelector(`.isle[data-val="${id}"]`), boat = isle && isle.querySelector('.boat');
     fx('whoosh');
     if (boat && !reduce) { boat.classList.add('sail'); isle && isle.classList.add('going'); setTimeout(() => { location.hash = 'isle/' + id; }, 650); }
     else location.hash = 'isle/' + id;
   },
   node(lid) { const id = (location.hash.match(/isle\/(\w+)/) || [])[1]; if (id) nodeSheet(id, lid); },
   intro() { const id = (location.hash.match(/isle\/(\w+)/) || [])[1]; if (id) missionCard(I[id]); },
-  homecard() { takeHome(I.haoren); },
+  homecard(id) { if (I[id]) takeHome(I[id]); },
   account: accountModal
 };
 app.addEventListener('click', e => {

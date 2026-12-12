@@ -7,6 +7,8 @@ window.ART = (() => {
     const mark = o.mark || '?';
     const stem = mark === '!'
       ? '<path d="M95 46 L95 33" fill="none" stroke="#2F2E38" stroke-width="4.6" stroke-linecap="round"/><circle cx="95" cy="27" r="2.6" fill="#2F2E38"/>'
+      : mark === 'droop'   // 被說「不要再問了」：問號梗垂下來，像煮太久的麵條
+      ? '<path d="M88 49 C88 38 100 33 108 38 C116 43 119 50 119 61" fill="none" stroke="#2F2E38" stroke-width="4.6" stroke-linecap="round"/>'
       : '<path d="M88 49 L88 43 C88 36 97 32 101 37 C105 42 101 46 96 46" fill="none" stroke="#2F2E38" stroke-width="4.6" stroke-linecap="round"/>';
     const hold = o.hold ? `<g transform="translate(52 140) scale(.8)">${snackInner()}</g>` : '';
     const mouth = o.mouth === 'o'
@@ -130,6 +132,102 @@ window.ART = (() => {
   </svg>`;
   }
 
+  // 阿卡（鵜鶘郵差，為什麼島）：郵差帽、郵包，嘴巴袋子可以塞滿信
+  function pelican(o = {}) {
+    const pouch = o.full
+      ? '<path d="M39 36 Q22 41 9 41 Q9 62 28 61 Q42 58 42 44 Z" fill="#E9C15F"/><path d="M17 47 L28 44 L30 52 L19 55 Z" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1"/><path d="M26 50 L36 47 L37 54 L27 56 Z" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1"/>'
+      : '<path d="M39 36 Q22 41 9 41 Q16 50 30 49 Q40 47 41 42 Z" fill="#E9C15F"/>';
+    return `<svg viewBox="0 0 120 120" role="img" aria-label="鵜鶘阿卡">
+  <ellipse cx="68" cy="112" rx="32" ry="4" fill="rgba(47,46,56,.10)"/>
+  <path d="M62 98 V110 M76 98 V110" stroke="#D9A23F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M56 111 H66 M72 111 H82" stroke="#D9A23F" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M94 76 L111 66 L103 88 Z" fill="#DCE3E6"/>
+  <ellipse cx="70" cy="84" rx="32" ry="20" fill="#F4F1EA"/>
+  <path d="M66 78 C76 68 96 70 101 84 C93 94 77 94 66 88 Z" fill="#DCE3E6"/>
+  <path d="M74 82 Q85 79 95 84" stroke="#A9B6BC" stroke-width="1.2" fill="none"/>
+  <path d="M44 86 C40 68 40 52 43 40 L59 40 C56 54 58 68 64 80 Z" fill="#F4F1EA"/>
+  <circle cx="51" cy="31" r="13" fill="#F4F1EA"/>
+  ${pouch}
+  <path d="M41 27 Q22 31 6 39 Q8 41 10 41 Q24 39 41 36 Z" fill="#E9A23F"/>
+  <path d="M9 40 Q22 37 40 33" stroke="#C47F2A" stroke-width="1" fill="none"/>
+  <circle cx="49" cy="28" r="2.4" fill="#2F2E38"/><circle cx="49.8" cy="27.2" r=".8" fill="#FBF7EE"/>
+  <circle cx="54" cy="36" r="3" fill="#D9826A" opacity=".35"/>
+  <path d="M40 22 C40 11 63 11 63 22 Z" fill="#3B4A6B"/><rect x="39" y="19.5" width="25" height="4.5" rx="1.5" fill="#B8533D"/>
+  <path d="M41 23.5 Q34 24.5 31 28 L42 26 Z" fill="#2F2E38"/><circle cx="52" cy="15.5" r="1.8" fill="#E9C15F"/>
+  <path d="M47 50 L86 95" stroke="#8A6E4B" stroke-width="3" stroke-linecap="round"/>
+  <rect x="78" y="90" width="24" height="17" rx="3" fill="#C9AE86"/>
+  <rect x="82" y="85" width="15" height="9" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1"/><path d="M82 85 L89.5 90 L97 85" fill="none" stroke="#2F2E38" stroke-width="1"/>
+  <path d="M78 95 H102" stroke="#8A6E4B" stroke-width="1.4"/>
+  <g transform="translate(-2.5 -2.5)" fill="none" stroke="#2F2E38" stroke-width="1.3" opacity=".85" stroke-linecap="round" stroke-linejoin="round"><path d="M103 88 C99 102 82 105 68 104 C54 103 44 96 44 86"/><path d="M59 40 C56 54 58 68 64 80"/><path d="M94 76 L111 66 L103 88"/><path d="M41 27 Q22 31 6 39"/><rect x="78" y="90" width="24" height="17" rx="3"/></g>
+  </svg>`;
+  }
+
+  // 大餅舅舅（麵包師傅，小問的舅舅）：廚師帽、圍裙、小鬍子；tray = 端著一盤有點焦的麵包
+  function baker(o = {}) {
+    const mouth = o.mouth === 'o'
+      ? '<ellipse cx="70" cy="93" rx="4.5" ry="5" fill="#2F2E38"/>'
+      : '<path d="M63 92 Q70 98 77 92" fill="none" stroke="#2F2E38" stroke-width="2" stroke-linecap="round"/>';
+    const tray = o.tray ? `<g transform="translate(26 140)">${[12, 34, 56, 78].map((x, i) => `<ellipse cx="${x}" cy="6" rx="10" ry="7" fill="${i === 2 ? '#6B4A2E' : '#C98F4E'}"/><path d="M${x - 5} 4 q5 -4 10 0" stroke="#8A5A2E" stroke-width="1.2" fill="none"/>`).join('')}
+      <rect x="0" y="10" width="90" height="7" rx="2" fill="#8A6E4B"/><rect x="0" y="10" width="90" height="7" rx="2" fill="none" stroke="#2F2E38" stroke-width="1.2" transform="translate(-2 -2)"/></g>` : '';
+    return `<svg viewBox="0 0 140 190" role="img" aria-label="大餅舅舅">
+  <ellipse cx="70" cy="186" rx="36" ry="4" fill="rgba(47,46,56,.12)"/>
+  <rect x="52" y="150" width="15" height="32" rx="4" fill="#3B4A6B"/><rect x="73" y="150" width="15" height="32" rx="4" fill="#3B4A6B"/>
+  <ellipse cx="57" cy="184" rx="11" ry="5" fill="#2F2E38"/><ellipse cx="83" cy="184" rx="11" ry="5" fill="#2F2E38"/>
+  <path d="M30 160 C30 122 46 106 70 106 C94 106 110 122 110 160 Z" fill="#E9C15F"/>
+  <path d="M36 120 C27 132 25 146 28 156 M104 120 C113 132 115 146 112 156" fill="none" stroke="#E9C15F" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="28" cy="158" r="7" fill="#F3D7BF"/><circle cx="112" cy="158" r="7" fill="#F3D7BF"/>
+  <path d="M48 116 H92 V161 Q70 167 48 161 Z" fill="#FBF7EE"/><path d="M48 117 L41 108 M92 117 L99 108" stroke="#FBF7EE" stroke-width="4"/>
+  <rect x="60" y="134" width="20" height="12" rx="2" fill="none" stroke="#C9AE86" stroke-width="1.6"/>
+  <circle cx="56" cy="126" r="1.6" fill="#E3DACA"/><circle cx="84" cy="150" r="2" fill="#E3DACA"/><circle cx="78" cy="122" r="1.3" fill="#E3DACA"/>
+  <rect x="63" y="96" width="14" height="12" rx="3" fill="#EBC7AA"/>
+  <circle cx="44" cy="80" r="6" fill="#EBC7AA"/><circle cx="96" cy="80" r="6" fill="#EBC7AA"/>
+  <circle cx="70" cy="78" r="27" fill="#F3D7BF"/>
+  <path d="M44 76 C43 64 49 57 56 55 L54 71 Z M96 76 C97 64 91 57 84 55 L86 71 Z" fill="#3B3A48"/>
+  <path d="M56 70 Q61 67 66 69 M74 69 Q79 67 84 70" stroke="#3B3A48" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="61" cy="77" r="3" fill="#2F2E38"/><circle cx="79" cy="77" r="3" fill="#2F2E38"/>
+  <circle cx="62" cy="76" r="1" fill="#FBF7EE"/><circle cx="80" cy="76" r="1" fill="#FBF7EE"/>
+  <path d="M58 87 Q64 82 70 86 Q76 82 82 87 Q76 90 70 88 Q64 90 58 87 Z" fill="#3B3A48"/>
+  ${mouth}
+  <circle cx="54" cy="87" r="5" fill="#D9826A" opacity=".35"/><circle cx="86" cy="87" r="5" fill="#D9826A" opacity=".35"/>
+  <rect x="47" y="46" width="46" height="12" rx="3" fill="#FBF7EE"/>
+  <path d="M46 48 C34 40 38 20 54 24 C56 10 84 10 86 24 C102 20 106 40 94 48 Z" fill="#FBF7EE"/>
+  <path d="M58 30 Q60 40 58 46 M82 30 Q80 40 82 46" fill="none" stroke="#E3DACA" stroke-width="1.6"/>
+  <g transform="translate(-2.5 -2.5)" fill="none" stroke="#2F2E38" stroke-width="1.4" opacity=".85" stroke-linejoin="round"><path d="M46 48 C34 40 38 20 54 24 C56 10 84 10 86 24 C102 20 106 40 94 48"/><rect x="47" y="46" width="46" height="12" rx="3"/><path d="M30 160 C30 122 46 106 70 106 C94 106 110 122 110 160"/><path d="M45 88 A27 27 0 0 0 95 88"/></g>
+  ${tray}
+  </svg>`;
+  }
+
+  // 小螃蟹（為什麼島）：小小的、有點委屈
+  function crab() {
+    return `<svg viewBox="0 0 60 44" aria-hidden="true">
+      <path d="M14 28 L5 33 M15 32 L8 38 M46 28 L55 33 M45 32 L52 38" stroke="#2F2E38" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M17 20 C8 11 2 16 7 21 C10 24 14 23 17 20 Z M43 20 C52 11 58 16 53 21 C50 24 46 23 43 20 Z" fill="#D9826A" stroke="#2F2E38" stroke-width="1.3" stroke-linejoin="round"/>
+      <ellipse cx="30" cy="29" rx="16" ry="10" fill="#D9826A"/>
+      <path d="M25 19 V11 M35 19 V11" stroke="#2F2E38" stroke-width="1.5"/>
+      <circle cx="25" cy="10" r="2.6" fill="#2F2E38"/><circle cx="35" cy="10" r="2.6" fill="#2F2E38"/>
+      <path d="M26 32 Q30 29.5 34 32" stroke="#2F2E38" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="30" cy="29" rx="16" ry="10" fill="none" stroke="#2F2E38" stroke-width="1.3" transform="translate(-1.5 -1.5)"/>
+    </svg>`;
+  }
+
+  // 紙條、信、公告：lines 一行一個字串（每行最多 11 個字左右）
+  const xesc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function paper(lines, o = {}) {
+    const env = o.kind === 'letter' || o.kind === 'old';
+    const L = [].concat(lines), top = o.title ? 82 : env ? 84 : 58, h = top + (L.length - 1) * 32 + 30;
+    const fill = o.kind === 'old' ? '#EFE2C2' : '#FBF7EE';
+    const deco = o.kind === 'letter' || o.kind === 'old'
+      ? `<rect x="168" y="22" width="30" height="34" fill="${o.kind === 'old' ? '#C9AE86' : '#7FAE8A'}" stroke="#FBF7EE" stroke-width="3" stroke-dasharray="1 3"/><text x="183" y="46" text-anchor="middle" font-family="LXGW WenKai TC,serif" font-size="20" font-weight="700" fill="#FBF7EE">?</text>`
+      : o.kind === 'notice' ? '<rect x="94" y="6" width="52" height="16" fill="rgba(233,193,95,.9)" transform="rotate(-3 120 14)"/>' : '';
+    return `<svg viewBox="0 0 240 ${h + 20}" aria-hidden="true"><g transform="rotate(${o.rot ?? -3} 120 ${h / 2})">
+      <rect x="22" y="14" width="196" height="${h}" rx="4" fill="${fill}"/>
+      <rect x="22" y="14" width="196" height="${h}" rx="4" fill="none" stroke="#2F2E38" stroke-width="1.3" transform="translate(-3 -3)"/>
+      ${deco}
+      ${o.title ? `<text x="120" y="52" text-anchor="middle" font-family="Huninn, sans-serif" font-size="22" fill="#B8533D">${xesc(o.title)}</text>` : ''}
+      ${L.map((t, i) => `<text x="120" y="${top + i * 32}" text-anchor="middle" font-family="Iansui, sans-serif" font-size="${o.size || 19}" fill="#2F2E38">${xesc(t)}</text>`).join('')}
+    </g></svg>`;
+  }
+
   // 島嶼元件
   const SHAPES = {
     a: { land: 'M24 62 C18 46 32 34 50 36 C60 22 86 20 98 32 C116 32 126 46 118 60 C112 72 92 76 70 74 C48 76 30 74 24 62 Z', hill: 'M56 54 C58 44 72 40 82 45 C92 50 90 58 80 60 C70 62 56 61 56 54 Z', t1: 'translate(42 52)', t2: 'translate(104 54)', cloud: 'translate(66 16)' },
@@ -200,6 +298,20 @@ window.ART = (() => {
     </svg>`;
   }
 
+  // 徽章：好奇心郵票（為什麼島）
+  function curiousStamp() {
+    return `<svg viewBox="0 0 100 100" role="img" aria-label="徽章：好奇心郵票">
+      <circle cx="50" cy="50" r="46" fill="#FBF7EE"/>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#4F7F5C" stroke-width="2" stroke-dasharray="4 3"/>
+      <rect x="24" y="20" width="52" height="60" fill="#FBF7EE" stroke="#C9AE86" stroke-width="6" stroke-dasharray=".1 6.4" stroke-linecap="round"/>
+      <rect x="30" y="26" width="40" height="48" fill="#7FAE8A"/>
+      <path d="M30 62 C40 54 52 66 70 56 V74 H30 Z" fill="#A9D8D3"/>
+      <text x="50" y="58" text-anchor="middle" font-family="LXGW WenKai TC,serif" font-size="32" font-weight="700" fill="#FBF7EE">?</text>
+      <circle cx="62" cy="34" r="4" fill="#F3D99A"/>
+      <rect x="30" y="26" width="40" height="48" fill="none" stroke="#2F2E38" stroke-width="1.6" transform="translate(-2.5 -2.5)"/>
+    </svg>`;
+  }
+
   // 燈塔（結尾點亮用）
   function lighthouse() {
     return `<svg viewBox="0 0 240 240" aria-hidden="true">
@@ -246,6 +358,38 @@ window.ART = (() => {
     <path d="M0 24 H80 V80 H0 Z" fill="none" stroke="#2F2E38" stroke-width="1.3" transform="translate(-2.5 -2.5)"/>
   </g>`;
 
+  // 為什麼島：答案郵局、郵筒、麵包店
+  const postOffice = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="0" y="26" width="110" height="62" fill="#EED9B4"/>
+    <path d="M-8 28 L55 0 L118 28 Z" fill="#B8533D"/>
+    <rect x="25" y="32" width="60" height="17" rx="2" fill="#3B4A6B"/>
+    <text x="55" y="44.5" text-anchor="middle" font-family="Huninn, sans-serif" font-size="11" fill="#FBF7EE">答案郵局</text>
+    <rect x="44" y="56" width="22" height="32" rx="2" fill="#8A6E4B"/><circle cx="61" cy="73" r="1.6" fill="#E9C15F"/>
+    <rect x="10" y="56" width="22" height="18" fill="#A9D8D3"/><rect x="78" y="56" width="22" height="18" fill="#A9D8D3"/>
+    <path d="M21 56 V74 M89 56 V74" stroke="#2F2E38" stroke-width="1" opacity=".6"/>
+    <path d="M0 26 H110 V88 H0 Z M-8 28 L55 0 L118 28" fill="none" stroke="#2F2E38" stroke-width="1.3" transform="translate(-2.5 -2.5)" stroke-linejoin="round"/>
+  </g>`;
+  const mailbox = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="8" y="34" width="8" height="30" fill="#8A6E4B"/>
+    <path d="M0 34 V12 a12 12 0 0 1 24 0 V34 Z" fill="#D9826A"/>
+    <rect x="5" y="14" width="14" height="3.5" rx="1.5" fill="#2F2E38"/>
+    <path d="M4 24 H20" stroke="#B8533D" stroke-width="1.4"/>
+    <path d="M0 34 V12 a12 12 0 0 1 24 0 V34 Z" fill="none" stroke="#2F2E38" stroke-width="1.3" transform="translate(-2 -2)"/>
+  </g>`;
+  const bakeryHouse = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="44" y="-4" width="10" height="20" fill="#B3966C"/>
+    <rect x="0" y="26" width="60" height="44" fill="#FBF7EE"/>
+    <path d="M-8 28 L30 0 L68 28 Z" fill="#E9C15F"/>
+    <rect x="16" y="36" width="28" height="20" rx="10" fill="#F3D99A"/>
+    <ellipse cx="30" cy="50" rx="9" ry="5" fill="#C98F4E"/><path d="M25 48 q5 -3 10 0" stroke="#8A5A2E" stroke-width="1.2" fill="none"/>
+    <path d="M0 26 H60 V70 H0 Z M-8 28 L30 0 L68 28" fill="none" stroke="#2F2E38" stroke-width="1.3" transform="translate(-2.5 -2.5)" stroke-linejoin="round"/>
+  </g>`;
+  // 信堆
+  const letters = (x, y, n = 6) => `<g transform="translate(${x} ${y})">${Array.from({ length: n }, (_, i) => {
+    const lx = (i % 3) * 26 - (i > 2 ? -12 : 0), ly = -Math.floor(i / 3) * 14 - (i % 2) * 3, r = [-8, 5, -3, 9, -6, 4][i % 6];
+    return `<g transform="translate(${lx} ${ly}) rotate(${r})"><rect width="34" height="22" fill="${['#FBF7EE', '#F3E3C8', '#FBF7EE', '#EFE2C2'][i % 4]}" stroke="#2F2E38" stroke-width="1.1"/><path d="M0 1 L17 12 L34 1" fill="none" stroke="#2F2E38" stroke-width="1"/></g>`;
+  }).join('')}</g>`;
+
   // 場景背景：sky = 天色（0 傍晚 → 3 夜晚）
   const SKY = [['#F4E3C8', '#E9F1EC'], ['#EFCFAE', '#F4E3C8'], ['#D9A98B', '#EFD3B2'], ['#3E4A6B', '#6C6F8E']];
   function bg(kind, sky = 0) {
@@ -268,6 +412,27 @@ window.ART = (() => {
     else if (kind === 'night') parts = groundP + heartHouse(470, 140, 1.15, true) + '<rect x="0" y="0" width="724" height="320" fill="#1E2340" opacity=".12"/>';
     else if (kind === 'stairs') parts = sea + groundP + `<g transform="translate(420 40)"><path d="M40 40 L100 40 L112 192 L28 192 Z" fill="#FBF7EE"/><path d="M36 96 L104 96 L106 120 L34 120 Z" fill="#D9826A"/><rect x="44" y="6" width="52" height="34" rx="4" fill="#E9C15F"/><path d="M36 8 L70 -24 L104 8 Z" fill="#D9826A"/><path d="M40 40 L100 40 L112 192 L28 192 Z" fill="none" stroke="#2F2E38" stroke-width="1.3" transform="translate(-2.5 -2.5)"/></g>` + Array.from({ length: 7 }, (_, i) => `<rect x="${300 + i * 18}" y="${222 - i * 12}" width="26" height="8" fill="#C9AE86" stroke="#2F2E38" stroke-width=".8"/>`).join('') + '<g transform="translate(384 128)"><circle cx="10" cy="8" r="9" fill="#5A5966"/><path d="M0 18 C0 40 20 40 20 18 Z" fill="#7B8FB0"/><path d="M4 38 l-4 14 M16 38 l6 12" stroke="#5A5966" stroke-width="4" stroke-linecap="round"/></g>';
     else if (kind === 'island') parts = `<path d="M0 150 H724 V320 H0 Z" fill="#A9D8D3"/>` + `<path d="M60 230 C80 160 300 140 420 160 C560 150 680 190 660 250 C600 300 140 300 60 230 Z" fill="#E9C15F"/><path d="M60 230 C80 160 300 140 420 160 C560 150 680 190 660 250 C600 300 140 300 60 230 Z" fill="none" stroke="#2F2E38" stroke-width="1.3" transform="translate(-3 -3)"/>` + heartHouse(160, 150, .8, false) + heartHouse(470, 140, .8, false) + booth(310, 150, .9);
+    else if (kind === 'post') parts = sea + groundP + postOffice(414, 66, 1.9) + mailbox(292, 120, 1.9) + '<path d="M0 300 C200 270 420 300 724 262" fill="none" stroke="#C9AE86" stroke-width="18" opacity=".55"/>';
+    else if (kind === 'dinner' || kind === 'dead' || kind === 'bakery') {
+      // 室內：牆蓋住天空，只從窗戶看得到外面
+      const wall = { dinner: '#F1E1C4', dead: '#D8C3A0', bakery: '#F3E3C8' }[kind];
+      const win = (wx, wy, ww, wh) => `<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#${id})"/>${night ? `<circle cx="${wx + ww * .7}" cy="${wy + 26}" r="12" fill="#F7F1E5"/>` : ''}<path d="M${wx + ww / 2} ${wy} V${wy + wh} M${wx} ${wy + wh / 2} H${wx + ww}" stroke="#8A6E4B" stroke-width="5"/><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="none" stroke="#8A6E4B" stroke-width="8"/><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="none" stroke="#2F2E38" stroke-width="1.2" transform="translate(-4 -4)"/>`;
+      const floor = '<path d="M0 238 H724 V320 H0 Z" fill="#C9AE86"/><path d="M0 238 H724" stroke="#2F2E38" stroke-width="1.2" opacity=".5"/><path d="M0 270 H724 M0 300 H724" stroke="#B3966C" stroke-width="1.4"/>';
+      parts = `<rect width="724" height="320" fill="${wall}"/><path d="M0 0 H724" stroke="${wall}"/>` + floor;
+      if (kind === 'dinner') parts += win(130, 34, 150, 112)
+        + '<g transform="translate(400 0)"><path d="M0 0 V40" stroke="#2F2E38" stroke-width="1.4"/><path d="M-22 58 Q0 30 22 58 Z" fill="#E9C15F" stroke="#2F2E38" stroke-width="1.3"/><ellipse cx="0" cy="62" rx="40" ry="10" fill="#F3D99A" opacity=".5"/></g>'
+        + '<rect x="220" y="194" width="320" height="14" rx="3" fill="#B3966C"/><rect x="232" y="208" width="12" height="62" fill="#8A6E4B"/><rect x="516" y="208" width="12" height="62" fill="#8A6E4B"/><rect x="220" y="194" width="320" height="14" rx="3" fill="none" stroke="#2F2E38" stroke-width="1.2" transform="translate(-2.5 -2.5)"/>'
+        + '<g transform="translate(296 160)"><path d="M-2 18 Q-8 4 -2 -6 M10 16 Q4 2 10 -10 M22 18 Q16 4 22 -6" fill="none" stroke="#FBF7EE" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M-16 22 H38 Q36 36 11 36 Q-14 36 -16 22 Z" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1.3"/><ellipse cx="11" cy="22" rx="27" ry="4" fill="#E9C15F"/></g>'
+        + '<g transform="translate(430 166)"><path d="M0 12 H60 L54 30 H6 Z" fill="#C9AE86" stroke="#2F2E38" stroke-width="1.3"/><ellipse cx="18" cy="10" rx="13" ry="8" fill="#C98F4E"/><ellipse cx="40" cy="9" rx="13" ry="8" fill="#D9A23F"/><path d="M12 8 q6 -4 12 0 M34 7 q6 -4 12 0" stroke="#8A5A2E" stroke-width="1.2" fill="none"/></g>';
+      if (kind === 'dead') parts += win(560, 40, 80, 70)
+        + '<rect x="100" y="96" width="170" height="10" fill="#8A6E4B"/><rect x="460" y="130" width="160" height="10" fill="#8A6E4B"/><rect x="100" y="166" width="170" height="10" fill="#8A6E4B"/>'
+        + letters(110, 76, 6) + letters(196, 76, 3) + letters(474, 110, 6) + letters(110, 146, 5) + letters(320, 228, 6) + letters(350, 214, 3) + letters(560, 240, 4) + letters(240, 246, 3)
+        + '<path d="M0 0 H724 V320 H0 Z" fill="#2F2E38" opacity=".06"/>';
+      if (kind === 'bakery') parts += win(110, 40, 120, 92)
+        + '<g transform="translate(440 52)"><path d="M0 186 V60 Q0 0 70 0 Q140 0 140 60 V186 Z" fill="#B8533D"/><path d="M0 40 H140 M0 90 H140 M0 140 H140 M35 0 V40 M105 0 V40 M70 40 V90 M35 90 V140 M105 90 V140" stroke="#8E3E2D" stroke-width="2"/><path d="M30 186 V120 Q30 92 70 92 Q110 92 110 120 V186 Z" fill="#2F2E38"/><path d="M40 186 V126 Q40 104 70 104 Q100 104 100 126 V186 Z" fill="#E9A23F" opacity=".85"/><path d="M0 186 V60 Q0 0 70 0 Q140 0 140 60 V186" fill="none" stroke="#2F2E38" stroke-width="1.3" transform="translate(-3 -3)"/></g>'
+        + '<rect x="70" y="180" width="300" height="60" fill="#C9AE86"/><rect x="70" y="174" width="300" height="10" fill="#8A6E4B"/><rect x="70" y="174" width="300" height="66" fill="none" stroke="#2F2E38" stroke-width="1.2" transform="translate(-2.5 -2.5)"/>'
+        + [100, 150, 200, 250, 300].map((bx, i) => `<ellipse cx="${bx + 20}" cy="166" rx="18" ry="11" fill="${['#C98F4E', '#D9A23F', '#C98F4E', '#B3762E', '#D9A23F'][i]}"/><path d="M${bx + 12} 162 q8 -5 16 0" stroke="#8A5A2E" stroke-width="1.4" fill="none"/>`).join('');
+    }
     else parts = sea + groundP;
     return `<svg class="bg" viewBox="62 0 600 320" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
@@ -277,6 +442,9 @@ window.ART = (() => {
   // 選擇卡上的小圖示
   const icons = {
     return: '<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="#F6DDD3"/><path d="M16 30 H36 Q42 30 42 24 Q42 18 36 18 H30" fill="none" stroke="#2F2E38" stroke-width="2.4" stroke-linecap="round"/><path d="M22 24 L16 30 L22 36" fill="none" stroke="#2F2E38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    post: '<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="#F6DDD3"/><rect x="16" y="14" width="24" height="30" rx="2" fill="#FBF7EE" stroke="#2F2E38" stroke-width="2"/><path d="M21 23 H35 M21 29 H35 M21 35 H30" stroke="#9A8A6E" stroke-width="2" stroke-linecap="round"/><rect x="22" y="10" width="12" height="6" fill="#E9C15F" transform="rotate(-6 28 13)"/></svg>',
+    nopost: '<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="#DDEEEA"/><rect x="25" y="32" width="6" height="14" fill="#8A6E4B"/><path d="M18 34 V20 a10 10 0 0 1 20 0 V34 Z" fill="#D9826A" stroke="#2F2E38" stroke-width="2" stroke-linejoin="round"/><path d="M28 29 C22 25 22 21 24.5 20 C26 19.5 27.5 20.5 28 21.5 C28.5 20.5 30 19.5 31.5 20 C34 21 34 25 28 29 Z" fill="#FBF7EE"/></svg>',
+    table: '<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="#F3E3B0"/><circle cx="28" cy="28" r="14" fill="#FBF7EE" stroke="#2F2E38" stroke-width="2"/><path d="M28 19 V28 L34 32" fill="none" stroke="#B8533D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 14.5 V16.5 M41.5 28 H39.5 M28 41.5 V39.5 M14.5 28 H16.5" stroke="#2F2E38" stroke-width="1.6"/></svg>',
     keep: '<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="#DDEEEA"/><path d="M17 20 H39 L37 40 Q28 44 19 40 Z" fill="#FBF7EE" stroke="#2F2E38" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 20 Q22 13 28 13 Q34 13 34 20" fill="none" stroke="#2F2E38" stroke-width="2.2" stroke-linecap="round"/></svg>',
     envelope: '<svg viewBox="0 0 56 40" width="56" aria-hidden="true"><rect x="2" y="4" width="52" height="34" rx="3" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1.6"/><path d="M2 6 L28 24 L54 6" fill="none" stroke="#2F2E38" stroke-width="1.6"/><circle cx="44" cy="30" r="5" fill="#B8533D"/></svg>',
     speaker: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22"><path d="M3 8 H7 L12 4 V18 L7 14 H3 Z" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.4" stroke-linejoin="round"/><path d="M15 8 Q17 11 15 14 M17.5 5.5 Q21 11 17.5 16.5" fill="none" stroke="#2F2E38" stroke-width="1.4" stroke-linecap="round"/></svg>',
@@ -310,12 +478,17 @@ window.ART = (() => {
     listen: { c: '#A9D8D3', n: '聽得懂', why: '先聽懂別人在說什麼，再說自己同不同意。', i: `<path d="M42 74 C30 70 31 58 35 50 C39 42 36 30 50 25 C65 21 74 36 68 49 C64 57 57 57 57 66 C57 74 49 77 42 74 Z" fill="#F3D7BF" ${ST}/><path d="M48 42 C55 38 61 45 56 52" fill="none" ${ST}/>` },
     steel: { c: '#7FAE8A', n: '找道理', why: '先找出別人話裡的道理，再好好回應。', i: `<circle cx="45" cy="45" r="16" fill="#DDEEEA" ${ST}/><path d="M56 57 L72 74" stroke="#8A6E4B" stroke-width="7" stroke-linecap="round"/><path d="M45 36 L47.5 42 L54 42.5 L49 46.5 L50.5 53 L45 49.5 L39.5 53 L41 46.5 L36 42.5 L42.5 42 Z" fill="#E9C15F" stroke="#2F2E38" stroke-width="1.4" stroke-linejoin="round"/>` },
     question: { c: '#D9826A', n: '好問題', why: '留下一個自己真的想知道的問題。', i: `<circle cx="50" cy="50" r="25" fill="#FBF7EE" ${ST}/><text x="50" y="62" text-anchor="middle" font-family="LXGW WenKai TC,serif" font-size="36" font-weight="700" fill="#B8533D">?</text>` },
-    'heart-window': { c: '#F3D99A', n: '心窗徽章', why: '點亮好人島的燈塔。', badge: true }
+    // 為什麼島
+    factory: { c: '#F0B9A3', n: '會加工', why: '把普通的問題，加工成讓人想更多的問題。', i: `<circle cx="50" cy="50" r="22" fill="none" stroke="#2F2E38" stroke-width="8" stroke-dasharray="6.2 5.3"/><circle cx="50" cy="50" r="19" fill="#FBF7EE" ${ST}/><text x="50" y="61" text-anchor="middle" font-family="LXGW WenKai TC,serif" font-size="30" font-weight="700" fill="#B8533D">?</text>` },
+    unknown: { c: '#C9AE86', n: '不知道也想', why: '說出「我不知道」，還是願意一直想下去。', i: `<path d="M30 62 C21 62 21 47 32 47 C32 35 50 31 56 41 C66 35 79 45 73 55 C79 61 71 69 63 65 L40 65 C36 67 32 65 30 62 Z" fill="#FBF7EE" ${ST}/><circle cx="33" cy="73" r="3.4" fill="#FBF7EE" ${ST}/><circle cx="27" cy="80" r="2" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1.6"/><text x="51" y="61" text-anchor="middle" font-family="LXGW WenKai TC,serif" font-size="20" font-weight="700" fill="#B8533D">?…</text>` },
+    'heart-window': { c: '#F3D99A', n: '心窗徽章', why: '點亮好人島的燈塔。', badge: true, art: 'heartWindow' },
+    'curious-stamp': { c: '#7FAE8A', n: '好奇心郵票', why: '點亮為什麼島的燈塔。', badge: true, art: 'curiousStamp' }
   };
+  const BADGE_ART = { heartWindow, curiousStamp };
   function sticker(id) {
     const s = STICKERS[id];
     if (!s) return '';
-    if (s.badge) return heartWindow();
+    if (s.badge) return (BADGE_ART[s.art] || heartWindow)();
     return `<svg viewBox="0 0 100 100" role="img" aria-label="貼紙：${s.n}">
       <circle cx="52" cy="53" r="46" fill="rgba(47,46,56,.16)"/><circle cx="50" cy="50" r="46" fill="#FFFFFF"/>
       <circle cx="50" cy="50" r="40" fill="${s.c}"/><path d="M22 34 Q30 20 46 15" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>${s.i}</svg>`;
@@ -338,24 +511,37 @@ window.ART = (() => {
 
   // 島內關卡地圖（400×520，從碼頭走到燈塔）
   const LAND = 'M200 486 C118 494 46 452 36 380 C26 312 58 262 64 206 C72 130 124 66 206 58 C292 50 356 104 364 176 C372 244 340 286 350 344 C362 418 296 480 200 486 Z';
-  function islandMap(path, branches = []) {
-    const tree = (x, y, r = 9) => `<g transform="translate(${x} ${y})"><path d="M0 0 V10" stroke="#8A6E4B" stroke-width="2.4"/><circle cx="0" cy="-4" r="${r}" fill="#6A9A76"/><circle cx="-2" cy="-6" r="${r}" fill="none" stroke="#2F2E38" stroke-opacity=".55" stroke-width="1.1"/></g>`;
+  // 島內地圖的樣子：新島可以在自己的 art 檔裡往 ART.mapThemes 加一筆 { land, hill, deco }
+  const mapThemes = {};
+  function islandMap(path, branches = [], theme = 'haoren') {
+    const tc = theme === 'why' ? '#4F7F5C' : '#6A9A76';
+    const tree = (x, y, r = 9) => `<g transform="translate(${x} ${y})"><path d="M0 0 V10" stroke="#8A6E4B" stroke-width="2.4"/><circle cx="0" cy="-4" r="${r}" fill="${tc}"/><circle cx="-2" cy="-6" r="${r}" fill="none" stroke="#2F2E38" stroke-opacity=".55" stroke-width="1.1"/></g>`;
     const waves = [[30, 60], [330, 40], [20, 200], [370, 300], [40, 470], [340, 470], [110, 20], [250, 505]].map(([x, y]) => `<path d="M${x} ${y} q7 -5 14 0 q7 -5 14 0" fill="none" stroke="#2F2E38" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>`).join('');
     const lamp = `<g transform="translate(206 22)"><g class="maprays"><path d="M8 14 L-60 -6 L-60 34 Z M8 14 L76 -6 L76 34 Z" fill="#F3D99A" opacity=".8"/></g><path d="M0 22 L16 22 L20 66 L-4 66 Z" fill="#FBF7EE"/><path d="M-1 36 L17 36 L18 46 L-2 46 Z" fill="#D9826A"/><rect x="1" y="8" width="14" height="14" rx="2" fill="#E9C15F"/><path d="M-3 9 L8 0 L19 9 Z" fill="#D9826A"/><path d="M0 22 L16 22 L20 66 L-4 66 Z M-3 9 L8 0 L19 9 Z" fill="none" stroke="#2F2E38" stroke-width="1.3" stroke-linejoin="round" transform="translate(-2 -2)"/></g>`;
-    return `<svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <rect width="400" height="520" fill="#A9D8D3"/>${waves}
-      <rect x="186" y="470" width="28" height="44" fill="#C9AE86" stroke="#2F2E38" stroke-width="1.2"/><path d="M186 482 H214 M186 494 H214 M186 506 H214" stroke="#8A6E4B" stroke-width="1.2"/>
-      <path d="${LAND}" fill="#EEDFC0" stroke="#EEDFC0" stroke-width="22" stroke-linejoin="round"/>
-      <path d="${LAND}" fill="#E9C15F"/>
-      <path d="M74 300 C80 262 140 250 160 282 C172 310 110 326 74 300 Z" fill="#D9AD48"/>
-      <path d="M250 190 C262 160 320 156 330 190 C338 216 270 222 250 190 Z" fill="#D9AD48"/>
-      <path d="M110 150 C122 120 170 116 180 146 C186 168 128 174 110 150 Z" fill="#D9AD48"/>
-      ${tree(70, 230)}${tree(96, 200, 7)}${tree(320, 130)}${tree(300, 420, 8)}${tree(62, 420, 8)}${tree(340, 250, 7)}${tree(160, 370, 6)}
+    const THEMES = {
+      haoren: { land: '#E9C15F', hill: '#D9AD48', deco: `${tree(70, 230)}${tree(96, 200, 7)}${tree(320, 130)}${tree(300, 420, 8)}${tree(62, 420, 8)}${tree(340, 250, 7)}${tree(160, 370, 6)}
       <g transform="translate(270 112) scale(.42)">${heartHouse(0, 0)}</g>
       <g transform="translate(92 98) scale(.36)">${heartHouse(0, 0)}</g>
       <g transform="translate(304 356) scale(.34)">${heartHouse(0, 0)}</g>
       <g transform="translate(110 436) scale(.3)">${bench(0, 0)}</g>
-      <g transform="translate(232 282) scale(.62)">${booth(0, 0)}</g>
+      <g transform="translate(232 282) scale(.62)">${booth(0, 0)}</g>` },
+      why: { land: '#7FAE8A', hill: '#6A9A76', deco: `${tree(150, 196)}${tree(70, 330, 7)}${tree(322, 128)}${tree(300, 440, 8)}${tree(40, 420, 7)}${tree(352, 262, 7)}${tree(180, 366, 6)}${tree(120, 90, 7)}
+      <g transform="translate(150 436) scale(.5)">${postOffice(0, 0)}</g>
+      <g transform="translate(296 154) scale(.4)">${bakeryHouse(0, 0)}</g>
+      <g transform="translate(66 262) scale(.6)">${mailbox(0, 0)}</g>
+      <g transform="translate(232 280) scale(.6)">${mailbox(0, 0)}</g>
+      <g transform="translate(300 384) scale(.5)">${mailbox(0, 0)}</g>` }
+    };
+    const T = mapThemes[theme] || THEMES[theme] || THEMES.haoren;
+    return `<svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <rect width="400" height="520" fill="#A9D8D3"/>${waves}
+      <rect x="186" y="470" width="28" height="44" fill="#C9AE86" stroke="#2F2E38" stroke-width="1.2"/><path d="M186 482 H214 M186 494 H214 M186 506 H214" stroke="#8A6E4B" stroke-width="1.2"/>
+      <path d="${LAND}" fill="#EEDFC0" stroke="#EEDFC0" stroke-width="22" stroke-linejoin="round"/>
+      <path d="${LAND}" fill="${T.land}"/>
+      <path d="M74 300 C80 262 140 250 160 282 C172 310 110 326 74 300 Z" fill="${T.hill}"/>
+      <path d="M250 190 C262 160 320 156 330 190 C338 216 270 222 250 190 Z" fill="${T.hill}"/>
+      <path d="M110 150 C122 120 170 116 180 146 C186 168 128 174 110 150 Z" fill="${T.hill}"/>
+      ${T.deco}
       ${lamp}
       <path d="${LAND}" fill="none" stroke="#2F2E38" stroke-width="1.4" stroke-opacity=".85" transform="translate(-3 -3)"/>
       ${branches.map(b => `<path d="${b}" fill="none" stroke="#FBF7EE" stroke-width="8" stroke-linecap="round" opacity=".6"/><path d="${b}" fill="none" stroke="#8A6E4B" stroke-width="2.4" stroke-dasharray="1 7" stroke-linecap="round"/>`).join('')}
@@ -369,5 +555,5 @@ window.ART = (() => {
     return `<svg viewBox="0 0 80 90" aria-hidden="true"><rect x="27" y="4" width="26" height="34" rx="11" fill="#8A6E4B" stroke="#2F2E38" stroke-width="1.6"/><rect x="12" y="38" width="56" height="18" rx="4" fill="#C9AE86" stroke="#2F2E38" stroke-width="1.6"/><rect x="8" y="58" width="64" height="16" rx="3" fill="${color}" stroke="#2F2E38" stroke-width="1.6"/></svg>`;
   }
 
-  return { kid, squirrel, turtle, goose, island, snack, note, heartWindow, lighthouse, bg, gull, icons, dial, sticker, STICKERS, boat, islandMap, rubber };
+  return { kid, squirrel, turtle, goose, pelican, baker, crab, paper, island, snack, note, heartWindow, curiousStamp, lighthouse, bg, gull, icons, dial, sticker, STICKERS, boat, islandMap, mapThemes, rubber };
 })();
