@@ -1,0 +1,107 @@
+/* 真假島：新角色的頭像、三個小遊戲（事實還是意見、推理偵探、傳話接力） */
+
+/* 頭像：把角色裁成大頭 */
+.pt-otter svg{width:200%;left:-50%;top:-28%}
+.pt-gaga svg{width:200%;left:-34%;top:-22%}
+.pt-crab svg{width:118%;left:-9%;top:4%}
+.pt-grandma svg{width:300%;left:-200%;top:-40%}
+.dlg.w-otter .face{background:#F3E3C8}.dlg.w-otter .nm{background:#A0805A;color:#fff}
+.dlg.w-gaga .face{background:#DDE6EE}.dlg.w-gaga .nm{background:#7B8FB0;color:#fff}
+.dlg.w-crab .face{background:#F6DDD3}.dlg.w-crab .nm{background:#F0B9A3}
+.dlg.w-grandma .face{background:#DDEEEA}.dlg.w-grandma .nm{background:#4F7F5C;color:#fff}
+.bhost .pt-otter,.pq .pt-otter{background:#F3E3C8}
+.bhost .pt-gaga,.pq .pt-gaga{background:#DDE6EE}
+
+/* 海面隆起 */
+.prop.rise{animation:zjRise 1.4s cubic-bezier(.3,1.2,.5,1) both}
+@keyframes zjRise{from{opacity:0;transform:translateY(55%) scaleY(.6)}to{opacity:1;transform:none}}
+
+/* ---------- 事實還是意見 ---------- */
+.g-swipe .sw-table{display:grid;grid-template-columns:1fr minmax(220px,330px) 1fr;gap:14px;align-items:center}
+.sw-bin{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 10px;border:2.5px dashed var(--ink);border-radius:18px;background:rgba(169,216,211,.4);font-family:var(--hun);color:var(--ink);cursor:pointer;text-align:center}
+.sw-bin.r{background:rgba(217,130,106,.2)}
+.sw-bin b{font-size:19px;font-weight:400;line-height:1.3}
+.sw-bin small{font-family:var(--sans);font-size:13px;color:var(--muted);line-height:1.35}
+.sw-bin .cnt{margin-top:6px;min-width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--paper2);border:2px solid var(--ink);font-size:18px}
+.sw-bin.gulp{animation:drawerOpen .4s ease}
+.sw-deck{position:relative;height:210px}
+.sw-card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:26px 20px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);font-family:var(--hand);font-size:25px;line-height:1.4;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .3s ease,opacity .3s ease}
+.sw-card p{margin:0}
+.sw-card.under{transform:rotate(3deg) translateY(6px);background:#EFE6D3;box-shadow:none;cursor:default}
+.sw-card.in{animation:popIn .35s cubic-bezier(.3,1.5,.5,1)}
+.sw-card.shake{animation:shake .4s ease}
+.sw-card:focus-visible{outline:4px solid var(--mustard);outline-offset:3px}
+.sw-card .n{position:absolute;top:8px;left:12px;font:13px/1 var(--sans);color:var(--muted)}
+.sw-card .tagL,.sw-card .tagR{position:absolute;top:10px;padding:2px 8px;border:3px double;border-radius:8px;font:15px/1.3 var(--hun);opacity:0;transition:opacity .15s}
+.sw-card .tagL{left:12px;color:#3F6F79;transform:rotate(-8deg)}
+.sw-card .tagR{right:12px;color:var(--stamp);transform:rotate(8deg)}
+.sw-card.leanL .tagL,.sw-card.leanR .tagR{opacity:1}
+.sw-card.leanL .n,.sw-card.leanR .n{opacity:0}
+.sw-card.flyL{transform:translateX(-130%) rotate(-24deg);opacity:0}
+.sw-card.flyR{transform:translateX(130%) rotate(24deg);opacity:0}
+.sw-done{margin:0;height:100%;display:grid;place-items:center;font-family:var(--wen);font-size:22px}
+.sw-btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.g-swipe .log{flex-wrap:wrap}
+.g-swipe .log .lg{width:38px;height:38px;font-size:16px}
+.g-swipe .log .lg.fact{background:var(--sea)}
+.g-swipe .log .lg.op{background:#F0B9A3}
+
+/* ---------- 推理偵探 ---------- */
+.g-sleuth .chain{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(560px,100%)}
+.g-sleuth .who{display:flex;align-items:center;gap:10px;align-self:flex-start;margin:0 0 6px;font-family:var(--hun);font-size:17px}
+.g-sleuth .who .pt{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:#F6DDD3;overflow:hidden}
+.g-sleuth .step{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;text-align:left;background:var(--paper2);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-family:var(--hand);font-size:21px;line-height:1.35;color:var(--ink);animation:optIn .35s cubic-bezier(.3,1.5,.5,1) both;transition:background .2s,transform .1s}
+.g-sleuth button.step{cursor:pointer}
+.g-sleuth button.step:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.g-sleuth .step i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--mustard);border:2px solid var(--ink);font:16px/1 var(--hun);font-style:normal}
+.g-sleuth .step span{flex:1}
+.g-sleuth .step.shake{animation:shake .4s ease}
+.g-sleuth .step.fine{background:#E4F0E6}
+.g-sleuth .step.jump{background:#F6DDD3;border-color:var(--stamp)}
+.g-sleuth .arr{font-size:22px;line-height:1;color:var(--muted);transition:transform .3s,color .3s}
+.g-sleuth .step.jump::after{content:none}
+.g-sleuth div.step{cursor:default}
+.g-sleuth .step .sk:empty{display:none}
+.g-sleuth .step .sk{margin-left:auto;flex:none;padding:2px 8px;border:2px solid;border-radius:8px;font:15px/1.3 var(--hun);font-style:normal;transform:rotate(-5deg)}
+.g-sleuth .step.fine .sk{color:#4F7F5C}
+.g-sleuth .step.maybe{background:#FBF0D5}
+.g-sleuth .step.maybe .sk{color:#9A7420}
+.g-sleuth .step.jump .sk{color:var(--stamp);border:3px double var(--stamp)}
+.g-sleuth .arr.jumped{color:var(--stamp);font-weight:700;transform:scale(1.4)}
+.sl-opts .opt.fade,.sl-opts .opt.chosen{animation:none}
+.sl-opts .opt:disabled{cursor:default}
+.sl-opts,.rpick{display:flex;flex-direction:column;gap:10px;width:min(560px,100%)!important;font-size:20px}
+.sl-ask{margin:2px 0;font-family:var(--wen);font-weight:700;font-size:20px;text-align:center}
+
+/* ---------- 傳話接力 ---------- */
+.relay{display:flex;align-items:flex-start;justify-content:center;gap:4px}
+.rstop{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.5;transition:opacity .3s,transform .3s;font-family:var(--hun)}
+.rstop.past{opacity:.75}
+.rstop.on{opacity:1;transform:scale(1.08)}
+.rstop small{font-size:14px}
+.rface{width:66px;height:66px;border-radius:50%;border:2.5px solid var(--ink);background:#DDEEEA;display:grid;place-items:center;overflow:hidden}
+.rface svg{width:76%;height:auto}
+.rstop:last-child .rface svg{width:150%;margin:20% 0 0 -8%}
+.rarr{margin-top:22px;font-size:20px;color:var(--muted)}
+.rmsg{padding:12px 16px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);text-align:center}
+.rmsg small{font-family:var(--hun);font-size:15px;color:var(--muted)}
+.rmsg p{margin:4px 0 0;font-size:24px;line-height:1.4}
+.rmsg p.pop{animation:popIn .35s cubic-bezier(.3,1.5,.5,1)}
+.rcompare{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.rcompare>div{padding:10px 12px;background:var(--paper2);border:2px dashed var(--ink);border-radius:12px;text-align:center}
+.rcompare small{font-family:var(--hun);font-size:14px;color:var(--muted)}
+.rcompare p{margin:4px 0 0;font-size:20px;line-height:1.4}
+
+@media (max-width:640px){
+  .g-swipe .sw-table{grid-template-columns:1fr 1fr;gap:10px}
+  .sw-deck{grid-column:1 / -1;order:-1;height:170px}
+  .sw-card{font-size:21px;padding:24px 14px}
+  .sw-bin{min-height:0;padding:8px}
+  .sw-bin b{font-size:16px}
+  .sw-btns .btn{flex:1;padding:0 10px;font-size:16px}
+  .rface{width:50px;height:50px}
+  .rmsg p{font-size:20px}
+  .sl-opts,.rpick{font-size:18px}
+  .g-sleuth .step{min-height:48px;font-size:18px;padding:6px 12px}
+  .rcompare p{font-size:17px}
+}

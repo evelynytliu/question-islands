@@ -197,7 +197,7 @@ function closeModals() { document.querySelectorAll('.modal').forEach(m => m.remo
 const SEAS = [
   { name: '第一片海域 · 思考工具', isles: [
     { no: 'No.01', n: '為什麼島', id: 'why', s: 'a', t: 'green', lm: 'mailbox', st: 'open' },
-    { no: 'No.02', n: '真假島', s: 'b', t: 'coral', lm: 'magnifier', st: 'build' },
+    { no: 'No.02', n: '真假島', id: 'zhenjia', s: 'b', t: 'coral', lm: 'magnifier', st: 'open' },
     { n: '鏡子島', s: 'c' }, { n: '岔路島', s: 'a' }] },
   { name: '第二片海域 · 東方智慧', isles: [
     { no: 'No.05', n: '好人島', id: 'haoren', s: 'c', t: 'yellow', lm: 'house', st: 'open' },
