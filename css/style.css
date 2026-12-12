@@ -551,3 +551,13 @@ svg{max-width:100%}
 .acct-m .who img,.acct-m .who svg{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);object-fit:cover;flex:none}
 .acct-m .who b{display:block;font-family:var(--wen);font-size:20px}
 .warn{color:var(--stamp)}
+
+/* ---------- 先聽再選（給還不太識字的孩子） ---------- */
+.reading{outline:3px solid var(--mustard);outline-offset:3px;animation:readPulse 1s ease-in-out infinite alternate}
+@keyframes readPulse{from{outline-color:var(--mustard)}to{outline-color:transparent}}
+.armed-say{outline:3.5px dashed var(--coral);outline-offset:4px;background-color:var(--paper2)}
+.armed-say::after{content:'再按一次就選它';position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);white-space:nowrap;padding:2px 10px;border-radius:999px;background:var(--coral);color:#fff;font:500 13px/1.5 var(--sans);box-shadow:0 2px 0 var(--ink);pointer-events:none;z-index:3;animation:none}
+.opt .say-ic{flex:none;margin-left:auto;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.opt .say-ic svg{width:20px;height:20px}
+.opt .say-ic:active{transform:scale(.92)}
+@media (prefers-reduced-motion: reduce){.reading{animation:none}}

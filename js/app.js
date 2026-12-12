@@ -129,16 +129,47 @@ document.addEventListener('keydown', () => SND.init(), { capture: true });
 /* ---------- 朗讀：每個角色不同的聲音（試玩用瀏覽器語音，之後換成錄音） ---------- */
 const canSpeak = 'speechSynthesis' in window;
 const VOICE = { kuai: [1.6, 1.12], man: [.7, .74], goose: [1.15, .95], aka: [.95, 1.05], baker: [.8, .95], kid: [1.3, 1], narr: [1, .92] };
-function stopSpeech() { if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {} }
-function speak(text, who = 'narr') {
-  if (!canSpeak || !S.voice || !text) return;
-  stopSpeech();
+let seqId = 0;   // 連續朗讀（題目＋每個選項）的編號；任何新的朗讀或停止都會讓舊的那串停下來
+function stopSpeech() { seqId++; document.querySelectorAll('.reading').forEach(e => e.classList.remove('reading')); if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {} }
+function utter(text, who, onend) {
   const vs = speechSynthesis.getVoices();
   const v = vs.find(x => x.lang === 'zh-TW') || vs.find(x => /zh[-_](TW|Hant)/i.test(x.lang)) || vs.find(x => /^zh/i.test(x.lang));
   const u = new SpeechSynthesisUtterance(text.replace(/……/g, '，').replace(/[「」『』（）]/g, ''));
   const [p, r] = VOICE[who] || VOICE.narr;
   u.lang = 'zh-TW'; u.pitch = p; u.rate = r; if (v) u.voice = v;
-  try { speechSynthesis.speak(u); } catch (e) {}
+  if (onend) { u.onend = onend; u.onerror = onend; }
+  try { speechSynthesis.speak(u); } catch (e) { onend && onend(); }
+}
+// force：孩子自己按了「念出來」，就算朗讀關著也要念
+function speak(text, who = 'narr', force = false) {
+  if (!canSpeak || !text || !(S.voice || force)) return;
+  stopSpeech(); utter(text, who);
+}
+// 依序念一串：[{ text, who, el }]，念到哪一個，那個元素就亮起來
+function speakSeq(items) {
+  if (!canSpeak || !S.voice) return;
+  stopSpeech(); const id = seqId;
+  const next = i => {
+    document.querySelectorAll('.reading').forEach(e => e.classList.remove('reading'));
+    if (id !== seqId || i >= items.length) return;
+    const it = items[i];
+    if (it.el && document.body.contains(it.el)) it.el.classList.add('reading');
+    utter(it.text, it.who || 'narr', () => setTimeout(() => next(i + 1), 220));
+  };
+  next(0);
+}
+// 先聽再選：7–9 歲而且開著朗讀時，第一次按只會念出來、亮起來；再按同一個才算選。
+// 用法：if (!armTap(按鈕, '要念的字')) return;   // 回傳 true 才繼續做「選了」的事
+const listenFirst = () => young() && canSpeak && S.voice;
+let armedEl = null;
+function disarm() { if (armedEl) armedEl.classList.remove('armed-say'); armedEl = null; }
+function armTap(el, text, who = 'narr') {
+  if (!listenFirst()) { stopSpeech(); return true; }
+  if (armedEl === el && document.body.contains(el)) { disarm(); stopSpeech(); return true; }
+  disarm(); armedEl = el;
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+  el.classList.add('armed-say'); fx('tap'); speak(text, who);
+  return false;
 }
 if (canSpeak) speechSynthesis.onvoiceschanged = () => {};
 
@@ -155,6 +186,7 @@ const CAST = {
 Object.assign(CAST, window.CAST_EXT || {});
 Object.assign(VOICE, window.VOICE_EXT || {});
 const portrait = who => `<span class="pt pt-${who}">${CAST[who].art({})}</span>`;
+const SAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ICON = {
   gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 5-1.9-.4a7 7 0 0 1-.7 1.6l1.1 1.6-1.9 1.9-1.6-1.1a7 7 0 0 1-1.6.7l-.4 1.9h-2.8l-.4-1.9a7 7 0 0 1-1.6-.7l-1.6 1.1-1.9-1.9 1.1-1.6a7 7 0 0 1-.7-1.6l-1.9-.4v-2.8l1.9-.4a7 7 0 0 1 .7-1.6L4.8 6.5l1.9-1.9 1.6 1.1a7 7 0 0 1 1.6-.7l.4-1.9h2.8l.4 1.9a7 7 0 0 1 1.6.7l1.6-1.1 1.9 1.9-1.1 1.6a7 7 0 0 1 .7 1.6l1.9.4Z" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1.5" stroke-linejoin="round"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#2F2E38"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#2F2E38"/></svg>',
@@ -706,7 +738,9 @@ function api(R, x) {
       const multi = !!o.multi;
       const picked = new Set();
       let otherText = '';
-      speak(o.prompt, o.who || 'narr');
+      const optSay = k => k === 'other' ? o.other.l : opts[k].l + (opts[k].sub ? '，' + opts[k].sub : '');
+      const sayIc = k => canSpeak && !listenFirst() ? `<span class="say-ic" data-say="${k}" role="button" aria-label="念出來">${SAY_ICON}</span>` : '';
+      stopSpeech();
       const res = await pend(R, done => {
         const panel = $('panel');
         const draw = writing => {
@@ -715,7 +749,7 @@ function api(R, x) {
             <p class="pq">${o.who ? portrait(o.who) : '<span class="qmark">？</span>'}<span>${esc(o.prompt)}</span></p>
             ${writing ? `<div class="write"><textarea id="wr" rows="2" placeholder="${esc(o.other.ph || '寫下來……')}">${esc(otherText)}</textarea>
                 <div class="row"><button type="button" class="btn ghost" data-w="back">← 回去選</button><button type="button" class="btn coral" data-w="ok" ${otherText.trim().length >= 2 ? '' : 'disabled'}>好了</button></div></div>`
-              : `<div class="opts n${n}${multi ? ' multi' : ''}">${opts.map((z, k) => `<button type="button" class="opt" data-k="${k}" aria-pressed="${picked.has(k)}">${z.icon || ''}<span><b>${esc(z.l)}</b>${z.sub ? `<small>${esc(z.sub)}</small>` : ''}</span>${multi ? '<i class="ck" aria-hidden="true">✓</i>' : ''}</button>`).join('')}${o.other ? `<button type="button" class="opt other" data-k="other" aria-pressed="${!!otherText && multi}"><span><b>${esc(o.other.l)}</b></span></button>` : ''}</div>
+              : `<div class="opts n${n}${multi ? ' multi' : ''}">${opts.map((z, k) => `<button type="button" class="opt" data-k="${k}" aria-pressed="${picked.has(k)}">${z.icon || ''}<span><b>${esc(z.l)}</b>${z.sub ? `<small>${esc(z.sub)}</small>` : ''}</span>${multi ? '<i class="ck" aria-hidden="true">✓</i>' : ''}${sayIc(k)}</button>`).join('')}${o.other ? `<button type="button" class="opt other" data-k="other" aria-pressed="${!!otherText && multi}"><span><b>${esc(o.other.l)}</b></span>${sayIc('other')}</button>` : ''}</div>
                 ${multi ? `<div class="row center"><button type="button" class="btn coral" data-w="multi" ${picked.size || otherText ? '' : 'disabled'}>就是這些 ✓</button></div>` : ''}`}
           </div>`;
           fitPanel(true);
@@ -729,6 +763,8 @@ function api(R, x) {
           return { v: vs, l: ls.join('、') };
         };
         panel.onclick = e => {
+          const sy = e.target.closest('[data-say]');
+          if (sy) { fx('tap'); speak(optSay(sy.dataset.say), 'narr', true); return; }
           const w = e.target.closest('[data-w]'), b = e.target.closest('.opt');
           if (w) {
             const k = w.dataset.w;
@@ -742,21 +778,26 @@ function api(R, x) {
           }
           if (!b) return;
           const k = b.dataset.k;
-          if (k === 'other') { fx('tap'); draw(true); return; }
+          if (k === 'other') { if (!armTap(b, optSay(k))) return; fx('tap'); draw(true); return; }
           const n = Number(k);
           if (multi) {
-            fx('tap');
+            fx('tap'); if (listenFirst()) speak(optSay(n)); else stopSpeech();
             if (picked.has(n)) picked.delete(n);
             else { if (opts[n].only) { picked.clear(); otherText = ''; } else [...picked].forEach(q => opts[q].only && picked.delete(q)); picked.add(n); }
             draw(false); return;
           }
+          if (!armTap(b, optSay(n))) return;
           fx('ok'); b.setAttribute('aria-pressed', 'true'); b.classList.add('chosen');
           panel.querySelectorAll('.opt').forEach(z => { if (z !== b) z.classList.add('fade'); });
           panel.onclick = null;
           setTimeout(() => done({ v: opts[n].v, l: opts[n].l }), reduce ? 0 : 420);
         };
         draw(false);
+        // 題目出現：先念題目，再一個一個念選項（念到的那個會亮）
+        const els = [...panel.querySelectorAll('.opt')];
+        speakSeq([{ text: o.prompt, who: o.who || 'narr' }].concat(els.map(el => ({ text: optSay(el.dataset.k), el }))));
       });
+      disarm();
       if (o.key) R.d[o.key] = res;
       return res;
     },
@@ -875,6 +916,7 @@ const GAMES = {
       b.onclick = e => {
         const btn = e.target.closest('.rb');
         if (btn && !busy) {
+          if (!armTap(btn, labels[Number(btn.dataset.k)])) return;
           busy = true;
           const k = Number(btn.dataset.k);
           btn.classList.add('press'); fx('stamp');
@@ -927,7 +969,7 @@ const GAMES = {
         }
       };
       const select = sl => {
-        fx('tap');
+        fx('tap'); if (listenFirst()) speak(sl.textContent);
         b.querySelectorAll('.slip').forEach(z => z.setAttribute('aria-pressed', 'false'));
         if (sel === sl.dataset.id) { sel = null; b.querySelectorAll('.drawer').forEach(z => z.classList.remove('armed')); return; }
         sel = sl.dataset.id; sl.setAttribute('aria-pressed', 'true');
@@ -970,7 +1012,7 @@ const GAMES = {
         const sl = e.target.closest('.slip');
         if (sl) { if (!sl.dataset.dragged) select(sl); return; }
         const dr = e.target.closest('.drawer');
-        if (dr) { if (sel) drop(sel, dr.dataset.k); else { fx('tap'); hostSay(x.pickFirst || '先選一張紙條喔。', hw); } }
+        if (dr) { if (sel) { if (armTap(dr, x.names[dr.dataset.k])) drop(sel, dr.dataset.k); } else { fx('tap'); hostSay(x.pickFirst || '先選一張紙條喔。', hw); } }
       };
       R.cleanup = () => { document.querySelectorAll('.slip.ghost').forEach(z => z.remove()); };
     });
@@ -1021,6 +1063,7 @@ const GAMES = {
         if (e.target.closest('#lever')) { spin(); return; }
         const p = e.target.closest('[data-p]');
         if (p && cur) {
+          if (!armTap(p, p.textContent)) return;
           fx('ok');
           spins.push({ c: cur, pick: p.dataset.p });
           const lg = $('lg' + (spins.length - 1)); lg.classList.add('on', p.dataset.p); lg.textContent = p.dataset.p === 'return' ? '還' : '留';
@@ -1075,8 +1118,8 @@ const GAMES = {
     return pend(R, done => {
       b.onclick = e => {
         const a = e.target.closest('[data-s]'), c = e.target.closest('[data-t]');
-        if (a) { s = a.dataset.s; fx('pop'); compose(); return; }
-        if (c) { t = c.dataset.t; fx('pop'); compose(); return; }
+        if (a) { s = a.dataset.s; fx('pop'); if (listenFirst() && !(s && t)) speak(s); compose(); return; }
+        if (c) { t = c.dataset.t; fx('pop'); if (listenFirst() && !(s && t)) speak(t); compose(); return; }
         if (e.target.closest('#own')) {
           own = true; fx('tap');
           b.querySelector('.qpaper').innerHTML = `<textarea id="qw" class="hand" rows="3" placeholder="我想問……">${esc($('qt').textContent)}</textarea>`;
@@ -1118,6 +1161,8 @@ const GAMES = {
       b.onclick = e => {
         const m = e.target.closest('.mach');
         if (m && !busy && n < x.raws.length) {
+          const tl = x.tools.find(z => z.k === m.dataset.k);
+          if (!armTap(m, tl.l + (tl.sub ? '，' + tl.sub : ''))) return;
           busy = true; fx('stamp'); const i = n;
           b.querySelectorAll('.mach').forEach(z => z.classList.toggle('on', z === m));
           m.classList.remove('press'); void m.offsetWidth; m.classList.add('press');
@@ -1181,7 +1226,8 @@ const GAMES = {
 };
 
 // 新島的小遊戲：window.GAME_EXT.名字 = (R, data, g, K) => Promise，K 是引擎給的工具
-const K = { board, unboard, host, hostSay, pend, fx, speak, portrait, name: who => (CAST[who] || {}).n || who, esc, $, young, reduce };
+// 給 7–9 歲不識字的孩子「先聽再選」：選的按鈕在 onclick 裡先寫 if (!K.armTap(按鈕, '要念的字')) return;  可以來回取消的選擇（拖曳、勾選）就用 if (K.listenFirst()) K.speak(字)
+const K = { board, unboard, host, hostSay, pend, fx, speak, speakSeq, armTap, listenFirst, stopSpeech, portrait, name: who => (CAST[who] || {}).n || who, esc, $, young, reduce };
 Object.keys(window.GAME_EXT || {}).forEach(k => { if (!GAMES[k]) GAMES[k] = window.GAME_EXT[k]; });
 
 /* ---------- 思考日記（貼紙簿 + 信 + 想過的事） ---------- */
