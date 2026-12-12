@@ -1,0 +1,113 @@
+/* 河流島：新角色的頭像、水流動畫、三個小遊戲（逆流而上、快快的豆芽、用力量尺）
+   全部寫在 .river-、.g-river、.pt-river-、.w-river- 底下，不改全域樣式。 */
+
+/* 頭像：把角色裁成大頭 */
+.pt-river-beaver svg{width:170%;left:-38%;top:-4%}
+.pt-river-bug svg{width:190%;left:-74%;top:-14%}
+.pt-river-heron svg{width:230%;left:-86%;top:2%}
+.dlg.w-river-beaver .face{background:#F3E3B0}.dlg.w-river-beaver .nm{background:#C99E6A}
+.dlg.w-river-bug .face{background:#E4F0E6}.dlg.w-river-bug .nm{background:#E08A74;color:#fff}
+.dlg.w-river-heron .face{background:#DDEEEA}.dlg.w-river-heron .nm{background:#6FA6B4;color:#fff}
+.bhost .pt-river-beaver,.pq .pt-river-beaver,.g-river .rv-pt .pt-river-beaver,.g-river .rv-pin .pt-river-beaver{background:#F3E3B0}
+.bhost .pt-river-bug,.pq .pt-river-bug,.g-river .rv-pt .pt-river-bug,.g-river .rv-pin .pt-river-bug{background:#E4F0E6}
+.bhost .pt-river-heron,.pq .pt-river-heron,.g-river .rv-pt .pt-river-heron{background:#DDEEEA}
+
+/* 水流：往左流（河）、往下（瀑布）、往上（逆流地圖） */
+.river-flow{animation:riverFlow 2.6s linear infinite}
+.river-fall{animation:riverFall 1s linear infinite}
+.river-flowup{animation:riverUp 1.6s linear infinite}
+@keyframes riverFlow{to{stroke-dashoffset:68}}
+@keyframes riverFall{to{stroke-dashoffset:-34}}
+@keyframes riverUp{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion: reduce){.river-flow,.river-fall,.river-flowup{animation:none}}
+
+/* 共用 */
+.g-river{font-size:19px}
+.g-river .rv-pt{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:#F3E3B0;overflow:hidden}
+.g-river .rv-pt .pt-kuai,.g-river .rv-pin .pt-kuai{background:#F6DDD3}
+.g-river .rv-pt .pt-man,.g-river .rv-pin .pt-man{background:#E4F0E6}
+.g-river .gcell.row{align-items:center}
+
+/* ---------- 逆流而上 ---------- */
+.rv-paddle{display:flex;gap:16px;align-items:stretch}
+.rv-map{flex:none;width:96px;padding:4px;background:#E4F0E6;border:2.5px solid var(--ink);border-radius:16px}
+.rv-map svg{display:block;width:100%;height:auto}
+.rv-map .rv-mk.now circle{fill:var(--mustard)}
+.rv-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.rv-seg{position:relative;padding:10px 60px 10px 14px;background:#FFF8E6;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);animation:popIn .35s cubic-bezier(.3,1.5,.5,1)}
+.rv-seg small{display:block;font:13px/1.4 var(--sans);color:var(--muted)}
+.rv-seg b{display:block;font:400 22px/1.3 var(--hun)}
+.rv-seg p{margin:4px 0 0;font:19px/1.5 var(--wen)}
+.rv-seg .say-btn{position:absolute;right:8px;top:8px}
+.rv-pow{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:var(--paper2);border:2px solid var(--ink);border-radius:999px}
+.rv-pow b{font:400 14px/1 var(--hun);margin-right:4px}
+.rv-pow i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.rv-pow i.on{background:var(--coral)}
+.rv-opts{display:flex;flex-direction:column;gap:8px}
+.rv-opts .gcell .btn{flex:1;min-width:0;text-align:left;white-space:normal;line-height:1.35}
+.rv-opts .btn.chosen{outline:4px solid var(--mustard);outline-offset:2px}
+.rv-opts .btn:disabled{opacity:.55}
+.rv-opts .btn.chosen:disabled{opacity:1}
+
+/* ---------- 快快的豆芽 ---------- */
+.rv-garden{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:8px 14px;background:#EEF4E2;border:2.5px solid var(--ink);border-radius:18px}
+.rv-day{justify-self:start;padding:4px 12px;background:var(--mustard);border:2px solid var(--ink);border-radius:10px;font:400 17px/1.4 var(--hun)}
+.rv-pot{width:132px}
+.rv-pot svg{display:block;width:100%;height:auto}
+.rv-gnote{margin:0;font-size:18px;line-height:1.45;color:var(--ink)}
+.rv-acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.rv-acts .gcell .btn{min-width:0}
+.g-rvsprout .log .lg.rv-care{background:#A9D8D3}
+.g-rvsprout .log .lg.rv-pull{background:#F0B9A3}
+.g-rvsprout .log .lg.rv-skip{background:var(--paper2)}
+
+/* ---------- 用力量尺 ---------- */
+.rv-sit{position:relative;padding:10px 60px 10px 60px;text-align:center;background:#FFF8E6;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);animation:popIn .35s cubic-bezier(.3,1.5,.5,1)}
+.rv-sit small{display:block;font:13px/1.4 var(--sans);color:var(--muted)}
+.rv-sit p{margin:2px 0 0;font:22px/1.45 var(--wen)}
+.rv-sit .say-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%)}
+.rv-track{margin:14px 0 6px}
+/* 兩端的字和格子下面的字重複，藏起來 */
+.rv-ends{display:none}
+.rv-line{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px}
+.rv-line::before{content:'';position:absolute;left:10%;right:10%;top:24px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--coral),var(--mustard) 50%,#8CC6D6)}
+.rv-notch{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 0 4px;background:none;border:0;font:inherit;color:var(--ink);cursor:pointer}
+.rv-notch .dot{position:relative;width:48px;height:48px;border-radius:50%;background:var(--paper2);border:2.5px solid var(--ink);overflow:hidden;transition:transform .15s}
+.rv-notch.on .dot{background:#F6DDD3;transform:scale(1.12);box-shadow:0 0 0 4px var(--mustard)}
+.rv-notch small{font:16px/1.25 var(--hand);text-align:center}
+.rv-notch:disabled{cursor:default}
+.rv-notch .pins{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:4px}
+.rv-pin{position:relative;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:#F3E3B0;overflow:hidden;animation:popIn .35s cubic-bezier(.3,1.5,.5,1) both}
+.rv-who{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rv-who:empty{display:none}
+.rv-why{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--paper2);border:2px solid var(--ink);border-radius:12px;animation:optIn .35s cubic-bezier(.3,1.5,.5,1) both}
+.rv-why:nth-child(2){animation-delay:.06s}.rv-why:nth-child(3){animation-delay:.12s}.rv-why:nth-child(4){animation-delay:.18s}
+.rv-why p{flex:1;min-width:0;margin:0;font:16px/1.4 var(--hand)}
+.rv-why b{display:block;font:400 13px/1.3 var(--hun);color:var(--muted)}
+.g-rvscale #rvrow{margin-top:10px}
+
+/* ---------- 手機寬度 ---------- */
+@media (max-width: 560px){
+  .g-river{font-size:17px}
+  .rv-paddle{gap:10px}
+  .rv-map{width:62px;padding:2px;border-radius:12px}
+  .rv-seg{padding:8px 56px 8px 10px}
+  .rv-seg b{font-size:19px}
+  .rv-seg p{font-size:16px}
+  .rv-opts .gcell .btn{font-size:16px;padding:10px 12px}
+  .rv-garden{grid-template-columns:auto 1fr;grid-template-areas:'day day' 'pot note';gap:8px;padding:8px}
+  .rv-day{grid-area:day;font-size:15px}
+  .rv-pot{grid-area:pot;width:96px}
+  .rv-gnote{grid-area:note;font-size:16px}
+  .rv-acts{flex-direction:column;align-items:stretch;gap:6px}
+  .rv-acts .gcell .btn{flex:1;font-size:17px;padding:10px 12px}
+  .rv-sit{padding:8px 56px 8px 56px}
+  .rv-sit p{font-size:18px}
+  .rv-line{gap:0}
+  .rv-line::before{top:19px}
+  .rv-notch .dot{width:38px;height:38px}
+  .rv-notch small{font-size:13px}
+  .rv-pin{width:24px;height:24px}
+  .rv-who{grid-template-columns:1fr}
+  .rv-why p{font-size:15px}
+}
