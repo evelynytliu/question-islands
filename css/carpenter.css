@@ -1,0 +1,82 @@
+/* 問號群島 · 木匠島的樣式
+   全部寫在 .g-carpenter-、.pt-carpenter-、.w-carpenter- 底下，不改全域樣式。 */
+
+/* 頭像、對話框顏色 */
+.pt-carpenter-beaver svg{width:150%;left:-25%;top:-12%}
+.pt-carpenter-magpie svg{width:150%;left:-28%;top:-10%}
+.dlg.w-carpenter-beaver .face{background:#F1DDBF}.dlg.w-carpenter-beaver .nm{background:#C99A68}
+.dlg.w-carpenter-magpie .face{background:#E3E8F0}.dlg.w-carpenter-magpie .nm{background:#9DB0C8}
+.bhost .pt-carpenter-beaver,.pq .pt-carpenter-beaver{background:#F1DDBF}
+.bhost .pt-carpenter-magpie,.pq .pt-carpenter-magpie{background:#E3E8F0}
+
+/* ---------- 換個用法 ---------- */
+.g-carpenter-reuse{font-size:19px}
+.g-carpenter-reuse .carpenter-bench{display:grid;grid-template-columns:minmax(180px,230px) 1fr;gap:18px;align-items:start}
+.g-carpenter-reuse .carpenter-card{position:relative;min-height:220px;padding:12px 12px 14px;background:#F7EAD3;border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);text-align:center;transition:background .25s}
+.g-carpenter-reuse .carpenter-card.in{animation:popIn .4s cubic-bezier(.3,1.5,.5,1)}
+.g-carpenter-reuse .carpenter-card.done{background:#FFF3C4}
+.g-carpenter-reuse .carpenter-art{width:120px;margin:4px auto 0}
+.g-carpenter-reuse .carpenter-art svg{display:block;width:100%;height:auto}
+.g-carpenter-reuse .carpenter-nm{margin:6px 0 0;font-family:var(--wen);font-size:22px;line-height:1.35}
+.g-carpenter-reuse .carpenter-new{margin:10px 0 0;padding:6px 8px;background:var(--paper2);border:2px dashed var(--ink);border-radius:12px;animation:stampIn .4s ease}
+.g-carpenter-reuse .carpenter-new small{display:block;font:14px/1.3 var(--hun);color:var(--stamp)}
+.g-carpenter-reuse .carpenter-new b{display:block;font:400 22px/1.35 var(--hand)}
+.g-carpenter-reuse .carpenter-alldone{margin:70px 0 0;font-family:var(--wen);font-size:24px;line-height:1.45}
+.g-carpenter-reuse .carpenter-uses{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.g-carpenter-reuse .carpenter-uses .gcell.row{align-items:center}
+.g-carpenter-reuse .carpenter-uses .gcell.row .opt{flex:1;min-width:0}
+.g-carpenter-reuse .carpenter-use{width:100%;font-size:21px}
+.g-carpenter-reuse .carpenter-ask,.g-carpenter-reuse .carpenter-tip{margin:0;font-family:var(--wen);font-size:22px;line-height:1.45}
+.g-carpenter-reuse .carpenter-tip{color:var(--muted)}
+.g-carpenter-reuse .carpenter-uses .write textarea{width:100%}
+.g-carpenter-reuse .carpenter-shelf{display:flex;flex-wrap:wrap;gap:8px;min-height:30px;margin-top:16px;padding:8px 10px;border-top:6px solid #B98A5A;border-radius:4px;background:linear-gradient(#F2E4CB,#F7EEDD)}
+.g-carpenter-reuse .carpenter-shelfit{display:flex;flex-direction:column;align-items:center;width:78px;animation:popIn .4s cubic-bezier(.3,1.6,.5,1)}
+.g-carpenter-reuse .carpenter-shelfit .a{width:48px}
+.g-carpenter-reuse .carpenter-shelfit .a svg{display:block;width:100%;height:auto}
+.g-carpenter-reuse .carpenter-shelfit small{font:14px/1.3 var(--hun);text-align:center}
+
+/* ---------- 有用機 ---------- */
+.g-carpenter-machine{font-size:19px}
+.g-carpenter-machine .carpenter-lab{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+.g-carpenter-machine .carpenter-mach svg{display:block;width:100%;height:auto}
+.g-carpenter-machine .carpenter-mach.chomp{animation:bump .4s ease}
+.g-carpenter-machine .carpenter-isle{--cp-gray:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;background:#DDEFE3;border:2.5px solid var(--ink);border-radius:26px;filter:grayscale(var(--cp-gray));transition:filter .5s ease}
+.g-carpenter-machine .carpenter-tcell{gap:6px}
+.g-carpenter-machine .carpenter-thing{position:relative;width:100%;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);color:var(--ink);cursor:pointer;transition:opacity .3s,transform .3s}
+.g-carpenter-machine .carpenter-thing:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.g-carpenter-machine .carpenter-thing .a{width:58px}
+.g-carpenter-machine .carpenter-thing .a svg{display:block;width:100%;height:auto}
+.g-carpenter-machine .carpenter-thing b{font:400 18px/1.3 var(--hand);text-align:center}
+.g-carpenter-machine .carpenter-gonetag{display:none;font:normal 14px/1.3 var(--hun);color:var(--stamp)}
+.g-carpenter-machine .carpenter-thing.gone{background:transparent;border-style:dashed;box-shadow:none}
+.g-carpenter-machine .carpenter-thing.gone .a{opacity:.18}
+.g-carpenter-machine .carpenter-thing.gone .carpenter-gonetag{display:block}
+.g-carpenter-machine .carpenter-meter{margin:12px 0 6px;text-align:center;font-family:var(--wen);font-size:21px}
+
+@media (max-width:640px){
+  .g-carpenter-reuse,.g-carpenter-machine{font-size:17px}
+  .g-carpenter-reuse .carpenter-bench{grid-template-columns:1fr;gap:12px}
+  /* 手機：卡片橫放，圖在左、字在中，喇叭在右上角，不壓到字 */
+  .g-carpenter-reuse .carpenter-card{min-height:0;display:grid;grid-template-columns:76px 1fr;column-gap:10px;align-items:center;padding:8px 60px 8px 10px;text-align:left}
+  .g-carpenter-reuse .carpenter-art{width:72px;margin:0;grid-row:span 2}
+  .g-carpenter-reuse .carpenter-nm{margin:0;font-size:20px;align-self:end}
+  .g-carpenter-reuse .carpenter-card:not(.done) .carpenter-nm{grid-row:span 2;align-self:center}
+  .g-carpenter-reuse .carpenter-new{margin:4px 0 0;padding:4px 8px}
+  .g-carpenter-reuse .carpenter-new b{font-size:19px}
+  .g-carpenter-reuse .carpenter-alldone{grid-column:1/-1;margin:16px 0;text-align:center}
+  .g-carpenter-reuse .carpenter-ask,.g-carpenter-reuse .carpenter-tip{font-size:19px}
+  .g-carpenter-reuse .carpenter-use{font-size:19px;min-height:54px}
+  .g-carpenter-reuse .carpenter-shelf{margin-top:12px}
+  .g-carpenter-reuse .carpenter-shelfit{width:66px}
+  .g-carpenter-reuse .carpenter-shelfit .a{width:38px}
+  .g-carpenter-machine .carpenter-lab{grid-template-columns:1fr;gap:8px}
+  .g-carpenter-machine .carpenter-mach{width:110px;margin:0 auto}
+  .g-carpenter-machine .carpenter-isle{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px;border-radius:18px}
+  .g-carpenter-machine .carpenter-thing{min-height:96px}
+  .g-carpenter-machine .carpenter-thing .a{width:46px}
+  .g-carpenter-machine .carpenter-meter{font-size:19px}
+}
+@media (prefers-reduced-motion: reduce){
+  .g-carpenter-reuse .carpenter-card.in,.g-carpenter-reuse .carpenter-new,.g-carpenter-reuse .carpenter-shelfit,.g-carpenter-machine .carpenter-mach.chomp{animation:none}
+  .g-carpenter-machine .carpenter-isle{transition:none}
+}
