@@ -54,6 +54,8 @@ svg{max-width:100%}
 .brand{display:flex;align-items:center;gap:10px}
 .brand h1{margin:0;font-family:var(--wen);font-size:24px;letter-spacing:.06em;white-space:nowrap}
 .seal{width:40px;height:40px;flex:none;border:2px solid var(--stamp);border-radius:8px;color:var(--stamp);display:grid;place-items:center;font-family:var(--wen);font-size:24px;font-weight:700;transform:rotate(-6deg);background:var(--paper2)}
+/* 標題列的 logo：問號羅盤（img/logo.svg），取代原本的「問」字印章；任務卡上的「問」印章不變 */
+.brand .seal{width:46px;height:46px;border:0;border-radius:0;transform:none;font-size:0;color:transparent;background:url(../img/logo.svg) center/contain no-repeat}
 
 /* ---------- 大地圖 ---------- */
 .lobby{min-height:100dvh;background:var(--sea) var(--wave)}
