@@ -127,6 +127,15 @@ svg{max-width:100%}
 .node.next .disc{background:var(--coral);animation:pulseRing 1.6s ease-out infinite}
 .node.open .disc{background:var(--mustard)}
 .node.bonus.open .disc{background:var(--sea);border-style:solid}
+/* 小遊戲是選玩的：在島上地圖上比主線小、顏色淡，名字前面標「選玩」，不搶主線的目光 */
+.node.bonus{opacity:.78}
+.node.bonus .disc{width:38px;height:38px;font-size:18px;box-shadow:0 2px 0 var(--ink);border-width:2px}
+.node.bonus .nm{background:rgba(251,247,238,.88);border:0;color:#55525E;font-size:12px;padding:0 6px;border-radius:6px}
+.node.bonus .nm::before{content:"選玩・"}
+.node.bonus.done{opacity:.9}
+.side-games{margin:2px 0 0;text-align:center;font-size:15px;color:var(--muted);line-height:1.7}
+.side-games a{color:var(--ink);font-family:var(--hun);text-decoration:underline;text-underline-offset:3px}
+.side-games small{font-size:13px}
 .node.done .disc{background:var(--moss);color:var(--paper2);font-size:30px}
 .node.locked{cursor:not-allowed}
 .node.locked .disc{background:#E3DACA;box-shadow:0 2px 0 rgba(47,46,56,.5);border-color:rgba(47,46,56,.55)}
@@ -540,7 +549,7 @@ svg{max-width:100%}
   .hud .title b{font-size:18px}
   .node{transform:translate(-50%,-24px)}
   .node .disc{width:48px;height:48px;font-size:24px}
-  .node.bonus .disc{width:40px;height:40px}
+  .node.bonus .disc{width:34px;height:34px}
   .node .nm{font-size:12px;padding:0 6px}
 }
 /* 橫拿手機：畫面很矮時，對話框小一點 */

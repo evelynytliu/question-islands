@@ -762,6 +762,8 @@ function complete(R, x, l) {
   const nx = nextMain(x);
   const final = l.final;
   const bonus = x.levels.filter(z => z.bonus && !prog(x.id).done.includes(z.id) && unlocked(x, z));
+  // 小遊戲是選玩的：主線還沒走完時，只在「下一關」下面放一行小小的連結（7–9 歲不推挑戰關）
+  const side = nx && !final ? bonus.filter(z => !(z.old && young())).slice(0, 2) : [];
   const m = modal(`<div class="done-head"><span class="kicker">${l.main ? `第 ${l.no} 關` : '小遊戲'}</span><h3>${final ? `${x.name}的燈塔亮了！` : '過關！'}</h3></div>
     <p class="center">${final ? `你拿到了徽章：${esc(x.badge.name)}。` : `「${esc(l.name)}」完成了。`}這一關拿到：</p>
     <div class="stk-row big">${R.got.map(s => `<span class="pop">${A.sticker(s)}<small>${A.STICKERS[s].n}</small></span>`).join('') || '<span class="small">（這次沒有新貼紙）</span>'}</div>
@@ -771,7 +773,8 @@ function complete(R, x, l) {
       ${nx && !final ? `<a class="btn coral big" href="#play/${x.id}/${nx.id}">下一關：${esc(nx.name)} ${ICON.play}</a>` : ''}
       ${!nx && bonus.length && !final ? `<a class="btn coral big" href="#play/${x.id}/${bonus[0].id}">玩小遊戲：${esc(bonus[0].name)}</a>` : ''}
       ${final ? '<a class="btn coral big" href="#map">回群島</a>' : ''}
-    </div>`, 'done-m');
+    </div>
+    ${side.length ? `<p class="side-games">想多玩一下？可以先玩小遊戲：${side.map(z => `<a href="#play/${x.id}/${z.id}" data-close>${esc(z.name)}</a>`).join('、')}<br><small>不玩也沒關係，直接下一關就好。</small></p>` : ''}`, 'done-m');
   m.querySelector('#home-card')?.addEventListener('click', () => takeHome(x));
 }
 
