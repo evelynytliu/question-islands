@@ -1,6 +1,6 @@
 /* 問號群島 · 真假島的插畫
    沿用 art.js 的畫法（錯位墨線、米紙、珊瑚、芥末黃），只往 window.ART 上加東西：
-   角色（海獺奶奶、廣播海鷗嘎嘎、海草阿嬤）、場景、道具、貼紙、徽章、島內地圖。 */
+   角色（海獺奶奶、廣播海鷗嘎嘎、海草阿媽）、場景、道具、貼紙、徽章、島內地圖。 */
 (() => {
   const A = window.ART;
   if (!A) return;
@@ -73,14 +73,14 @@
   </svg>`;
   }
 
-  // 海草阿嬤：背上長滿海草的老海龜（就是大家說的「怪獸」）
+  // 海草阿媽：背上長滿海草的老海龜（就是大家說的「怪獸」）
   function grandma(o = {}) {
     const eyes = o.sleep
       ? '<path d="M164 58 Q168 61 172 58" fill="none" stroke="#2F2E38" stroke-width="1.8" stroke-linecap="round"/>'
       : '<circle cx="168" cy="57" r="3" fill="#2F2E38"/><circle cx="169" cy="56" r="1" fill="#FBF7EE"/><path d="M162 51 Q168 48 174 51" fill="none" stroke="#2F2E38" stroke-width="1.3" stroke-linecap="round"/>';
     const zz = o.sleep ? '<text x="182" y="30" font-family="Huninn,sans-serif" font-size="16" fill="#3B4A6B">z</text><text x="192" y="18" font-family="Huninn,sans-serif" font-size="12" fill="#3B4A6B">z</text>' : '';
     const weed = (x, h, c) => `<path d="M${x} 40 C${x - 6} ${40 + h * .4} ${x + 6} ${40 + h * .7} ${x - 2} ${40 + h}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
-    return `<svg viewBox="0 0 210 120" role="img" aria-label="海草阿嬤（老海龜）">
+    return `<svg viewBox="0 0 210 120" role="img" aria-label="海草阿媽（老海龜）">
   <ellipse cx="104" cy="114" rx="92" ry="6" fill="rgba(47,46,56,.12)"/>
   <path d="M26 96 C8 104 4 114 16 114 C30 114 40 106 44 98 Z" fill="#8FB59A"/>
   <path d="M150 96 C170 104 176 114 162 114 C148 114 138 106 136 98 Z" fill="#8FB59A"/>
@@ -123,7 +123,7 @@
     </g></svg>`;
   }
 
-  // 沙灘上的大腳印：形狀像一朵花（其實是海草阿嬤的鰭印）
+  // 沙灘上的大腳印：形狀像一朵花（其實是海草阿媽的鰭印）
   const footprint = () => `<svg viewBox="0 0 120 90" aria-hidden="true"><g fill="#C9AE86" stroke="#9A7E58" stroke-width="1.6">
     <ellipse cx="60" cy="56" rx="24" ry="20"/><ellipse cx="28" cy="34" rx="12" ry="10"/><ellipse cx="50" cy="18" rx="11" ry="10"/><ellipse cx="74" cy="18" rx="11" ry="10"/><ellipse cx="94" cy="36" rx="12" ry="10"/></g>
     <path d="M44 56 q16 -8 32 0" fill="none" stroke="#9A7E58" stroke-width="1.4" opacity=".7"/></svg>`;
@@ -139,7 +139,7 @@
     <text x="100" y="134" text-anchor="middle" font-family="Iansui,sans-serif" font-size="14" fill="${INK}">${clear ? '第二張：清楚一點' : '漁夫阿伯拍的'}</text>
     <rect x="10" y="8" width="180" height="134" fill="none" stroke="${INK}" stroke-width="1.3" transform="translate(-3 -3)"/></g></svg>`;
 
-  // 嘎嘎拍到的「會飛的阿嬤」：仔細看，是用海草剪貼的
+  // 嘎嘎拍到的「會飛的阿媽」：仔細看，是用海草剪貼的
   const flyingPhoto = () => `<svg viewBox="0 0 200 150" aria-hidden="true"><g transform="rotate(2 100 75)">
     <rect x="10" y="8" width="180" height="134" fill="#FBF7EE"/><rect x="22" y="20" width="156" height="94" fill="#D4E6EE"/>
     <path d="M30 50 q14 -12 28 0 M140 40 q10 -8 20 0" stroke="#FBF7EE" stroke-width="6" fill="none" stroke-linecap="round"/>

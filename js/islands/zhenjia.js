@@ -206,21 +206,21 @@ window.ISLANDS.zhenjia = {
   // 第三關：結局
   endings: {
     go: {
-      lines: [['narr', '大家划船出海。海面突然鼓起來！大家都尖叫。', 'rise'], ['narr', '原來是海草阿嬤，醒來看燈籠。', 'grandma'],
-        ['narr', '快快嚇暈了。小橡掉進海裡，被阿嬤頂了回來。', 'faint']],
+      lines: [['narr', '大家划船出海。海面突然鼓起來！大家都尖叫。', 'rise'], ['narr', '原來是海草阿媽（就是奶奶），醒來看燈籠。', 'grandma'],
+        ['narr', '快快嚇暈了。小橡掉進海裡，被阿媽頂了回來。', 'faint']],
       q: '如果那天真的是怪獸，你那時候的理由，還算好嗎？',
       opts: ['還算，因為那時候只知道這些', '不算了，因為很危險', '要看是什麼理由'],
       em: ['👍', '⚠️', '🤔']
     },
     cancel: {
-      lines: [['narr', '隔天，海灣空空的。', ''], ['narr', '傍晚，海草阿嬤自己爬上岸。', 'grandma'],
+      lines: [['narr', '隔天，海灣空空的。', ''], ['narr', '傍晚，海草阿媽（就是奶奶）自己爬上岸。', 'grandma'],
         ['grandma', '今年怎麼沒有燈籠？我每年都等著看。', ''], ['narr', '大家把燈籠一盞一盞點給她看。', 'lanterns']],
       q: '你覺得，「小心」和「害怕」一樣嗎？',
       opts: ['不一樣，因為小心會去查，害怕會躲起來', '差不多，因為都是怕出事', '我還說不出來'],
       em: ['🔍', '😨', '🤔']
     },
     wait: {
-      lines: [['narr', '那天晚上，小問他們提著燈籠，去海灣看看。', ''], ['narr', '他們聽著打呼聲，找到了海草阿嬤。', 'snore'],
+      lines: [['narr', '那天晚上，小問他們提著燈籠，去海灣看看。', ''], ['narr', '他們聽著打呼聲，找到了海草阿媽（就是奶奶）。', 'snore'],
         ['narr', '快快鬆了一口氣，然後又問：', ''], ['kuai', '那海裡還有沒有別的東西？', '']],
       q: '你覺得，我們查到的，就是全部了嗎？',
       opts: ['不一定，因為海那麼大，還可能有別的', '應該是，因為我們查得很仔細', '我還在想'],
@@ -286,7 +286,7 @@ window.ISLANDS.zhenjia = {
 
   // 大人專區的陪聊指南
   guide: {
-    story: '島上的電台說海灣裡有怪獸，快快嚇得躲起來，孩子要幫村長決定燈籠節照常辦、取消，還是延一天。三個結局都不懲罰也不獎勵：照常辦會被嚇一跳，取消會讓等燈籠的海草阿嬤失望，延一天去查，也還是會冒出新的問題。',
+    story: '島上的電台說海灣裡有怪獸，快快嚇得躲起來，孩子要幫村長決定燈籠節照常辦、取消，還是延一天。三個結局都不懲罰也不獎勵：照常辦會被嚇一跳，取消會讓等燈籠的海草阿媽失望，延一天去查，也還是會冒出新的問題。',
     moreQs: ['十個人都說一樣的話，等於十個證據嗎？', '說錯話的人，要怎樣才能讓大家再相信他？'],
     concepts: [
       ['證據和相信', '蘇格蘭哲學家休謨（David Hume）的想法：一個人相信一件事的程度，應該跟證據的多少相配。證據少，就只相信一點點，等更多證據出現再調整。'],
@@ -590,7 +590,7 @@ window.ISLANDS.zhenjia = {
         g.emote('otter', '!');
         if (rule.v === 'photo') {
           g.enter('gaga', { x: 300, from: 'right' });
-          await g.say('gaga', '我拍到會飛的阿嬤！', { note: '得意' });
+          await g.say('gaga', '我拍到會飛的阿媽！', { note: '得意' });
           await g.show(g.A.flyingPhoto()); await g.narr('仔細看，那是用海草剪貼的。');
           await g.say('otter', '拍得到的……就一定是真的嗎？');
           g.leave('gaga');
@@ -673,7 +673,7 @@ window.ISLANDS.zhenjia = {
           if (who === 'narr') await g.narr(t); else await g.say(who, t);
         }
         g.unprop('zz');
-        await g.narr('「怪獸」是一隻老海龜。她背上長滿海草，叫海草阿嬤。');
+        await g.narr('「怪獸」是一隻老海龜。她背上長滿海草，叫海草阿媽。');
         await g.narr('大腳印，是她留下的。「嗚——嗚——」，是她在打呼。');
         if (which !== 'wait') g.enter('man', { x: 250, from: 'left' });
         await g.say('man', '……姑婆。', { note: '看了一眼' });
@@ -681,15 +681,15 @@ window.ISLANDS.zhenjia = {
         await g.say('kid', e.q, { note: '心裡冒出一個問題' });
         await g.narr('這題沒有標準答案，說說你怎麼想。');
         const a = await g.choose({ prompt: e.q, opts: x.ic(e.opts, e.em), other: { l: '我自己說……', ph: '我覺得……，因為……' } });
-        g.note(`結局（${{ go: '照常辦', cancel: '取消', wait: '延一天' }[which]}）：「怪獸」是海草阿嬤。${e.q} 我覺得：${a.l}。`);
+        g.note(`結局（${{ go: '照常辦', cancel: '取消', wait: '延一天' }[which]}）：「怪獸」是海草阿媽。${e.q} 我覺得：${a.l}。`);
 
         g.clearCast();
         g.scene('radio', 2);
         await g.narr('海鷗電台又播快訊了：');
         g.fx('flip');
-        await g.say('gaga', '說錯了，說錯了！怪獸是阿嬤！', { note: '廣播' });
+        await g.say('gaga', '說錯了，說錯了！怪獸是阿媽！', { note: '廣播' });
         await g.wait(900);
-        await g.say('gaga', '……聽說，阿嬤會飛。', { note: '忍不住又加了一句' });
+        await g.say('gaga', '……聽說，阿媽會飛。', { note: '忍不住又加了一句' });
         await g.narr('播完以後，嘎嘎躲在電台角落，不敢出來。');
 
         g.enter('kid', { x: 100, from: 'left' });

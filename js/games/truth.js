@@ -10,7 +10,7 @@
     otter: { n: '海獺奶奶', w: 120, ar: 140 / 120, art: o => A.otter(o) },
     gaga: { n: '嘎嘎', w: 120, ar: 130 / 120, art: o => A.gaga(o) },
     crab: { n: '小螃蟹', w: 62, ar: 44 / 60, art: () => A.crab() },
-    grandma: { n: '海草阿嬤', w: 250, ar: 120 / 210, art: o => A.grandma(o) }
+    grandma: { n: '海草阿媽', w: 250, ar: 120 / 210, art: o => A.grandma(o) }
   });
   // 朗讀：[音高, 語速]
   window.VOICE_EXT = Object.assign(window.VOICE_EXT || {}, {
