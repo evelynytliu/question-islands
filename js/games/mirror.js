@@ -297,7 +297,7 @@
         got.push({ who: K.name(view.who), t: view.t, moment: mo.t });
         const left = x.views.length - got.length;
         const ok = left === 1 && x.okOne ? x.okOne : x.oks && x.oks.length ? pick(x.oks, got.length - 1) : '';
-        if (left > 0 && ok) K.hostSay(ok, hw);
+        if (left > 0) { if (ok) K.hostSay(ok, hw); }
         else {
           K.hostSay(x.end, hw);
           setTimeout(() => {

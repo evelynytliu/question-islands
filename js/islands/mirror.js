@@ -368,6 +368,7 @@ window.ISLANDS.mirror = {
         g.emote('kuai', 'sweat');
         await g.say('kuai', '我、我才不會害怕！我什麼都不怕！', { note: '抱緊小橡' });
         g.emote('mirror-glass', 'dots');
+        await g.say('kuai', '奇怪的鏡子！我要去跟慢慢說！');
         g.leave('kuai');
         g.move('kid', 250);
         await g.narr(g.young ? '鏡子要問你三個問題。沒有對錯。你真的怎麼想，就選哪一個。' : '鏡子要問你三個問題。沒有對的答案，也不用說給誰聽。答得越真，霧就越淡。');
@@ -576,7 +577,6 @@ window.ISLANDS.mirror = {
         g.pose('mirror-hermit', { shell: 'cup', shy: true }); g.emote('mirror-hermit', 'sweat');
         await g.wait(900);
         g.hideCast(true);
-        await g.narr('你剛搬進一個很特別的新家。有人笑了。');
         const feel = await g.choose({ prompt: '如果你是阿殼，你心裡會怎樣？', opts: g.young ? ['有點難過', '想躲起來', '還好，我不在意'] : ['有點難過', '想躲起來', '也覺得有點好笑', '還好，我不在意'], other: g.young ? null : { l: '我自己說……' } });
         const hope = await g.choose({ prompt: '你會希望大家怎麼做？', opts: ['先問我喜不喜歡', '可以笑杯子，不要笑我', '讓我自己決定要不要換'], other: g.young ? null : { l: '我自己說……' } });
         g.hideCast(false);
@@ -593,7 +593,7 @@ window.ISLANDS.mirror = {
         else if (act.v === 'tell') { await g.say('kuai', '……喔。我是覺得杯子很好笑，不是覺得阿殼好笑。'); }
         await g.say('kuai', '阿殼，對不起。我剛剛笑太大聲了。', { note: '抓抓耳朵' });
         g.pose('mirror-hermit', { shell: 'cup' });
-        await g.say('mirror-hermit', '換了新殼，我還是不是原來的我？');
+        await g.say('mirror-hermit', '沒關係。可是……換了新殼，我還是不是原來的我？');
         g.emote('kid', '?');
 
         const S = x.swap;
@@ -659,6 +659,7 @@ window.ISLANDS.mirror = {
         g.note(`快快說「只有我自己最了解我自己」，慢慢說「朋友看得到你看不到的地方」。我同意：${ag.l}。`);
         await g.sticker('listen');
 
+        await g.say('mirror-glass', '很久以前，也有一個人很愛問問題。你想認識他嗎？');
         await g.game('philo', x.philo);
         const p = await g.choose({ who: 'mirror-glass', prompt: `${x.philo.name}說，要認識自己，就要一直問自己問題。你同意他嗎？`, opts: g.young ? x.philo.youngOpts : x.philo.opts, other: g.young ? null : { l: '我自己說……' } });
         const chg = await g.choose({ prompt: g.young ? '跟剛來的時候比，你對自己的想法，有變嗎？' : '從碰到老鏡子到現在，你對「了解自己」的想法，有沒有改變？', opts: ['沒有變', '變了一點', '變很多'] });
@@ -670,6 +671,7 @@ window.ISLANDS.mirror = {
         g.pose('mirror-glass', { fog: 0, glow: true }); g.fx('light');
         await g.say('kid', '鏡子，你為什麼只問問題，從來不說答案？');
         await g.say('mirror-glass', '如果我把答案說出來，你還會自己去找嗎？');
+        await g.narr('留一個問題給老鏡子吧。它最喜歡問題了。');
         const q = await g.game('blocks', x.myq);
         g.question(q);
         g.emote('mirror-glass', 'note');
