@@ -93,7 +93,7 @@ let FAM = loadFam();
 const kidOf = id => FAM.kids.find(k => k.id === id);
 const curKid = () => kidOf(FAM.cur) || FAM.kids[0];
 let S = curKid().data;
-const famOut = () => ({ v: 2, cur: FAM.cur, gone: FAM.gone, kids: FAM.kids.map(k => ({ id: k.id, name: k.name, av: k.av, data: k.data })) });
+const famOut = () => ({ v: 2, cur: FAM.cur, gone: FAM.gone, kids: FAM.kids.map(k => ({ id: k.id, name: k.name, av: k.av, tester: !!k.tester, testerAt: k.testerAt || 0, data: k.data })) });
 function persist() { try { localStorage.setItem(FKEY, JSON.stringify(Object.assign(famOut(), { uid: FAM.uid || null }))); } catch (e) { /* 沒有儲存空間也能玩 */ } }
 // 兩台裝置的家人合在一起：同一個孩子（同 id）的進度用 merge 合併；只在這台、還沒玩過也沒取名的空白孩子丟掉
 function mergeFam(a, b) {
@@ -102,9 +102,10 @@ function mergeFam(a, b) {
   const ids = [...new Set([...a.kids.map(k => k.id), ...b.kids.map(k => k.id)])].filter(id => !gone.includes(id));
   let kids = ids.map(id => {
     const x = a.kids.find(k => k.id === id), y = b.kids.find(k => k.id === id);
-    if (!x) return { id, name: y.name, av: y.av, data: Object.assign(blank(), y.data) };
+    if (!x) return { id, name: y.name, av: y.av, tester: !!y.tester, testerAt: y.testerAt || 0, data: Object.assign(blank(), y.data) };
     if (!y) return x;
-    return { id, name: x.name || y.name, av: x.name || !y.name ? x.av : y.av, data: merge(x.data, y.data) };
+    const t = (y.testerAt || 0) > (x.testerAt || 0) ? y : x;   // 「大人試玩用」看哪一台最後改的
+    return { id, name: x.name || y.name, av: x.name || !y.name ? x.av : y.av, tester: !!t.tester, testerAt: t.testerAt || 0, data: merge(x.data, y.data) };
   });
   const remote = new Set(b.kids.map(k => k.id));
   const kept = kids.filter(k => remote.has(k.id) || k.name || !fresh(k.data));
@@ -379,7 +380,11 @@ if (PREVIEW && I[PREVIEW]) SEAS.forEach(s => s.isles.forEach(z => {
 // 本機、file://、嵌在別的頁面裡（試玩預覽）照樣全部能玩；正式網址加 ?preview=<島> 或 ?preview=all 也能試玩。本機加 ?live 可以看孩子看到的樣子。
 const VOICED = ['why', 'zhenjia'];
 const DEV = !/[?&]live\b/.test(location.search) && (location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname) || CLOUD.framed);
-if (!DEV && PREVIEW !== 'all') SEAS.forEach(s => s.isles.forEach(z => { if (z.st === 'open' && !VOICED.includes(z.id) && z.id !== PREVIEW) z.st = 'build'; }));
+if (!DEV && PREVIEW !== 'all') SEAS.forEach(s => s.isles.forEach(z => { if (z.st === 'open' && !VOICED.includes(z.id) && z.id !== PREVIEW) { z.st = 'build'; z.kidLock = true; } }));
+// 大人試玩用的玩家（kid.tester）：等於試玩模式＋全部關卡打開；換回一般孩子，建造中的島又鎖起來。每次換畫面（route）都會重算
+const tester = () => !!curKid().tester;
+function applyTester() { const t = tester(); SEAS.forEach(s => s.isles.forEach(z => { if (z.kidLock) z.st = t ? 'open' : 'build'; })); }
+applyTester();
 const isleOpen = id => SEAS.some(s => s.isles.some(z => z.id === id && z.st === 'open'));
 const islandDone = id => S.badges.includes(I[id].badge.id);
 
@@ -563,7 +568,7 @@ function cloudBtn() {
 function kidBtn() {
   const k = curKid(), u = CLOUD.configured && CLOUD.user;
   const st = !u ? 'out' : CLOUD.state === 'ok' ? 'ok' : CLOUD.state === 'error' || CLOUD.state === 'notable' ? 'bad' : 'busy';
-  return `<button type="button" class="hb cloud kid ${st}" data-act="kids" aria-label="現在是${esc(kidName(k))}在玩，點一下換人">${avatar(k.av)}<span class="kn">${esc(kidName(k))}</span><i class="cdot" aria-hidden="true"></i></button>`;
+  return `<button type="button" class="hb cloud kid ${st}" data-act="kids" aria-label="現在是${esc(kidName(k))}${k.tester ? '（大人試玩用）' : ''}在玩，點一下換人">${avatar(k.av)}${k.tester ? '<i class="ttag" aria-hidden="true">試玩</i>' : ''}<span class="kn">${esc(kidName(k))}</span><i class="cdot" aria-hidden="true"></i></button>`;
 }
 function acctLine() {
   if (!CLOUD.configured) return '<p class="small">進度只存在這個瀏覽器。</p>';
@@ -648,7 +653,7 @@ function kidsModal(atStart) {
   const ageTxt = k => k.data.age === 'old' ? '10–13 歲' : '7–9 歲';
   const m = modal(`<h3>${kidsManage ? '要改哪一位？' : '誰要玩？'}</h3>
     <div class="kids">${FAM.kids.map(k => `<button type="button" class="kid-t${k.id === FAM.cur && !kidsManage ? ' on' : ''}" data-kid="${k.id}">
-      <span class="ava">${avatar(k.av)}${kidsManage ? '<i class="pen" aria-hidden="true">✎</i>' : ''}</span><b>${esc(kidName(k))}</b><small>${ageTxt(k)}</small></button>`).join('')}
+      <span class="ava">${avatar(k.av)}${k.tester ? '<i class="ttag">試玩</i>' : ''}${kidsManage ? '<i class="pen" aria-hidden="true">✎</i>' : ''}</span><b>${esc(kidName(k))}</b><small>${k.tester ? '大人試玩用' : ageTxt(k)}</small></button>`).join('')}
       ${kidsManage ? '' : `<button type="button" class="kid-t add" data-kid="+"><span class="ava">＋</span><b>新增孩子</b><small>兄弟姊妹各玩各的</small></button>`}</div>
     <div class="row center"><button type="button" class="btn ghost" id="kmanage">${kidsManage ? '改好了' : '大人：編輯孩子'}</button>${atStart ? '' : '<button type="button" class="btn ghost" data-close>不換</button>'}</div>`, 'kids-m');
   m.addEventListener('click', e => {
@@ -660,7 +665,7 @@ function kidsModal(atStart) {
     if (kidsManage) { kidForm(id); return; }
     const was = FAM.cur;
     useKid(id); m.remove();
-    if (id !== was) { route(); toast(`嗨，${kidName(curKid())}！換你玩囉。`); }
+    if (id !== was) { route(); toast(tester() ? `${kidName(curKid())}是大人試玩用的玩家：所有島和關卡都打開了。` : `嗨，${kidName(curKid())}！換你玩囉。`); }
   });
 }
 function kidForm(id) {
@@ -677,6 +682,7 @@ function kidForm(id) {
       <button type="button" aria-pressed="${age === 'old'}" data-kage="old">思考探險家<small>10–13 歲</small></button>
     </div>
     ${LITTLE_NOTE}
+    <label class="tchk"><input type="checkbox" id="ktester"${k && k.tester ? ' checked' : ''}><span><b>大人試玩用</b><small>所有島和關卡都打開；遊玩紀錄跟孩子的分開放。</small></span></label>
     <div class="row center">${k && FAM.kids.length > 1 ? '<button type="button" class="btn ghost" id="kdel">刪除這位孩子</button>' : ''}
       <button type="button" class="btn ghost" id="kback">取消</button><button type="button" class="btn coral big" id="kok">${k ? '好了' : '加好了'}</button></div>`, 'kidf-m');
   m.addEventListener('click', e => {
@@ -696,9 +702,14 @@ function kidForm(id) {
     }
     if (e.target.closest('#kok')) {
       fx('tap');
-      const name = $('kname').value.trim().slice(0, 8);
-      if (k) { k.name = name; k.av = av; k.data.age = age; if (k.id === FAM.cur) S.age = age; save(); kidsManage = false; kidsModal(); return; }
-      const nk = { id: 'k' + Math.random().toString(36).slice(2, 8), name, av, data: Object.assign(blank(), { age, music: S.music, sfx: S.sfx, voice: S.voice, unlockAll: S.unlockAll }) };
+      const name = $('kname').value.trim().slice(0, 8), tst = $('ktester').checked;
+      if (k) {
+        const flip = !!k.tester !== tst; if (flip) { k.tester = tst; k.testerAt = Date.now(); }
+        k.name = name; k.av = av; k.data.age = age; if (k.id === FAM.cur) S.age = age; save(); kidsManage = false;
+        if (flip && k.id === FAM.cur) route();   // 現在玩的人改了：地圖重畫（島開或鎖）
+        kidsModal(); return;
+      }
+      const nk = { id: 'k' + Math.random().toString(36).slice(2, 8), name, av, tester: tst, testerAt: tst ? Date.now() : 0, data: Object.assign(blank(), { age, music: S.music, sfx: S.sfx, voice: S.voice, unlockAll: S.unlockAll }) };
       FAM.kids.push(nk); useKid(nk.id); m.remove(); route(); toast(`歡迎${kidName(nk)}上船！`);
     }
   });
@@ -709,7 +720,7 @@ function kidForm(id) {
 const curve = (a, b) => { const my = (a[1] + b[1]) / 2; return `C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}`; };
 const DOCK = [200, 488];
 function visibleLevels(x) { return x.levels; }
-function unlocked(x, l) { return S.unlockAll || !(l.needs || []).some(n => !prog(x.id).done.includes(n)); }
+function unlocked(x, l) { return S.unlockAll || tester() || !(l.needs || []).some(n => !prog(x.id).done.includes(n)); }
 function nextMain(x) { return x.levels.find(l => l.main && !prog(x.id).done.includes(l.id) && unlocked(x, l)); }
 
 function isleMap(id) {
@@ -1693,6 +1704,7 @@ function holdBind(box, id, done) {
 // 「全部關卡打開」只給大人：要按住 2 秒才會打開，關回去點一下就好
 function unlockHTML() {
   const n = esc(kidName(curKid()));
+  if (tester()) return `<p><b>${n}</b>是大人試玩用的玩家，每座島的關卡本來就都打開了。</p>`;
   return S.unlockAll
     ? `<p><b>${n}</b>現在可以不照順序玩，每座島的關卡都打開了。</p><button type="button" class="btn ghost" id="unlockoff">改回照順序玩</button>`
     : `<p>每座島的關卡要照順序玩，前一關過了才會打開下一關。想讓<b>${n}</b>直接玩後面的關卡（例如帶孩子挑某個主題聊），可以全部打開。這個設定只影響${n}。</p>
@@ -1706,6 +1718,7 @@ function bindUnlock() {
 // 試玩模式＝網址加 ?preview=all：還在建造中（還沒錄好聲音）的島也打開，給大人先玩。進去要按住 2 秒，回孩子模式點一下就好
 function previewHTML() {
   const n = SEAS.reduce((c, s) => c + s.isles.filter(z => z.st === 'build').length, 0);
+  if (tester()) return `<p>現在是大人試玩用的玩家（<b>${esc(kidName(curKid()))}</b>），所有島都打開了。換回孩子玩，建造中的島就會再鎖起來。</p><p class="small">想建一個試玩玩家：點右上角的頭像 → 大人：編輯孩子（或新增孩子）→ 勾「大人試玩用」。</p>`;
   if (PREVIEW) return `<p>現在是<b>試玩模式</b>：${PREVIEW === 'all' ? '還在建造中的島也都打開了' : `${esc((I[PREVIEW] || {}).name || PREVIEW)}也打開了`}，還沒錄好的句子會用裝置內建的語音唸。玩完記得回到孩子模式。</p>
       <button type="button" class="btn ghost" id="previewoff">回到孩子模式</button>`;
   if (DEV) return '<p class="small">這裡是本機或嵌入的試玩預覽，所有島本來就都打開了，不用另外開試玩模式。</p>';
@@ -1732,12 +1745,16 @@ async function loadPlays() {
   const when = t => { const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const who = r => { const k = r.kid && kidOf(r.kid); return k ? kidName(k) : FAM.kids.length > 1 ? '' : kidName(FAM.kids[0]); };
   const many = FAM.kids.length > 1;
+  // 大人試玩用的玩家，紀錄不混在孩子的「全部」裡，點它的頭像才看得到
+  const tst = r => { const k = r.kid && kidOf(r.kid); return !!(k && k.tester); };
+  const tag = '<i class="ttag in">試玩</i>';
   const draw = pick => {
-    const list = pick ? rows.filter(r => r.kid === pick) : rows;
+    const list = pick ? rows.filter(r => r.kid === pick) : rows.filter(r => !tst(r));
+    const hid = pick ? 0 : rows.length - list.length;
     const n = list.length, days = new Set(list.map(r => new Date(r.played_at).toDateString())).size;
-    box.innerHTML = `<p class="small">登入帳號：${esc(CLOUD.name())} · 最近 ${n} 次遊玩、${days} 天。清除遊戲進度不會刪掉這裡的紀錄。</p>` +
-    (many ? `<div class="kfilter" role="group" aria-label="看哪個孩子的紀錄"><button type="button" data-pick="" aria-pressed="${!pick}">全部</button>${FAM.kids.map(k => `<button type="button" data-pick="${k.id}" aria-pressed="${pick === k.id}">${avatar(k.av)}${esc(kidName(k))}</button>`).join('')}</div>` : '') +
-    (n ? list.map(r => `<div class="entry"><span class="when">${esc(when(r.played_at))}${many && who(r) ? ` · <b>${esc(who(r))}</b>` : ''} · ${esc((I[r.island] || {}).name || r.island)} · ${esc(r.level_name || r.level_id)}${r.age ? ` · ${r.age === 'old' ? '10–13 歲版' : '7–9 歲版'}` : ''}</span>
+    box.innerHTML = `<p class="small">登入帳號：${esc(CLOUD.name())} · 最近 ${n} 次遊玩、${days} 天。清除遊戲進度不會刪掉這裡的紀錄。${hid ? `大人試玩的 ${hid} 次沒有算在裡面，點有「試玩」章的頭像看。` : ''}</p>` +
+    (many ? `<div class="kfilter" role="group" aria-label="看哪個孩子的紀錄"><button type="button" data-pick="" aria-pressed="${!pick}">全部孩子</button>${FAM.kids.map(k => `<button type="button" data-pick="${k.id}" aria-pressed="${pick === k.id}">${avatar(k.av)}${esc(kidName(k))}${k.tester ? tag : ''}</button>`).join('')}</div>` : '') +
+    (n ? list.map(r => `<div class="entry"><span class="when">${tst(r) ? tag + ' ' : ''}${esc(when(r.played_at))}${many && who(r) ? ` · <b>${esc(who(r))}</b>` : ''} · ${esc((I[r.island] || {}).name || r.island)} · ${esc(r.level_name || r.level_id)}${r.age ? ` · ${r.age === 'old' ? '10–13 歲版' : '7–9 歲版'}` : ''}</span>
       ${(r.lines || []).map(t => `<span class="hand">${esc(t)}</span>`).join('')}
       ${(r.stickers || []).length ? `<span class="small">拿到：${r.stickers.map(k => esc((A.STICKERS[k] || {}).n || k)).join('、')}</span>` : ''}</div>`).join('')
     : '<p class="empty">還沒有紀錄。玩完一關就會出現在這裡。</p>');
@@ -1776,7 +1793,7 @@ app.addEventListener('keydown', e => {
 
 /* ---------- 路由 ---------- */
 function route() {
-  abortRun(); closeModals(); stopSpeech();
+  abortRun(); closeModals(); stopSpeech(); applyTester();
   document.querySelectorAll('.reward,.confetti,.slip.ghost,.diary-over').forEach(n => n.remove());
   const h = location.hash.slice(1) || 'map';
   const parts = h.split('/');
