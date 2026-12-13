@@ -382,7 +382,7 @@ if (PREVIEW && I[PREVIEW]) SEAS.forEach(s => s.isles.forEach(z => {
 }));
 // 錄好語音的島才對孩子開放；其他島在正式網址顯示「建造中」。
 // 本機、file://、嵌在別的頁面裡（試玩預覽）照樣全部能玩；正式網址加 ?preview=<島> 或 ?preview=all 也能試玩。本機加 ?live 可以看孩子看到的樣子。
-const VOICED = ['why', 'zhenjia'];
+const VOICED = ['why', 'zhenjia', 'mirror'];
 const DEV = !/[?&]live\b/.test(location.search) && (location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname) || CLOUD.framed);
 if (!DEV && PREVIEW !== 'all') SEAS.forEach(s => s.isles.forEach(z => { if (z.st === 'open' && !VOICED.includes(z.id) && z.id !== PREVIEW) { z.st = 'build'; z.kidLock = true; } }));
 // 大人試玩用的玩家（kid.tester）：等於試玩模式＋全部關卡打開；換回一般孩子，建造中的島又鎖起來。每次換畫面（route）都會重算
