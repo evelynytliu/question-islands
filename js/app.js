@@ -229,8 +229,9 @@ function releaseHold() {
   if (q) { const id = seqId; setTimeout(() => { if (id === seqId && !holdLine) { if (q.seq) speakSeq(q.seq); else { stopSpeech(); utter(q.text, q.who); } } }, 350); }
 }
 function stopSpeech() { holdLine = null; queued = null; seqId++; document.querySelectorAll('.reading').forEach(e => e.classList.remove('reading')); stopClip(); if (hasTTS) try { speechSynthesis.cancel(); } catch (e) {} }
+// 先找「講者|句子」：同一句話不同角色說（例如阿卡和海獺奶奶都說「好眼力。」）時，各播各的錄音
 function utter(text, who, onend) {
-  const src = CLIPS[clipKey(text)];
+  const src = CLIPS[(who || 'narr') + '|' + clipKey(text)] || CLIPS[clipKey(text)];
   if (src) {
     stopClip();
     let fell = false;

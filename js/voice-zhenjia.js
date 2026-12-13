@@ -518,5 +518,12 @@ window.VOICE_CLIPS = Object.assign(window.VOICE_CLIPS || {}, {
 "再多想一步：沒親眼看到的事，就不能相信嗎？這個不用回答我，放在心裡想就好。": "voice/zhenjia/1f981ab4139d.mp3",
 "你在第一關說因為很多人都說有怪獸。你覺得，哪一張可以查證的卡片，最能撐住這個理由？": "voice/zhenjia/4d2e7891cd30.mp3",
 "再多想一步：十個人說，等於十個證據嗎？這個不用回答我，放在心裡想就好。": "voice/zhenjia/e11e9dc269bc.mp3",
-"你在第一關說因為不能別人一說，就躲起來。你覺得，哪一張可以查證的卡片，最能撐住這個理由？": "voice/zhenjia/7cca1a843b0a.mp3"
+"你在第一關說因為不能別人一說，就躲起來。你覺得，哪一張可以查證的卡片，最能撐住這個理由？": "voice/zhenjia/7cca1a843b0a.mp3",
+"otter|好眼力。": "voice/zhenjia/adcb7a4f364c.mp3",
+"otter|叮！": "voice/zhenjia/097e75ded048.mp3",
+"otter|喔？": "voice/zhenjia/8b5547ad6338.mp3",
+"otter|蓋完了！這是你的登記表。": "voice/zhenjia/50fe08777afc.mp3",
+"gaga|選一塊開頭積木，再選一塊你想問的事。": "voice/zhenjia/1054000b8a96.mp3",
+"otter|想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。": "voice/zhenjia/cb4d78646d44.mp3",
+"otter|你蓋了2個看情況。那……是看什麼情況呢？": "voice/zhenjia/ea10d640b4d5.mp3"
 });
