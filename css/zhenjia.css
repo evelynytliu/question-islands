@@ -122,3 +122,7 @@
   .rmsg .say-btn.in{width:40px;height:40px;right:6px}
   .rcompare p{font-size:17px}
 }
+
+/* 選項配的小圖（emoji），給還不太識字的孩子看圖認選項；emoji 不會被念出來 */
+.opt .ic.emo{display:grid;place-items:center;width:44px;height:44px;font-size:30px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+@media (max-width:640px){ .opt .ic.emo{width:34px;height:34px;font-size:24px} }

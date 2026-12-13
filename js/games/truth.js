@@ -232,7 +232,7 @@
     const hw = x.host || 'gaga';
     let lvl = 0, unsure = false, hop = 0;
     const picks = [];
-    const msg = () => x.ladder[Math.min(lvl, x.ladder.length - 1)] + (unsure ? '不過，還不確定是不是真的。' : '');
+    const msg = () => x.ladder[Math.min(lvl, x.ladder.length - 1)] + (unsure ? '還不確定喔。' : '');
     const st = x.stops;
     const b = K.board(R, `${K.host(hw, x.intro)}
       <div class="relay" id="rl">${st.map((s, i) => `${i ? '<span class="rarr" aria-hidden="true">→</span>' : ''}<div class="rstop" id="rs${i}"><span class="rface">${s.art}</span><small>${K.esc(s.name)}</small></div>`).join('')}</div>
@@ -248,9 +248,9 @@
       const heard = hop ? msg() : x.start;
       const bigger = x.ladder[Math.min(lvl + 1, x.ladder.length - 1)];
       const opts = [
-        { k: 'same', l: `照原樣說：「${heard}」` },
+        { k: 'same', l: `照樣說：「${heard}」` },
         { k: 'more', l: `加一點：「${bigger}」` },
-        { k: 'from', l: `說清楚是聽來的：「我聽${hop ? st[hop - 1].name : x.from}說，${x.ladder[Math.min(lvl, x.ladder.length - 1)]}還不確定是不是真的。」` }
+        { k: 'from', l: `說是聽來的：「我聽${hop ? st[hop - 1].name : x.from}說，${x.ladder[Math.min(lvl, x.ladder.length - 1)]}還不確定喔。」` }
       ];
       const order = [[0, 1, 2], [1, 2, 0], [2, 0, 1]][hop % 3];
       K.$('rpick').innerHTML = `<p class="sl-ask">你是${K.esc(me.name)}。你想怎麼告訴${K.esc(next.name)}？</p>` + order.map(i => `<div class="ocell"><button type="button" class="opt" data-k="${opts[i].k}"><span><b>${K.esc(opts[i].l)}</b></span></button>${K.sayBtn(opts[i].l)}</div>`).join('');
