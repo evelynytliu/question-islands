@@ -64,8 +64,8 @@ window.ISLANDS.promise = {
   stances: [
     { v: 'stay', l: '不改，因為我的理由還在' },
     { v: 'change', l: '我想改，因為我想到新的情況' },
-    { v: 'stay', l: '對，我還是覺得「{c}」，因為她問的是不一樣的情況', old: true },
-    { v: 'change', l: '我想改一下，因為我本來就沒有很確定', old: true }
+    { v: 'stay', l: '不改，因為她問的是不一樣的情況', old: true },
+    { v: 'change', l: '我想改，因為我本來就沒有很確定', old: true }
   ],
 
   // 第二關：快快忘了自己的約定，你想怎麼跟他說？
@@ -121,6 +121,7 @@ window.ISLANDS.promise = {
     freeMove: '{s}明明還空著耶！不用換，就照原本的時間吧。',
     clash: '等一下！{a}已經答應{b}了。同一個時間，我做得到兩件事嗎？',
     full: '每個時間都排滿了……換不了時間了耶。',
+    askLine: '你要怎麼回？',
     doneLine: '明天排好了！',
     end: '答應之前，先看看有沒有空。這樣就不會撞在一起！',
     endClash: '同一個時間，做不到兩件事。答應之前，要先看看！'
@@ -149,12 +150,13 @@ window.ISLANDS.promise = {
       reason: ['往理由那邊沉下去了。', '理由這邊比較重。'],
       ask: ['天平晃呀晃，停在中間。', '兩邊差不多，要先問問。']
     },
+    askLine: '這一個呢？哪一邊比較重？',
     end: '你看，同一個約定，換一個理由，天平就不一樣了。'
   },
 
   // 小遊戲：等的人
   wait: {
-    host: 'man', waiter: 'man', late: 'aka',
+    host: 'man', waiter: 'man', late: 'aka', waitLine: '……',
     intro: '阿卡……答應我……三點……送風箏線來。我們來猜……等的時候……心裡想什麼。沒有……對錯。',
     ticks: [
       { time: '三點', min: 0, ask: '三點了，阿卡還沒來。你覺得，慢慢心裡在想什麼？',
@@ -225,7 +227,7 @@ window.ISLANDS.promise = {
     name: '孔子',
     host: 'promise-octo',
     front: '兩千五百年前，中國有一位老師叫孔子。他說：「人而無信，不知其可也。」意思是：說話不算話的人，別人就很難再相信他。',
-    older: '孔子還打了一個比方：車子少了連接的小木栓，就走不動。說到做到，就像朋友之間的那根小木栓。他的學生曾子，每天都問自己：「跟朋友來往，我有沒有說到做到？」',
+    older: '孔子還說：說到做到，就像車子上的小木栓。少了它，車子就走不動。',
     back: '你同意孔子嗎？',
     opts: ['同意，因為說到做到，朋友才會相信我', '不同意，因為有時候真的有更重要的事', '有的同意，因為要看是什麼約定']
   },
@@ -346,7 +348,7 @@ window.ISLANDS.promise = {
         await g.say('promise-octo', '你為什麼這樣選？說出「為什麼」，就是你的「理由」。');
         const r = await g.choose({
           key: 'reason', prompt: `你為什麼覺得，小問應該「${ch.label}」？`,
-          opts: reasons.map(o => ({ v: o.id, l: `${ch.label}，${o.label}`, icon: chIcon })),
+          opts: reasons.map(o => ({ v: o.id, l: o.label, icon: chIcon })),
           other: g.young ? null : { l: '我有別的理由……', ph: '因為……' }
         });
         const why = r.v === '__other' ? r.l : ch.reasons.find(o => o.id === r.v).label;
@@ -365,11 +367,11 @@ window.ISLANDS.promise = {
         // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
         await g.say('promise-octo', `我們回到兩點鐘。你剛剛選了「${ch.label}」。`);
         await g.say('promise-octo', `你的理由是：「${why}」。`);
-        await g.say('promise-octo', g.young ? '想完剛剛的問題，你還是這樣想嗎？想改一改也可以喔。'
-          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+        await g.say('promise-octo', g.young ? '想完剛剛的問題，你可以不改，也可以改喔。'
+          : '想了剛剛的問題以後，你可以不改，也可以改。只要說得出為什麼。');
         const sts = x.stances.filter(o => !o.old || !g.young);
         const st = await g.choose({
-          key: 'stance', prompt: `你還是覺得小問應該「${ch.label}」嗎？`,
+          key: 'stance', prompt: `你剛剛選「${ch.label}」。你想改嗎？`,
           opts: sts.map((o, i) => ({ v: o.v + i, l: o.l.replace('{c}', ch.label), icon: o.v === 'stay' ? chIcon : '' }))
         });
         if (/^stay/.test(st.v)) {
@@ -383,7 +385,7 @@ window.ISLANDS.promise = {
           const nch = x.think.choices.find(o => o.id === nc.v);
           const nr = await g.choose({
             prompt: `你為什麼覺得，小問應該「${nch.label}」？`,
-            opts: nch.reasons.filter(o => !o.old || !g.young).map(o => ({ v: o.id, l: `${nch.label}，${o.label}`, icon: g.A.icons['promise-' + nch.id] })),
+            opts: nch.reasons.filter(o => !o.old || !g.young).map(o => ({ v: o.id, l: o.label, icon: g.A.icons['promise-' + nch.id] })),
             other: g.young ? null : { l: '我有別的理由……', ph: '因為……' }
           });
           const nwhy = nr.v === '__other' ? nr.l : nch.reasons.find(o => o.id === nr.v).label;
@@ -476,9 +478,9 @@ window.ISLANDS.promise = {
         for (const t of [].concat(ruleDef ? ruleDef.counter : C.otherCounter)) await g.say('promise-octo', t);
         g.emote('kid', '?');
         const rs = await g.choose({
-          key: 'ruleStance', prompt: '聽完這個例子，你還是這樣想嗎？',
+          key: 'ruleStance', prompt: '聽完這個例子，你想改你的規則嗎？',
           opts: [{ v: 'keep', l: '不改，因為這個例子不一樣' }, { v: 'edit', l: '想改，因為我想到新的情況' }]
-            .concat(g.young ? [] : [{ v: 'many', l: '約定可能有好幾種，因為每個例子都不太一樣' }])
+            .concat(g.young ? [] : [{ v: 'many', l: '想改成「約定有好幾種」，因為每個例子都不太一樣' }])
         });
         let ruleText = rule.l;
         if (rs.v === 'edit' && g.young && ruleDef && ruleDef.edits) {

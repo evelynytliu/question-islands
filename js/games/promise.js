@@ -43,6 +43,7 @@
     const show = () => {
       busy = false;
       const a = x.asks[n], line = `${K.name(a.who)}：「${a.t}」`;
+      if (n && x.askLine) K.$('bh').textContent = x.askLine;
       K.$('pcask').innerHTML = `<div class="promise-card pop"><span class="promise-pt">${K.portrait(a.who)}</span><p><small>${K.esc(K.name(a.who))}來約快快</small>${K.esc(a.t)}</p>${sb(K, line, 1)}</div>`;
       setTimeout(() => { if (alive(R, 'pcask', K)) K.speak(a.t, a.who); }, 250);
     };
@@ -112,6 +113,7 @@
     const show = () => {
       busy = false; tilt(0);
       const c = x.cases[n];
+      if (n && x.askLine) K.$('bh').textContent = x.askLine;
       K.$('psr').innerHTML = `<small>理由</small><span class="pop">${K.esc(c.t)}</span>`;
       K.$('psbtns').hidden = false; K.$('psrow').innerHTML = '';
       setTimeout(() => { if (alive(R, 'psr', K)) K.speak(`${x.promise}。可是，${c.t}。哪一邊比較重？`, 'narr'); }, 250);
@@ -130,7 +132,7 @@
         if (z.k === 'ask') { const beam = b.querySelector('.promise-beam'); beam.classList.remove('wob'); void beam.getBoundingClientRect(); beam.classList.add('wob'); }
         const lg = K.$('psl' + n); lg.classList.add('on', z.k); lg.textContent = { promise: '約', reason: '理', ask: '問' }[z.k];
         K.$('psbtns').hidden = true;
-        K.hostSay(`${pick(x.quips[z.k], n)}${c.q}`, hw);
+        K.hostSay(`${pick(x.quips[z.k], n)}想一想：${c.q}`, hw);
         const last = n === x.cases.length - 1;
         setTimeout(() => {
           if (!alive(R, 'psrow', K)) return;
@@ -151,7 +153,7 @@
     const b = K.board(R, `${K.host(hw, x.intro)}
       <div class="promise-wait">
         <div class="promise-clock" id="pwc">${A.promiseClock(0, 3)}<b id="pwt">三點</b></div>
-        <div class="promise-waiter"><span class="promise-pt">${K.portrait(x.waiter)}</span><ul class="promise-bubbles" id="pwb" aria-label="${K.esc(K.name(x.waiter))}心裡想的"></ul></div>
+        <div class="promise-waiter"><span class="promise-pt">${K.portrait(x.waiter)}</span><ul class="promise-bubbles" id="pwb" aria-label="你猜${K.esc(K.name(x.waiter))}心裡想的"></ul></div>
       </div>
       <p class="promise-q" id="pwq"></p>
       <div class="promise-opts" id="pwo" role="group"></div>
@@ -160,6 +162,7 @@
     const show = () => {
       busy = false;
       const t = x.ticks[n];
+      if (n && x.waitLine) K.$('bh').textContent = x.waitLine;
       K.$('pwc').innerHTML = `${A.promiseClock(t.min, 3)}<b>${K.esc(t.time)}</b>`;
       if (n) K.fx('tick');
       K.$('pwq').textContent = t.ask;
@@ -188,7 +191,7 @@
         const t = x.ticks[n], l = t.opts[Number(o.dataset.i)];
         thoughts.push(`${t.time}：${l}`);
         o.classList.add('chosen'); K.$('pwo').querySelectorAll('.opt').forEach(z => { if (z !== o) z.classList.add('fade'); });
-        K.$('pwb').insertAdjacentHTML('beforeend', `<li class="pop"><small>${K.esc(t.time)}</small>${K.esc(l)}</li>`);
+        K.$('pwb').insertAdjacentHTML('beforeend', `<li class="pop"><small>${K.esc(t.time)}，你猜：</small>${K.esc(l)}</li>`);
         K.hostSay(t.after, hw);
         setTimeout(() => {
           if (!alive(R, 'pwo', K)) return;
