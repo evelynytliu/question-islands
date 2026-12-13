@@ -663,7 +663,7 @@ svg{max-width:100%}
 .ip-text{position:relative;padding:4px 4px;font-family:var(--wen);font-size:20px;line-height:1.5}
 .ip-text p{margin:0}
 .ip-text .say-btn{margin:8px auto 0}
-.ip-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 6px}
+.intro .ip-dots{display:flex;justify-content:center;gap:6px;margin:14px 0 22px}
 .ip-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .ip-dots i.on{background:var(--coral);width:20px;border-radius:4px}
 button.crew{padding:0;border:0;background:none;cursor:pointer;position:relative;font:inherit}

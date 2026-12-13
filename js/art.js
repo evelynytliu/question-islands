@@ -313,9 +313,17 @@ window.ART = (() => {
   }
 
   // 燈塔（結尾點亮用）
+  // 燈塔的光：從燈往外慢慢變淡（左右兩道），邊緣也柔一點
+  let beamN = 0;
+  function beams(cx, cy, len, half, cls = 'rays') {
+    const id = 'bm' + (++beamN);
+    const g = (k, x2) => `<linearGradient id="${id}${k}" gradientUnits="userSpaceOnUse" x1="${cx}" y1="${cy}" x2="${x2}" y2="${cy}"><stop offset="0" stop-color="#F3D58A" stop-opacity="1"/><stop offset=".6" stop-color="#F3D58A" stop-opacity=".6"/><stop offset="1" stop-color="#F6DE9C" stop-opacity="0"/></linearGradient>`;
+    const ray = (k, dir) => { const x = cx + dir * len; return `<path d="M${cx} ${cy - 3} L${x} ${cy - half} Q${x + dir * 6} ${cy} ${x} ${cy + half} L${cx} ${cy + 3} Z" fill="url(#${id}${k})"/>`; };
+    return `<g class="${cls}"><defs>${g('l', cx - len)}${g('r', cx + len)}</defs>${ray('l', -1)}${ray('r', 1)}</g>`;
+  }
   function lighthouse() {
     return `<svg viewBox="0 0 240 240" aria-hidden="true">
-      <g class="rays"><path d="M120 54 L20 20 L20 88 Z M120 54 L220 20 L220 88 Z" fill="#F3D99A" opacity=".75"/></g>
+      ${beams(120, 54, 112, 38)}
       <path d="M30 214 C60 196 180 196 210 214 Z" fill="#7FAE8A"/>
       <path d="M100 84 L140 84 L150 206 L90 206 Z" fill="#FBF7EE"/>
       <path d="M96 128 L144 128 L146 152 L94 152 Z" fill="#D9826A"/>
@@ -517,7 +525,7 @@ window.ART = (() => {
     const tc = theme === 'why' ? '#4F7F5C' : '#6A9A76';
     const tree = (x, y, r = 9) => `<g transform="translate(${x} ${y})"><path d="M0 0 V10" stroke="#8A6E4B" stroke-width="2.4"/><circle cx="0" cy="-4" r="${r}" fill="${tc}"/><circle cx="-2" cy="-6" r="${r}" fill="none" stroke="#2F2E38" stroke-opacity=".55" stroke-width="1.1"/></g>`;
     const waves = [[30, 60], [330, 40], [20, 200], [370, 300], [40, 470], [340, 470], [110, 20], [250, 505]].map(([x, y]) => `<path d="M${x} ${y} q7 -5 14 0 q7 -5 14 0" fill="none" stroke="#2F2E38" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>`).join('');
-    const lamp = `<g transform="translate(206 22)"><g class="maprays"><path d="M8 14 L-60 -6 L-60 34 Z M8 14 L76 -6 L76 34 Z" fill="#F3D99A" opacity=".8"/></g><path d="M0 22 L16 22 L20 66 L-4 66 Z" fill="#FBF7EE"/><path d="M-1 36 L17 36 L18 46 L-2 46 Z" fill="#D9826A"/><rect x="1" y="8" width="14" height="14" rx="2" fill="#E9C15F"/><path d="M-3 9 L8 0 L19 9 Z" fill="#D9826A"/><path d="M0 22 L16 22 L20 66 L-4 66 Z M-3 9 L8 0 L19 9 Z" fill="none" stroke="#2F2E38" stroke-width="1.3" stroke-linejoin="round" transform="translate(-2 -2)"/></g>`;
+    const lamp = `<g transform="translate(206 22)">${beams(8, 14, 68, 20, 'maprays')}<path d="M0 22 L16 22 L20 66 L-4 66 Z" fill="#FBF7EE"/><path d="M-1 36 L17 36 L18 46 L-2 46 Z" fill="#D9826A"/><rect x="1" y="8" width="14" height="14" rx="2" fill="#E9C15F"/><path d="M-3 9 L8 0 L19 9 Z" fill="#D9826A"/><path d="M0 22 L16 22 L20 66 L-4 66 Z M-3 9 L8 0 L19 9 Z" fill="none" stroke="#2F2E38" stroke-width="1.3" stroke-linejoin="round" transform="translate(-2 -2)"/></g>`;
     const THEMES = {
       haoren: { land: '#E9C15F', hill: '#D9AD48', deco: `${tree(70, 230)}${tree(96, 200, 7)}${tree(320, 130)}${tree(300, 420, 8)}${tree(62, 420, 8)}${tree(340, 250, 7)}${tree(160, 370, 6)}
       <g transform="translate(270 112) scale(.42)">${heartHouse(0, 0)}</g>
