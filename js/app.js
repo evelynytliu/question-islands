@@ -214,7 +214,15 @@ document.addEventListener('pointerdown', function unlock() {
   clip.play().catch(() => {});
 }, true);
 function stopClip() { const f = clipEnd; clipEnd = null; clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} return f; }
-function stopSpeech() { seqId++; document.querySelectorAll('.reading').forEach(e => e.classList.remove('reading')); stopClip(); if (hasTTS) try { speechSynthesis.cancel(); } catch (e) {} }
+// 小遊戲主持人的回應（例如「勇敢花開了一朵」）要讓它說完：說的時候自動冒出的下一句，會排在後面、停一下再念
+let holdLine = null, queued = null;
+function releaseHold() {
+  if (!holdLine) return;
+  clearTimeout(holdLine.safety); holdLine = null;
+  const q = queued; queued = null;
+  if (q) { const id = seqId; setTimeout(() => { if (id === seqId && !holdLine) { if (q.seq) speakSeq(q.seq); else { stopSpeech(); utter(q.text, q.who); } } }, 350); }
+}
+function stopSpeech() { holdLine = null; queued = null; seqId++; document.querySelectorAll('.reading').forEach(e => e.classList.remove('reading')); stopClip(); if (hasTTS) try { speechSynthesis.cancel(); } catch (e) {} }
 function utter(text, who, onend) {
   const src = CLIPS[clipKey(text)];
   if (src) {
@@ -243,13 +251,18 @@ function ttsUtter(text, who, onend) {
   try { speechSynthesis.speak(u); } catch (e) { onend && onend(); }
 }
 // force：孩子自己按了「念出來」，就算朗讀關著也要念
-function speak(text, who = 'narr', force = false) {
+function speak(text, who = 'narr', force = false, hold = false) {
   if (!canSpeak || !text || !(S.voice || force)) return;
-  stopSpeech(); utter(text, who);
+  if (!force && !hold && holdLine) { queued = { text, who }; return; }
+  stopSpeech();
+  if (!hold) { utter(text, who); return; }
+  const h = holdLine = { safety: setTimeout(() => { if (holdLine === h) releaseHold(); }, 1500 + [...text].length * 320) };
+  utter(text, who, () => { if (holdLine === h) releaseHold(); });
 }
 // 依序念一串：[{ text, who, el }]，念到哪一個，那個元素就亮起來
 function speakSeq(items) {
   if (!canSpeak || !S.voice) return;
+  if (holdLine) { queued = { seq: items }; return; }
   stopSpeech(); const id = seqId;
   const next = i => {
     document.querySelectorAll('.reading').forEach(e => e.classList.remove('reading'));
@@ -940,7 +953,7 @@ function api(R, x) {
       const picked = new Set();
       let otherText = '';
       const optSay = k => k === 'other' ? o.other.l : opts[k].l + (opts[k].sub ? '，' + opts[k].sub : '');
-      stopSpeech();
+      if (!holdLine) stopSpeech();
       const res = await pend(R, done => {
         const panel = $('panel');
         const draw = writing => {
@@ -1099,7 +1112,7 @@ function unboard() { const b = $('board'); if (b) { b.hidden = true; b.innerHTML
 // 主持角色：不是角色表裡的名字（例如舊資料把說明文字放在 host）就退回鵝阿姨
 const hostOf = who => (CAST[who] ? who : 'goose');
 const host = (who, t) => `<div class="bhost">${portrait(hostOf(who))}<p id="bh">${esc(t)}</p></div>`;
-const hostSay = (t, who = 'goose') => { who = hostOf(who); const p = $('bh'); if (p) { p.textContent = t; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } speak(t, who); };
+const hostSay = (t, who = 'goose') => { who = hostOf(who); const p = $('bh'); if (p) { p.textContent = t; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } speak(t, who, false, true); };
 
 const GAMES = {
   // 好人登記處：一張一張蓋章
