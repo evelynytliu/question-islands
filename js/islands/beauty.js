@@ -53,32 +53,32 @@ window.ISLANDS.beauty = {
       { id: 'notice', label: '因為平常沒有人會注意它' }
     ] }
   ],
-  // 評審追問理由：孩子先回答 ask（ans 三個選項），10–13 歲再聽一句 more（不用回答）
+  // 評審追問理由：孩子回答 ask（ans 三個選項）
   // fit 跟 ans 一個對一個，對照「原本的選擇＋理由」：
   //   keep＝這個回答撐住原本的想法 → 評審肯定，不再問要不要改
   //   shake＝這個回答跟原本的想法或理由衝突 → 評審先說出 shk 那一句，再問要不要改
   //   open＝看不出來 → 照原本的流程問
   // 每一個追問只會接在一個理由後面（other 例外，它的 shake 句子不提原本的選擇）
   followups: {
-    shiny: { who: MO, ask: '晚上關了燈，彈珠就不亮了。它還美嗎？', more: '美，是在彈珠身上，還是在看它的人眼睛裡？', ans: ['還是美，只是看不到', '不美了，因為它不亮了', '摸起來圓圓的，還是美'], fit: ['keep', 'shake', 'keep'],
+    shiny: { who: MO, ask: '晚上關了燈，彈珠就不亮了。它還美嗎？', ans: ['還是美，只是看不到', '不美了，因為它不亮了', '摸起來圓圓的，還是美'], fit: ['keep', 'shake', 'keep'],
       shk: [null, '你剛剛說，關了燈，彈珠就不美了。可是你原本選它，是最美的作品。', null] },
-    like: { who: OC, ask: '花生婆婆最喜歡紅色。她看這顆藍彈珠，會覺得它不美嗎？', more: '「我喜歡」和「它很美」，是一樣的意思嗎？', ans: ['會，她覺得紅色比較美', '不會，她也覺得它美', '美，只是不是她最愛的'], fit: ['open', 'keep', 'keep'] },
-    perfect: { who: OC, ask: '那一顆有刮痕的彈珠，就不美了嗎？', more: '一定要完美，才算美嗎？', ans: ['還是美', '沒那麼美了', '刮痕讓它變得很特別'], fit: ['shake', 'keep', 'shake'],
+    like: { who: OC, ask: '花生婆婆最喜歡紅色。她看這顆藍彈珠，會覺得它不美嗎？', ans: ['會，她覺得紅色比較美', '不會，她也覺得它美', '美，只是不是她最愛的'], fit: ['open', 'keep', 'keep'] },
+    perfect: { who: OC, ask: '那一顆有刮痕的彈珠，就不美了嗎？', ans: ['還是美', '沒那麼美了', '刮痕讓它變得很特別'], fit: ['shake', 'keep', 'shake'],
       shk: ['你剛剛說，有刮痕的彈珠還是美。可是你原本說，它美是因為圓圓的、好完美。', null, '你剛剛說，刮痕讓它變得很特別。可是你原本說，它美是因為圓圓的、好完美。'] },
-    calm: { who: OC, ask: '可是，很多人下雨天會不開心。他們看這幅畫，也會覺得美嗎？', more: '一樣東西，要大家都覺得美，才算美嗎？', ans: ['不會，他們會不開心', '會，畫裡的雨不會淋濕人', '有的人會，有的人不會'], fit: ['open', 'keep', 'open'] },
-    umbrella: { who: MO, ask: '如果拿掉小黃傘，只剩灰灰的雨。它還美嗎？', more: '一幅畫美，是因為裡面某一個東西，還是因為全部放在一起？', ans: ['還是美，灰灰的雨也好看', '沒那麼美了', '會變成另一種美'], fit: ['keep', 'keep', 'open'] },
-    different: { who: MO, ask: '如果明天大家都畫灰灰的雨，它還一樣美嗎？', more: '「跟別人不一樣」，是美的理由嗎？', ans: ['還是一樣美', '沒那麼特別了', '每個人畫的雨還是不一樣'], fit: ['shake', 'keep', 'keep'],
+    calm: { who: OC, ask: '可是，很多人下雨天會不開心。他們看這幅畫，也會覺得美嗎？', ans: ['不會，他們會不開心', '會，畫裡的雨不會淋濕人', '有的人會，有的人不會'], fit: ['open', 'keep', 'open'] },
+    umbrella: { who: MO, ask: '如果拿掉小黃傘，只剩灰灰的雨。它還美嗎？', ans: ['還是美，灰灰的雨也好看', '沒那麼美了', '會變成另一種美'], fit: ['keep', 'keep', 'open'] },
+    different: { who: MO, ask: '如果明天大家都畫灰灰的雨，它還一樣美嗎？', ans: ['還是一樣美', '沒那麼特別了', '每個人畫的雨還是不一樣'], fit: ['shake', 'keep', 'keep'],
       shk: ['你剛剛說，大家都畫灰灰的雨，它還是一樣美。可是你原本說，它美是因為跟別的作品都不一樣。', null, null] },
-    comfy: { who: OC, ask: '肚子餓的時候吃到飯，也好舒服。那一碗飯，也算美嗎？', more: '「舒服」和「美」，哪裡一樣、哪裡不一樣？', ans: ['不算，飯是好吃，不是美', '算，舒服就是一種美', '有的飯看起來也很美'], fit: ['shake', 'keep', 'open'],
+    comfy: { who: OC, ask: '肚子餓的時候吃到飯，也好舒服。那一碗飯，也算美嗎？', ans: ['不算，飯是好吃，不是美', '算，舒服就是一種美', '有的飯看起來也很美'], fit: ['shake', 'keep', 'open'],
       shk: ['你剛剛說，吃飯的舒服不算美。可是你原本說，這首歌美，是因為聽了心裡好舒服。', null, null] },
-    sleepy: { who: OC, ask: '如果是早上聽這首歌呢？它還美嗎？', more: '美，會不會跟著時間和地方改變？', ans: ['還是一樣美', '早上聽，就沒那麼美了', '會變成另一種感覺'], fit: ['keep', 'open', 'open'] },
-    noteye: { who: OC, ask: '那摸起來、聞起來呢？香香的麵包，算不算美？', more: '美可以用鼻子聞到、用嘴巴吃到嗎？', ans: ['算，聞起來好美', '不算，那是好吃', '我還不確定'], fit: ['keep', 'open', 'open'] },
-    light: { who: MO, ask: '可是陰天沒有太陽，地上的光點就不見了。那它還美嗎？', more: '美，要剛好在對的時間才看得到嗎？', ans: ['還是美', '不美了，因為光點不見了', '要等出太陽，才看得到它的美'], fit: ['keep', 'shake', 'keep'],
+    sleepy: { who: OC, ask: '如果是早上聽這首歌呢？它還美嗎？', ans: ['還是一樣美', '早上聽，就沒那麼美了', '會變成另一種感覺'], fit: ['keep', 'open', 'open'] },
+    noteye: { who: OC, ask: '那摸起來、聞起來呢？香香的麵包，算不算美？', ans: ['算，聞起來好美', '不算，那是好吃', '我還不確定'], fit: ['keep', 'open', 'open'] },
+    light: { who: MO, ask: '可是陰天沒有太陽，地上的光點就不見了。那它還美嗎？', ans: ['還是美', '不美了，因為光點不見了', '要等出太陽，才看得到它的美'], fit: ['keep', 'shake', 'keep'],
       shk: [null, '你剛剛說，光點不見了，葉子就不美了。可是你原本選它，是最美的作品。', null] },
-    broken: { who: OC, ask: '那破掉的碗、斷掉的鉛筆呢？壞掉的東西，都很美嗎？', more: '什麼樣的壞掉，會變美？', ans: ['不是每個都美', '都很美', '要看是怎麼壞掉的'], fit: ['keep', 'keep', 'keep'] },
-    notice: { who: MO, ask: '那如果大家都開始注意它，它就變得比較不美了嗎？', more: '「沒有人注意」，是美的理由嗎？', ans: ['不會，還是一樣美', '會，就沒那麼特別了', '我還不確定'], fit: ['shake', 'keep', 'open'],
+    broken: { who: OC, ask: '那破掉的碗、斷掉的鉛筆呢？壞掉的東西，都很美嗎？', ans: ['不是每個都美', '都很美', '要看是怎麼壞掉的'], fit: ['keep', 'keep', 'keep'] },
+    notice: { who: MO, ask: '那如果大家都開始注意它，它就變得比較不美了嗎？', ans: ['不會，還是一樣美', '會，就沒那麼特別了', '我還不確定'], fit: ['shake', 'keep', 'open'],
       shk: ['你剛剛說，大家都注意它，它還是一樣美。可是你原本說，它美是因為平常沒有人會注意它。', null, null] },
-    other: { who: OC, ask: '如果明天你心情很不好，再來看一次，你還會這樣選嗎？', more: '美會不會跟著心情改變？', ans: ['會，我還是這樣選', '可能會換一個', '要看那天的心情'], fit: ['keep', 'shake', 'open'],
+    other: { who: OC, ask: '如果明天你心情很不好，再來看一次，你還會這樣選嗎？', ans: ['會，我還是這樣選', '可能會換一個', '要看那天的心情'], fit: ['keep', 'shake', 'open'],
       shk: [null, '你剛剛說，心情不好的時候，你可能會換一個。', null] }
   },
   // 追問的回答撐住了原本的想法（keep）：評審肯定孩子，不再問要不要改。每位評審一句固定的話
@@ -112,7 +112,8 @@ window.ISLANDS.beauty = {
   // 第二關：算不算美？
   beautiful: {
     cases: ['下雨的聲音', '蜘蛛網上的露珠', '一隻穿了三天的臭襪子', '阿媽用了五十年的缺角杯子', '一首讓人聽了想哭的歌', '一題終於算出來的數學'],
-    youngCases: [0, 1, 2, 3],
+    oldCases: [0, 1, 2, 3, 5],   // 10–13 歲五張
+    youngCases: [0, 1, 2],   // 7–9 歲三張：缺角杯子只給 10–13 歲（配「新新的才算美」那條規則）
     rules: [
       { id: 'see', label: '看起來漂亮的，才算美', counter: '下雨的聲音，眼睛看不到。可是好多人聽了，覺得好美。看不到的東西，就不美嗎？', who: MO },
       { id: 'all', label: '大家都喜歡的，才算美', counter: '很多人怕蜘蛛。可是蜘蛛網掛滿露珠，好多人都停下來看。不是大家都喜歡的，就不美嗎？', who: OC },
@@ -156,13 +157,12 @@ window.ISLANDS.beauty = {
       fact: '這一句，去看一看、數一數，就知道對不對。',
       feel: '這一句是寫的人心裡的感覺。換一個人看，可能就不一樣了。'
     },
-    oks: ['對。', '放好了。', '嗯！', '好眼力。'],
+    // 放對了不再說「對。」：卡片飛進罐子、數字加一，畫面就看得到
     up: {
       t: '快快的彈珠好漂亮', a: 'marble',
       ask: '「好漂亮」是快快的感覺。加上「因為」，別人就知道他看到什麼。你幫他選一個。',
       opts: ['它藍藍的，像一小塊海', '對著太陽，裡面有一條金色的線', { t: '它圓圓的，滾起來好順', old: true }],
-      own: '我幫他寫……',
-      after: '加上「因為」，別人也能看見你看見的。'
+      own: '我幫他寫……'
     },
     ask: [
       { v: 'none', l: '不會錯，因為每個人感覺不一樣', icon: em('🙂') },
@@ -345,23 +345,19 @@ window.ISLANDS.beauty = {
       id: 'contest', main: true, no: 1, name: '美美大賽', mins: 5, pos: [160, 420], stickers: ['beauty-look', 'reason', 'hold', 'change'],
       desc: '美美大賽開始了！參賽的是東西、聲音和畫。兩位評審吵成一團，你被請去當第三位評審。',
       async run(g, x) {
+        // 關卡簡介、任務卡上快快的話，進來前已經念過：這裡不再重複
         g.scene('beauty-fair', 0);
-        await g.narr('歡迎來到美麗島。今天是一年一次的「美美大賽」。');
         g.enter(OC, { x: 480, from: 'right', pose: { up: true } });
         await g.say(OC, '大家好！我是墨墨。美美大賽是我辦的！', { note: '揮著畫筆' });
         g.pose(OC, {});
-        await g.say(OC, '帶一樣你覺得美的東西來，就可以比賽。東西、聲音、畫，都可以喔。');
         g.enter('kid', { x: 90, from: 'left' });
         g.enter('kuai', { x: 196, from: 'left' });
         g.emote('kuai', '!');
-        await g.say('kuai', '我知道！最亮的東西，就是最美的！我的藍彈珠，一定贏！');
         g.enter(MO, { x: 340, from: 'right' });
         await g.say(OC, '這位是花生婆婆。她是評審，要選出最美的作品。');
-        await g.say(OC, '還有一位評審，今天感冒了……');
         g.look(OC);
         await g.say(OC, '小問，你可以來當評審嗎？');
         g.emote('kid', '!');
-        await g.narr('小問也當評審了！先去好好看每一件作品吧。');
 
         g.clearCast();
         g.enter('kid', { x: 120, from: 'left' });
@@ -370,22 +366,20 @@ window.ISLANDS.beauty = {
           { id: 'marble', x: 264, y: 98, w: 62, h: 64, label: '藍彈珠', on: async () => {
             found++; g.emote('kid', '!');
             await g.show(g.A.beautyCard('marble', '快快的藍彈珠'), '一顆藍色的玻璃彈珠。');
-            await g.narr('一顆藍色的玻璃彈珠。對著太陽看，裡面有一條金色的線。');
           } },
           { id: 'painting', x: 324, y: 96, w: 64, h: 66, label: '灰灰的畫', on: async () => {
             found++;
-            await g.show(g.A.beautyCard('painting', '灰灰的雨'), '一幅灰灰的畫。');
+            await g.show(g.A.beautyCard('painting', '灰灰的雨'));
             await g.narr('一幅灰灰的畫，畫的是下雨天。角落有一把小小的黃傘。');
           } },
           { id: 'song', x: 442, y: 104, w: 58, h: 60, label: '寫著歌的紙', on: async () => {
             found++;
             await g.show(g.A.beautyCard('song', '晚上的歌'), '一張寫著歌的紙。');
-            await g.narr('一張紙，上面畫滿了音符。這是一首歌，等一下有人會來唱。');
           } }
         ];
         if (!g.young) spots.splice(2, 0, { id: 'leaf', x: 388, y: 98, w: 60, h: 64, label: '有洞的葉子', on: async () => {
           found++; g.fx('sparkle');
-          await g.show(g.A.beautyCard('leaf', '有洞的葉子'), '一片有洞的葉子。');
+          await g.show(g.A.beautyCard('leaf', '有洞的葉子'));
           await g.narr('一片被蟲咬了好多洞的葉子。陽光穿過小洞，地上出現好多亮亮的小圓點。');
         } });
         await g.find({ prompt: '點點看桌上的作品，一件一件好好看。', spots });
@@ -393,14 +387,11 @@ window.ISLANDS.beauty = {
         g.enter('man', { x: 470, from: 'right', flip: true });
         await g.say('kuai', '那幅灰灰的畫，好無聊喔。一點都不美。', { note: '經過的時候' });
         g.emote('man', 'dots');
-        await g.narr('慢慢沒有說話，只是看了那幅畫一眼。');
         g.leave('kuai'); g.leave('man');
-        await g.narr('這時候，帳篷外面傳來一首歌。');
         g.enter(CR, { x: 470, from: 'right', pose: { play: true }, w: 74 });
         g.fx('sparkle');
         await g.say(CR, '嘰——嘰——嘰——……我是小提。我的作品，是一首「晚上的歌」。', { note: '小小聲' });
         g.emote('kid', 'note');
-        await g.say('kid', '彈珠、灰灰的畫、晚上的歌……每一件都好不一樣喔。');
         g.note(`我當評審，好好看了 ${found} 件作品，也聽了小提唱「晚上的歌」。`);
         await g.sticker('beauty-look');
 
@@ -411,10 +402,7 @@ window.ISLANDS.beauty = {
         g.enter(OC, { x: 480, from: 'right', pose: { up: true } });
         await g.say(OC, '我選彈珠！藍得好清楚，亮亮的，一看就喜歡！');
         await g.say(MO, '我的眼睛看不太清楚。可是我聽得到。我選小提的歌。', { note: '慢慢地' });
-        await g.say(OC, '歌又看不到！');
-        await g.say(MO, '看不到，就不美嗎？');
         g.emote(OC, 'sweat'); g.emote(MO, 'dots');
-        await g.narr('兩位評審你一句、我一句，吵成一團。');
         g.pose(OC, {}); g.pose(MO, {});
         await g.say(OC, '小問，換你說。這題沒有標準答案。你覺得怎樣，就怎樣選。');
         const ents = ag(g, x.entries);
@@ -434,7 +422,6 @@ window.ISLANDS.beauty = {
         await g.sticker('reason');
 
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
-        await g.say(f.who, `你說「${r.l}」。我想問你一個問題。`);
         await g.say(f.who, f.ask);
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         const fa = await g.choose({ who: f.who, prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
@@ -442,12 +429,10 @@ window.ISLANDS.beauty = {
         // 照回答和原本想法合不合，走三條路（自己打字的，算 open）
         const ai = fa.v === '__other' ? -1 : (f.ans || []).indexOf(fa.v);
         const fit = ai >= 0 && f.fit ? f.fit[ai] : 'open';
-        const more = !g.young && f.more ? `再多想一步：${f.more}這個不用回答我，放在心裡想就好。` : '';
         let st;
         if (fit === 'keep') {
           // 回答撐住了原本的想法：肯定孩子，這一段到這裡結束，不問要不要改
           await g.say(f.who, x.fitKeep[f.who] || x.fitKeep[OC]);
-          if (more) await g.say(f.who, more);
           g.note('被評審追問之後，守住原本的想法。');
           await g.sticker('hold');
         } else if (fit === 'shake' && f.shk && f.shk[ai]) {
@@ -456,20 +441,15 @@ window.ISLANDS.beauty = {
           await g.say(f.who, g.young ? x.shakeOk.young : x.shakeOk.old);
           st = await g.choose({ key: 'stance', who: f.who, prompt: x.shakeAsk, opts: ag(g, x.stances) });
         } else {
-          // open：照原本的流程
-          await g.say(f.who, f.who === MO ? `「${fa.l}」……嗯，我懂了。` : `「${fa.l}」。嗯，我懂了！`);
-          if (more) await g.say(f.who, more);
-          // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-          await g.say(f.who, g.young ? `我們回到美美大賽。你剛剛選了「${en.label}」。你說：「${r.l}」。`
-            : `我們回到剛剛的美美大賽。你剛剛選了「${en.label}」，理由是「${r.l}」。`);
+          // open：題目裡就有原本選的作品，孩子知道在問哪一件
           await g.say(f.who, g.young ? '想了剛剛的問題，你的想法有沒有變？不變，或換一個，都可以喔。'
             : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
           st = await g.choose({ key: 'stance', who: f.who, prompt: `你還是覺得「${en.label}」最美嗎？`, opts: ag(g, x.stances) });
         }
+        // 守住或改了以後，貼紙會說明，評審不再多說一句
         if (!st) {
           // keep 路線已經收尾
         } else if (st.v === 'stay') {
-          await g.say(f.who, '你想了一想，還是選它。而且你說得出為什麼！');
           g.note(`被評審追問之後：${st.l}。`);
           await g.sticker('hold');
         } else {
@@ -478,7 +458,6 @@ window.ISLANDS.beauty = {
           const ne = x.entries.find(o => o.id === nc.v);
           const nr = await g.choose({ prompt: `你為什麼覺得「${ne.label}」最美？`, opts: ag(g, ne.reasons).map(o => ({ v: o.id, l: o.label })), other: g.young ? null : { l: '我有別的理由……', ph: '因為……' } });
           g.mem.reason = nr.l;
-          await g.say(f.who, '你想了一想，換了一個。而且你說得出為什麼換！');
           g.note(`被評審追問之後，我改成「${ne.label}」，${nr.l.replace(/^(?!因為)/, '因為')}。`);
           await g.sticker('change');
         }
@@ -495,13 +474,10 @@ window.ISLANDS.beauty = {
         g.enter('kid', { x: 110, from: 'left' });
         g.enter(OC, { x: 470, from: 'right' });
         await g.say(OC, '哎呀，大家幫作品寫的小卡，全混在一起了。');
-        await g.say(OC, '有些句子，去看一看、數一數，就知道對不對。');
-        await g.say(OC, '有些句子，是寫的人心裡的感覺。幫我分一分？');
         const L = x.label;
         const up = Object.assign({}, L.up, { opts: ag(g, L.up.opts).map(o => typeof o === 'string' ? o : o.t), own: g.young ? null : L.up.own });
         const res = await g.game('beauty-label', Object.assign({}, L, { cards: ag(g, L.cards), up }));
         const ans = await g.choose({ who: OC, prompt: '快快覺得彈珠好漂亮。你覺得，這種感覺會錯嗎？', opts: ag(g, L.ask) });
-        await g.say(OC, ans.v === 'reason' ? '感覺沒有錯，理由可以拿出來比一比……這個想法，我要畫下來。' : '這題，好多大人也還在想。我自己也還沒想完。');
         const wrong = res.log.filter(l => l.tries > 1).length;
         g.note(`尺還是心：我把 ${res.log.length} 張卡片分成「看了就知道」和「我的感覺」${wrong ? `（有 ${wrong} 張想了第二次）` : ''}。我幫「快快的彈珠好漂亮」加上：因為${res.up.replace(/^因為/, '')}。感覺會不會錯？${ans.l}。`);
         await g.sticker('beauty-label');
@@ -514,7 +490,6 @@ window.ISLANDS.beauty = {
         g.scene('beauty-gallery', 0);
         g.enter('kid', { x: 110, from: 'left' });
         g.enter(OC, { x: 470, from: 'right', pose: { up: true } });
-        await g.say(OC, '這裡有一面「大家的畫框」牆。每個人都可以做一個美的畫框，掛上去。');
         g.pose(OC, {});
         const P = x.paint;
         const res = await g.game('beauty-paint', Object.assign({}, P, {
@@ -537,7 +512,6 @@ window.ISLANDS.beauty = {
         await g.say(MO, '小問，來。我的眼睛不太好。所以我用耳朵和手，找美的東西。');
         await g.say(MO, '我們來玩遊戲：閉上眼睛，只用耳朵聽。可以真的閉上眼睛喔。');
         g.hideCast(true);
-        await g.narr('閉上眼睛。聽——');
         g.fx('sparkle'); g.scribble('s1', '叮——叮——', 400, 70, -5);
         await g.narr('叮——叮——風鈴在風裡搖。');
         g.fx('whoosh'); g.scribble('s2', '沙沙——', 150, 110, 4);
@@ -547,29 +521,19 @@ window.ISLANDS.beauty = {
         g.unprop('s1'); g.unprop('s2'); g.unprop('s3');
         g.hideCast(false);
         const snd = await g.choose({ who: MO, prompt: '張開眼睛。你覺得，哪一個聲音最美？', opts: x.sounds, other: g.young ? null : { l: '我自己說……' } });
-        await g.say(MO, '你看，眼睛閉起來，美還在。');
-        if (!g.young) await g.say(MO, '剛剛那三個聲音，你一個都沒有看到喔。');
-        await g.narr(g.young ? '花生婆婆把一顆小石頭，放在小問手上。摸起來滑滑的、涼涼的。'
-          : '花生婆婆把一顆小石頭，放在小問手上。被海浪磨了好多年，摸起來滑滑的、涼涼的。');
-        await g.say(MO, '我覺得它好美。可是它長什麼樣子，我其實看不清楚。');
+        await g.narr('花生婆婆把一顆小石頭，放在小問手上。摸起來滑滑的、涼涼的。');
         const t = await g.choose({ prompt: '摸起來舒服的東西，也可以很美嗎？', opts: ag(g, x.touch) });
-        await g.say(MO, t.v === 'no' ? '嗯，很多人都這樣想。我只是剛好，看不清楚，所以都用摸的。' : '每個人找到美的地方不一樣。有人用眼睛，有人用耳朵，有人用手。');
         g.note(`閉上眼睛聽：${snd.l}。摸起來的東西可以是美的嗎？${t.l}。`);
         await g.sticker('beauty-ears');
 
         g.enter(OC, { x: 480, from: 'right' });
-        await g.say(OC, '我想到一個問題：到底什麼東西，才算美？');
         const B = x.beautiful;
-        const cases = g.young ? B.youngCases.map(i => B.cases[i]) : B.cases;
-        await g.narr(`墨墨攤開${'零一二三四五六七八'[cases.length]}張卡。`);
-        await g.say(OC, '每一張卡，你幫我蓋一個章。你覺得它算不算美？這題沒有標準答案。');
+        const cases = (g.young ? B.youngCases : B.oldCases).map(i => B.cases[i]);
         const marks = await g.game('stamp', {
           cases, host: OC, labels: ['算美', '不算', '看情況'],
-          intro: '你覺得算不算美？選一個章，蓋下去！', fin: '交給墨墨 →',
+          intro: '每一張卡，你幫我蓋一個章。你覺得它算不算美？這題沒有標準答案。', fin: '交給墨墨 →',
           quips: ['嗯！', '記下了。', '有意思……', '好，下一張。', '喔？', '最後一張！']
         });
-        const maybe = marks.filter(m => m === '看情況').length;
-        await g.say(OC, maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。那……是看什麼情況呢？` : '蓋好了！我看看……嗯！');
         const rule = await g.choose({
           key: 'rule', who: OC, prompt: '那你覺得，怎樣才算美？',
           opts: ag(g, B.rules).map(o => ({ v: o.id, l: o.label })),
@@ -590,7 +554,6 @@ window.ISLANDS.beauty = {
           ruleText += w ? ` → 改成：${w}` : '（我用說的改了規則）';
         }
         if (rs.v === 'who') ruleText += '（還要看是誰在看）';
-        await g.say(MO, '什麼是美……我活了八十年，還是一直在想。', { note: '笑笑地' });
         g.note(`算不算美：我蓋了 ${marks.length} 個章。我覺得美是：${ruleText}`);
         await g.sticker('stamp');
       }
@@ -606,14 +569,11 @@ window.ISLANDS.beauty = {
         g.emote('kuai', '!');
         await g.say('kuai', '我想通了！美是每個人自己覺得的。所以，我說臭襪子最美，也對！我說什麼都對！');
         g.emote(OC, 'dots');
-        await g.say(OC, '……嗯，好像有道理，又好像怪怪的。');
         g.enter('man', { x: 350, from: 'right', flip: true });
-        await g.say('man', '我們……先找找看……快快的話裡……說得通的地方。');
         await g.say(OC, '「先找道理」的意思是：先找出別人的話裡，說得通的那一部分，再說同不同意。');
         const S = x.steel;
         const fd = await g.choose({ prompt: '快快說「美是每個人自己覺得的，所以我說什麼都對」。你覺得，哪一部分說得通？', opts: ag(g, S.find) });
         g.hop('kuai');
-        await g.say('kuai', '對吧對吧！你有聽懂我！');
         const ag2 = await g.choose({ prompt: '那「我說什麼都對」，你同意嗎？', opts: ag(g, S.agree) });
         await g.say('man', '……你可以……覺得……臭襪子……美。……可是……說說看……為什麼？');
         g.emote('kuai', 'sweat');
@@ -632,7 +592,6 @@ window.ISLANDS.beauty = {
         g.enter('kid', { x: 90, from: 'left' });
         g.enter(MO, { x: 300, from: 'right' });
         g.enter(OC, { x: 480, from: 'right' });
-        await g.say(OC, '評審吵了一整個晚上，還是選不出冠軍。', { note: '打了一個大呵欠' });
         await g.say(MO, '小問，你是評審。冠軍要怎麼選，你來決定吧。');
         await g.say(OC, '這題沒有標準答案。你覺得怎樣，就怎樣選。');
         const D = x.decide;
@@ -649,35 +608,29 @@ window.ISLANDS.beauty = {
         g.note(`冠軍要怎麼選？我選「${ch.label}」，${r.l.replace(/^(?!因為)/, '因為')}。`);
         g.mem.decide = c.v;
 
-        const mine = (x.entries.find(o => o.id === g.mem.choice) || x.entries[1]).label;
         g.clearCast();
         if (c.v === 'vote') {
           g.scene('beauty-fair', 1);
           g.enter('kid', { x: 80, from: 'left' });
           await g.narr('大家排隊投票。喜歡哪一件，就把小貝殼放進它的罐子。');
           [[12, '彈珠'], [5, '歌'], [3, '葉子'], [1, '灰灰的畫']].forEach(([n, l], i) => g.prop('jar' + i, g.A.beautyJar(n, l), { x: 206 + i * 82, y: 112, w: 76, cls: 'pop' }));
-          await g.narr('彈珠十二票，晚上的歌五票，有洞的葉子三票，灰灰的畫，一票。');
           g.enter('kuai', { x: 170, from: 'left' }); g.hop('kuai');
           await g.say('kuai', '我贏了！最多人喜歡的，就是最美的！');
           g.emote('kuai', '?');
-          await g.narr('可是，快快看到，灰灰的畫的罐子裡，只有一個貝殼。');
         } else if (c.v === 'each') {
           g.scene('beauty-fair', 1);
           g.enter('kid', { x: 80, from: 'left' });
-          await g.narr('三位評審，各選一個自己的冠軍。');
           ['#E9C15F', '#C9D6DA', '#E6A77A'].forEach((col, i) => g.prop('tr' + i, g.A.beautyTrophy(col), { x: 222 + i * 68, y: 168, w: 50, cls: 'pop' }));
           g.enter(OC, { x: 540, from: 'right' });
           await g.say(OC, '我的冠軍：藍彈珠！');
           g.enter(MO, { x: 450, from: 'right' });
           await g.say(MO, '我的冠軍：晚上的歌。');
-          await g.narr(`小問的冠軍：${mine}。`);
           g.enter('kuai', { x: 166, from: 'left' });
           await g.say('kuai', '三個冠軍！那……是不是每個人說的都對？這樣比賽還有意思嗎？');
         } else {
           g.scene('beauty-gallery', 1);
           g.enter('kid', { x: 80, from: 'left' });
           await g.narr('帳篷變成了展覽。每件作品旁邊，都有一張小卡。上面寫著：為什麼覺得它美。');
-          await g.narr('大家慢慢走，慢慢看。');
           g.enter('kuai', { x: 250, from: 'left' });
           g.look('kuai');
           await g.narr('快快停在灰灰的畫前面。小卡上寫著：「下雨的時候，大家都躲起來了。我想讓大家看看，下雨天也很美。」');
@@ -697,8 +650,6 @@ window.ISLANDS.beauty = {
         g.enter('man', { x: 470, from: 'right', flip: true });
         g.emote('kuai', 'sweat');
         await g.say('kuai', '……慢慢，那幅畫是你畫的？我、我昨天說它好無聊……', { note: '尾巴垂下來' });
-        await g.say('man', '……嗯。');
-        await g.narr('現在，假裝你是慢慢。');
         g.hideCast(true);
         await g.narr('你花了三個下雨天，畫了一幅灰灰的雨。有人經過，說：「好無聊。」');
         g.hideCast(false);
@@ -708,13 +659,10 @@ window.ISLANDS.beauty = {
 
         await g.say('man', '……下雨的時候……大家都……躲進屋子裡。……只有我……覺得……很舒服。……我想……畫給你們看。');
         await g.say('kuai', '對不起。我不是說你不好……我只是，比較喜歡亮亮的東西。', { note: '小聲' });
-        g.enter(OC, { x: 340, from: 'right' });
-        await g.say(OC, '不喜歡，可以說。可是「好無聊」和「我比較喜歡……」，聽起來不一樣喔。');
         const kinds = ag(g, x.kinds);
         const k = await g.choose({ prompt: '快快說了對不起。你想跟他說什麼？', opts: kinds.map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我自己說……' } });
         g.emote('kuai', 'heart');
         await g.say('kuai', (kinds.find(o => o.v === k.v) || {}).say || '……謝謝你。我會記得的。');
-        await g.say('man', '……快快。……你可以……不喜歡。……謝謝你……又看了……一次。');
         g.note(`快快跟慢慢說對不起，我跟快快說：「${k.l}」。`);
         await g.sticker('beauty-kindsay');
       }
@@ -727,7 +675,6 @@ window.ISLANDS.beauty = {
         g.scene('beauty-hill', 3);
         g.enter('kid', { x: 90, from: 'left' });
         g.enter(CR, { x: 540, from: 'right', pose: { play: true }, foot: 236 });
-        await g.narr('晚上，大家坐在山丘上，聽小提唱「晚上的歌」。快快還有話想說。');
         g.enter('kuai', { x: 220, from: 'left' });
         g.emote('kuai', '!');
         await g.say('kuai', b.kuai1);
@@ -753,13 +700,11 @@ window.ISLANDS.beauty = {
         g.clearCast();
         g.scene('beauty-garden', 3);
         g.enter(MO, { x: 450, from: 'right' });
-        await g.say(MO, '我年輕的時候，有人念過一張卡片給我聽。現在，換我念給你聽。');
         await g.game('philo', x.philo);
         const p = await g.choose({ who: MO, prompt: `${x.philo.name}說：光看著、聽著就喜歡，就是美。不用有用。你同意他嗎？`, opts: x.philo.opts });
         const chg = await g.choose({ prompt: '玩到現在，你覺得美的東西，有沒有變？', opts: [{ v: '沒有變', l: '沒有變', icon: em('👍') }, { v: '變了一點', l: '變了一點', icon: em('🌱') }, { v: '變很多', l: '變很多', icon: em('🌳') }] });
         let where = '';
         if (!g.young && chg.v !== '沒有變') where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });
-        await g.say(MO, '沒有變，或變了，都很好。');
         g.note(`哲學家卡片「${x.philo.name}」：${p.l}。我對美的想法${chg.l}${where ? `：${where}` : ''}。`);
 
         g.enter(OC, { x: 250, from: 'left', pose: { up: true } });
@@ -767,7 +712,6 @@ window.ISLANDS.beauty = {
         const q = await g.game('blocks', x.myq);
         g.question(q);
         g.pose(OC, {}); g.emote(OC, 'heart');
-        await g.say(OC, '收到！阿卡會把回信送給你。');
         await g.sticker('question');
         await g.game('lighthouse');
         await g.badge();

@@ -23,7 +23,7 @@
   /* ---------- 尺還是心：展覽卡上的每一句話，是「查得到的事」，還是「我的感覺」？ ----------
      墨墨先示範一張。分完以後，挑一句「我的感覺」，幫它加上「因為」。
      data: { host, intro, sides: { fact: { l, sub, ic }, feel: { l, sub, ic } }, demo: { t, a, k, say }（intro 先說「我先放一張」，say 是放好以後說的話）, go,
-             cards: [{ t, a, k, hint, after }]（after：放對以後墨墨多說的一句）, hints: { fact, feel }, oks, turn, allDone,
+             cards: [{ t, a, k, hint, after }]（after：放對以後墨墨多說的一句）, hints: { fact, feel }, oks（可省略）, turn, allDone,
              up: { t, a, ask, opts: ['…'], own, after } }
      回傳：{ log: [{ t, tries }], up: '因為……' } */
   G['beauty-label'] = (R, x, g, K) => {
@@ -76,7 +76,8 @@
         busy = true; jars(false); K.fx('ok'); fly(k);
         const lg = K.$('bl-d' + n); lg.classList.add('on', 'beauty-' + k); lg.textContent = k === 'fact' ? '尺' : '心';
         log.push({ t: c.t, tries });
-        K.hostSay(c.after ? c.after : (x.oks || ['對。'])[n % (x.oks || ['對。']).length], hw);
+        const ok = c.after || (x.oks && x.oks.length ? x.oks[n % x.oks.length] : '');
+        if (ok) K.hostSay(ok, hw);   // 沒有 oks 就不說話，對話框留著上一句
         setTimeout(() => { if (!R.dead) next(); }, K.reduce ? 60 : 650);
       } else {
         K.fx('wrong');
@@ -100,7 +101,7 @@
       K.fx('sparkle');
       const bc = K.$('bl-bc'); bc.textContent = '因為' + t.replace(/^因為/, '') + '。'; bc.classList.add('on');
       K.$('bl-row').innerHTML = '<button type="button" class="btn coral big" id="fin">完成 →</button>';
-      K.hostSay(x.up.after, hw);
+      if (x.up.after) K.hostSay(x.up.after, hw);
     };
     return K.pend(R, done => {
       demo();
