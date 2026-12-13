@@ -462,7 +462,7 @@ window.ISLANDS.haoren = {
     },
     {
       id: 'steel', bonus: true, old: true, name: '快快的歪理', mins: 3, pos: [326, 238], needs: ['stamp'], stickers: ['steel'],
-      desc: '10–13 歲：快快說了一句歪理。先找出它的道理，再回應。',
+      desc: '快快說了一句歪理。先找出它的道理，再回應。',
       async run(g, x) {
         const s = x.steelman;
         g.scene('land', 1);
