@@ -45,16 +45,29 @@ window.ISLANDS.why = {
   // 第一關：阿卡考考你的理由（act 是要先演的小段落）
   // 順序：演一小段 → 阿卡說 ask → 孩子先回答 q（沒寫 q 就直接用 ask 當題目，不重複念）→ 阿卡把話接回剛剛的選擇 → 才問要不要改
   // ai 是答案旁的小圖，跟 ans 一個對一個
+  // fit 也跟 ans 一個對一個（對照「原本的選擇＋理由」）：
+  //   keep＝這個回答撐住了原本的想法 → 阿卡肯定一句就收尾，不問要不要改
+  //   shake＝這個回答跟原本的想法或理由衝突 → 阿卡先念 clash（說出矛盾），再問要不要改
+  //   open＝看不出來 → 照原本的流程
+  // 每個理由只屬於一個選擇，所以 clash 是固定的整句（錄音整句錄）
   followups: {
-    useless: { act: 'oldletter', ask: '那時候，這個問題有沒有用？', old: '「有沒有用」，要等多久才知道？', ans: ['那時候沒有用', '那時候還不知道，後來才有用', '有人問，大家才開始去找答案'], ai: ['🙅', '⏳', '🔍'] },
-    tired: { act: 'baker', ask: '讓舅舅累的，是問題，還是問的時間？', old: '如果換一個時間問，舅舅還會累嗎？', ans: ['是問題太多', '是時間不對，麵包快焦了', '兩個都有一點'], ai: ['❓', '⏰', '🤔'] },
-    burst: { act: 'kuaiEat', ask: '如果我有一間很大很大的倉庫呢？還要貼公告嗎？', old: '貼公告，是因為問題太多，還是因為地方太小？', ans: ['那就不用貼了', '還是要貼', '倉庫有一天也會滿'], ai: ['🙆', '📄', '📦'] },
+    useless: { act: 'oldletter', ask: '那時候，這個問題有沒有用？', old: '「有沒有用」，要等多久才知道？', ans: ['那時候沒有用', '那時候還不知道，後來才有用', '有人問，大家才開始去找答案'], ai: ['🙅', '⏳', '🔍'],
+      fit: ['open', 'shake', 'shake'], clash: [null, '你說這個問題後來有用了。可是你原本的理由是：答不出來的問題沒有用。', '你說有人問了，大家才開始去找答案。可是你原本的理由是：答不出來的問題沒有用。'] },
+    tired: { act: 'baker', ask: '讓舅舅累的，是問題，還是問的時間？', old: '如果換一個時間問，舅舅還會累嗎？', ans: ['是問題太多', '是時間不對，麵包快焦了', '兩個都有一點'], ai: ['❓', '⏰', '🤔'],
+      fit: ['keep', 'shake', 'open'], clash: [null, '你說，是時間不對。可是你原本選的公告，是叫大家都不要再問。', null] },
+    burst: { act: 'kuaiEat', ask: '如果我有一間很大很大的倉庫呢？還要貼公告嗎？', old: '貼公告，是因為問題太多，還是因為地方太小？', ans: ['那就不用貼了', '還是要貼', '倉庫有一天也會滿'], ai: ['🙆', '📄', '📦'],
+      fit: ['shake', 'open', 'keep'], clash: ['你說，有大倉庫就不用貼了。可是你原本選的，是要貼公告。', null, null] },
     learn: { act: 'kuaiTen', ask: '所有的問題，都一樣好嗎？', old: '你挑問題的時候，是看什麼來挑的？' },
-    together: { ask: '如果大家一起想了一百年，還是沒有答案呢？', q: '那還要繼續想嗎？', old: '一起想，就算沒有答案，會留下什麼？', ans: ['還要繼續想', '那就不用想了', '要看是什麼問題'], ai: ['🙆', '🙅', '🤔'] },
-    unfair: { act: 'crab', ask: '會讓別人難過的問題，也可以問嗎？', old: '「可以問」和「怎麼問」，是一樣的事嗎？', ans: ['可以問，可是要好好問', '不要問比較好', '要看是什麼問題'], ai: ['💗', '🙅', '🤔'] },
-    time: { act: 'tummy', ask: '這種問題，也要等時刻表嗎？', old: '哪些問題，不能等？', ans: ['不用等，要馬上問', '還是要等', '有的可以等，有的不行'], ai: ['🏃', '⏰', '🤔'] },
-    rest: { ask: '那小孩想問問題的時候，可以找誰？', old: '如果每個大人都在休息呢？', ans: ['找別的大人', '找朋友一起想', '先寫下來，等一下再問'], ai: ['🧑', '🧒', '📝'] },
-    other: { ask: '如果整座島，只能留下一個問題……', q: '你會留下哪一個？', ans: ['我最想知道的那個', '對大家最有用的那個', '最難回答的那個'], ai: ['💭', '🤝', '🧩'] }
+    together: { ask: '如果大家一起想了一百年，還是沒有答案呢？', q: '那還要繼續想嗎？', old: '一起想，就算沒有答案，會留下什麼？', ans: ['還要繼續想', '那就不用想了', '要看是什麼問題'], ai: ['🙆', '🙅', '🤔'],
+      fit: ['keep', 'shake', 'open'], clash: [null, '你說，那就不用想了。可是你原本的理由是：答不出來，也可以一起想。', null] },
+    unfair: { act: 'crab', ask: '會讓別人難過的問題，也可以問嗎？', old: '「可以問」和「怎麼問」，是一樣的事嗎？', ans: ['可以問，可是要好好問', '不要問比較好', '要看是什麼問題'], ai: ['💗', '🙅', '🤔'],
+      fit: ['keep', 'shake', 'open'], clash: [null, '你說，不要問比較好。可是你原本的理由是：不讓人問，很不公平。', null] },
+    time: { act: 'tummy', ask: '這種問題，也要等時刻表嗎？', old: '哪些問題，不能等？', ans: ['不用等，要馬上問', '還是要等', '有的可以等，有的不行'], ai: ['🏃', '⏰', '🤔'],
+      fit: ['shake', 'open', 'open'], clash: ['你說，要馬上問。可是時刻表上寫著，要等到時間才可以問。', null, null] },
+    rest: { ask: '那小孩想問問題的時候，可以找誰？', old: '如果每個大人都在休息呢？', ans: ['找別的大人', '找朋友一起想', '先寫下來，等一下再問'], ai: ['🧑', '🧒', '📝'],
+      fit: ['keep', 'keep', 'keep'] },
+    other: { ask: '如果整座島，只能留下一個問題……', q: '你會留下哪一個？', ans: ['我最想知道的那個', '對大家最有用的那個', '最難回答的那個'], ai: ['💭', '🤝', '🧩'],
+      fit: ['open', 'open', 'open'] }
   },
   kuaiQs: ['為什麼松果是尖的？', '為什麼我不能晚一點睡？', '為什麼小橡不會說話？'],
   stayWhy: ['因為阿卡說的情況，跟我想的不一樣', '因為就算這樣，我還是覺得我的理由有道理', '我說不太出來，可是我還是這樣覺得'],
@@ -471,19 +484,39 @@ window.ISLANDS.why = {
           g.cam();
         }
         // 有 q：阿卡先說 ask，再問 q；沒有 q：ask 直接當題目（用阿卡的聲音），不先說一次再念一次
+        // fit：孩子的回答撐住（keep）、動搖（shake）原本的想法，或看不出來（open，自己打字的也算）
+        let fit = 'open', an = -1;
         if (f.ans) {
           if (f.q) await g.say('aka', f.ask);
           const q = f.q || f.ask;
           const a = await g.choose({ who: 'aka', prompt: q, opts: f.ans.map((l, n) => ({ v: l, l, icon: x.em((f.ai || [])[n]) })), other: { l: '我有別的想法……', ph: '我覺得……' } });
           g.note(`阿卡問我：「${q}」我說：${a.l}。`);
-          await g.say('aka', `「${a.l}」。嗯，我懂了。`);
+          an = f.ans.indexOf(a.v);
+          if (an >= 0 && f.fit) fit = f.fit[an] || 'open';
+          if (fit === 'shake' && !(f.clash || [])[an]) fit = 'open';
+          if (fit !== 'shake') await g.say('aka', `「${a.l}」。嗯，我懂了。`);
         } else if (f.act !== 'kuaiTen') await g.say('aka', f.ask);
         g.unprop('crab');
 
-        // 7. 回到門口那張紙：守住，或改
-        if (f.act !== 'kuaiTen') await g.say('aka', `我們回到剛剛的公告。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
+        // keep：回答讓原本的想法更站得住 → 肯定一句就收尾，不再問要不要改
+        if (fit === 'keep') {
+          g.pose('kid', {});
+          g.hop('kid');
+          g.emote('aka', 'heart');
+          await g.say('aka', '這樣一想，你原本的想法更站得住了。我記下來了。');
+          g.note(`被阿卡追問之後，我守住原本的想法：「${ch.label}」。`);
+          await g.sticker('hold');
+          await kuaiEnd();
+          return;
+        }
+
+        // 7. 回到門口那張紙：守住，或改（shake：先說出矛盾，再問）
+        if (fit === 'shake') {
+          g.emote('kid', '?');
+          await g.say('aka', f.clash[an]);
+        } else if (f.act !== 'kuaiTen') await g.say('aka', `我們回到剛剛的公告。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
         const st = await g.choose({
-          key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`,
+          key: 'stance', prompt: fit === 'shake' ? '想到這裡，你要改一改嗎？' : `你還是覺得「${ch.label}」嗎？`,
           opts: [{ v: 'stay', l: `對，我還是覺得「${ch.label}」`, icon: x.em('👍') }, { v: 'change', l: '我想改一下我的想法', icon: x.em('🔄') }]
         });
         if (st.v === 'stay') {
@@ -513,12 +546,17 @@ window.ISLANDS.why = {
           g.note(`被阿卡追問之後，我改成「${ch2.label}」，${nr.l.startsWith('因為') ? nr.l : '因為' + nr.l}。會改是${w.l}。`);
           await g.sticker('change');
         }
-        g.enter('kuai', { x: 340, from: 'right' });
-        g.emote('kuai', 'note');
-        await g.touch('kuai', '快快跑來了。點一下快快');
-        g.cam('kuai', 1.7);
-        await g.say('kuai', T('我早就選好了，是「貼公告」！為什麼？等一下再告訴你！', '我選「貼公告」。理由嘛……等一下你就知道了。'));
-        g.cam();
+        await kuaiEnd();
+
+        // 結尾：快快跑來，預告下一關
+        async function kuaiEnd() {
+          g.enter('kuai', { x: 340, from: 'right' });
+          g.emote('kuai', 'note');
+          await g.touch('kuai', '快快跑來了。點一下快快');
+          g.cam('kuai', 1.7);
+          await g.say('kuai', T('我早就選好了，是「貼公告」！為什麼？等一下再告訴你！', '我選「貼公告」。理由嘛……等一下你就知道了。'));
+          g.cam();
+        }
       }
     },
     {
