@@ -161,3 +161,7 @@
   .g-neighbor-translate .neighbor-slip,.g-neighbor-spot .neighbor-hot i,.g-neighbor-fence .neighbor-fcard,.g-neighbor-fence .neighbor-bin.gulp{animation:none}
   .g-neighbor-eyes .neighbor-specs{transition:none}
 }
+
+/* 選項旁的小圖示（emoji）：7–9 歲聽了也能認得 */
+.opt .neighbor-emo{display:grid;place-items:center;font-size:36px;line-height:1;font-style:normal}
+@media (max-width:480px){.opt .neighbor-emo{width:42px;height:42px;font-size:30px}}
