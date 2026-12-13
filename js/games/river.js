@@ -48,7 +48,6 @@
     const b = K.board(R, `${K.host(hw, x.intro)}
       <div class="rv-paddle"><div class="rv-map" id="rvmap"></div>
         <div class="rv-right"><div class="rv-seg" id="rvseg"></div><div id="rvpow"></div><div class="rv-opts" id="rvopts"></div></div></div>`, 'g-river g-rvpaddle');
-    K.hostSay(x.intro, hw);
     const ic = x.icons || {};
     const optsOf = s => [
       { k: 'push', l: x.labels.push, e: ic.push, o: s.push },
@@ -62,12 +61,24 @@
       K.$('rvseg').innerHTML = `<small>第 ${n + 1} 段，共 ${segs.length} 段</small><b>${K.esc(s.name)}</b><p>${K.esc(s.desc)}</p>${sb(K, s.name + '。' + s.desc, true)}`;
       K.$('rvopts').innerHTML = optsOf(s).map(z => `<div class="gcell row"><button type="button" class="btn ${z.k === 'push' ? 'coral' : z.k === 'flow' ? 'sea' : 'mustard'} big rv-opt" data-k="${z.k}">${em(z.e)}${K.esc(z.l)}</button>${sb(K, z.l)}</div>`).join('');
     };
-    const intro = () => { draw(); K.hostSay(segs[n].desc, hw); };
+    // 對話框只放問題（每一段都同一句）；這一段的水怎麼樣，只寫在卡片上，念的時候一起念
+    const intro = () => {
+      draw();
+      const first = n === 0 && !log.length, bh = K.$('bh');
+      if (bh) bh.textContent = first ? x.intro : x.ask;
+      K.speak((first ? x.intro.replace(x.ask, '') : '') + segs[n].desc + x.ask, hw);
+    };
+    const finish = () => {
+      K.$('rvmap').innerHTML = map(); K.$('rvpow').innerHTML = pow();
+      K.$('rvseg').innerHTML = '<b>到了！</b>';
+      K.$('rvopts').innerHTML = '<div class="row center"><button type="button" class="btn coral big" id="fin">好 →</button></div>';
+      K.hostSay(x.doneLine, hw); K.fx('sparkle');
+    };
     return K.pend(R, done => {
       intro();
       b.onclick = e => {
         if (e.target.closest('#fin')) { K.fx('tap'); K.unboard(); done({ log, rests }); return; }
-        if (e.target.closest('#rvgo')) { K.fx('tap'); intro(); return; }
+        if (e.target.closest('#rvgo')) { K.fx('tap'); if (n >= segs.length) finish(); else intro(); return; }
         const o = e.target.closest('.rv-opt'); if (!o || busy) return;
         const s = segs[n], z = optsOf(s).find(q => q.k === o.dataset.k), r = z.o;
         busy = true;
@@ -83,17 +94,9 @@
           busy = false;
           if (R.dead || !K.$('rvopts')) return;
           if (r.pass) n++;
-          if (n >= segs.length) {
-            n = segs.length;
-            K.$('rvmap').innerHTML = map(); K.$('rvpow').innerHTML = pow();
-            K.$('rvseg').innerHTML = `<b>到了！</b><p>${K.esc(x.doneLine)}</p>`;
-            K.$('rvopts').innerHTML = '<div class="row center"><button type="button" class="btn coral big" id="fin">好 →</button></div>';
-            K.hostSay(x.doneLine, hw); K.fx('sparkle');
-            return;
-          }
-          // 讓孩子先看完結果，再按「繼續」看下一段
+          // 讓孩子先看完結果，再按「繼續」看下一段（最後一段也一樣，不會一下子被蓋掉）
           K.$('rvmap').innerHTML = map(); K.$('rvpow').innerHTML = pow();
-          K.$('rvopts').innerHTML = `<div class="row center"><button type="button" class="btn coral big" id="rvgo">${r.pass ? '划到下一段 →' : '再試一次 →'}</button></div>`;
+          K.$('rvopts').innerHTML = `<div class="row center"><button type="button" class="btn coral big" id="rvgo">${n >= segs.length ? '到上游了 →' : r.pass ? '划到下一段 →' : '再試一次 →'}</button></div>`;
         }, K.reduce ? 60 : 700);
       };
     });
@@ -132,6 +135,8 @@
       <div class="rv-acts" id="rvacts"></div>
       <div class="log" id="rvglog">${Array.from({ length: x.days }, (_, i) => `<span class="lg" id="rvd${i}">${i + 1}</span>`).join('')}</div>`, 'g-river g-rvsprout');
     K.hostSay(x.intro, hw);
+    // 早上：對話框問同一句；昨晚發生的事（例如垂下來了）寫在花盆旁邊，一起念
+    const ask = note => { const bh = K.$('bh'); if (bh) bh.textContent = note ? L.ask : pick(L.morning, day) + L.ask; K.speak((note || pick(L.morning, day)) + L.ask, hw); };
     const paint = note => {
       K.$('rvday').textContent = day > x.days ? '比賽那天早上' : `第 ${day} 天（一共 ${x.days} 天）`;
       K.$('rvpot').innerHTML = pot();
@@ -161,7 +166,7 @@
             return;
           }
           paint(note); acts();
-          K.hostSay(note || pick(L.morning, day), hw);
+          ask(note);
           return;
         }
         const a = e.target.closest('.rv-act'); if (!a || busy) return;
@@ -175,7 +180,8 @@
           dry++;
         }
         const lg = K.$('rvd' + (day - 1)); lg.classList.add('on', 'rv-' + k); lg.textContent = { care: '水', pull: '拉', skip: '休' }[k];
-        paint(say); K.hostSay(say, hw);
+        // 花盆旁邊寫「你選了：…」，快快的話只在對話框
+        paint(`你選了：${x.acts.find(z => z.k === k).l}`); K.hostSay(say, hw);
         K.$('rvacts').innerHTML = `<div class="row center"><button type="button" class="btn coral big" id="rvnext">${day < x.days ? '過了一天 →' : '到比賽那天 →'}</button></div>`;
       };
     });
@@ -193,8 +199,7 @@
       <div class="rv-sit" id="rvsit"></div>
       <div class="rv-track" id="rvtr"></div>
       <div class="rv-who" id="rvwho"></div>
-      <div class="row center" id="rvrow"></div>
-      <div class="log">${x.items.map((_, i) => `<span class="lg" id="rvs${i}">${i + 1}</span>`).join('')}</div>`, 'g-river g-rvscale');
+      <div class="row center" id="rvrow"></div>`, 'g-river g-rvscale');
     K.hostSay(x.intro, hw);
     const track = () => {
       const it = x.items[n];
@@ -224,7 +229,6 @@
           placed = true; K.fx('stamp');
           const it = x.items[n];
           log.push({ t: it.t, pos: sel, l: x.notches[sel] });
-          const lg = K.$('rvs' + n); lg.classList.add('on'); lg.textContent = '✓';
           track();
           K.$('rvwho').innerHTML = it.others.map(([who, p, why]) => `<div class="rv-why"><span class="rv-pt">${K.portrait(who)}</span><p><b>${K.esc(K.name(who))}・${K.esc(x.notches[p])}</b>${K.esc(why)}</p>${sb(K, `${K.name(who)}：${why}`)}</div>`).join('');
           const same = it.others.filter(o => o[1] === sel).map(o => K.name(o[0]));

@@ -102,7 +102,7 @@
   .rv-opts .gcell .btn{font-size:16px;padding:10px 12px}
   .rv-garden{grid-template-columns:auto 1fr;grid-template-areas:'day day' 'pot note';gap:8px;padding:8px}
   .rv-day{grid-area:day;font-size:15px}
-  .rv-pot{grid-area:pot;width:96px}
+  .rv-pot{grid-area:pot;width:124px}
   .rv-gnote{grid-area:note;font-size:16px}
   .rv-acts{flex-direction:column;align-items:stretch;gap:6px}
   .rv-acts .gcell .btn{flex:1;font-size:17px;padding:10px 12px}
@@ -116,3 +116,7 @@
   .rv-who{grid-template-columns:1fr}
   .rv-why p{font-size:15px}
 }
+
+/* 蓋章（引擎的 stamp 小遊戲）：「不要硬來」四個字不要折行，三個章和喇叭才會對齊 */
+.g-stamp:has(.bhost .pt-river-heron) .rb b{white-space:nowrap}
+@media (max-width: 560px){ .g-stamp:has(.bhost .pt-river-heron) .rb b{font-size:19px} }

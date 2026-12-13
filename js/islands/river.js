@@ -117,12 +117,15 @@ window.ISLANDS.river = {
   // 小遊戲：逆流而上（7–9 歲四段，10–13 歲六段）
   paddle: {
     host: 'river-beaver',
-    intro: '每一段河都不一樣。先聽聽這一段的水，再幫我選怎麼划。',
+    // 問題只放在對話框，每一段都用同一句（開場白最後一句就是它）
+    intro: '每一段河，水都不一樣。這一段，要怎麼過去？',
+    ask: '這一段，要怎麼過去？',
     labels: { push: '用力划', flow: '順著水漂' },
     icons: { push: '💪', flow: '🍃' },
     restLine: '力氣用完了。阿槳坐下來，吃一顆莓果。力氣回來一些了。',
     hintLine: '要不要試試別的方法？',
-    doneLine: '到上游了！有的地方要用力，有的地方要順著水。小瀑布那裡，只能拚命。',
+    // 不在這裡說答案：接下來要問孩子「哪一段最需要用力」
+    doneLine: '到上游了！謝謝你幫我選。',
     segs: {
       calm: { name: '平平的河', desc: '這一段的水平平的，流得很慢。',
         push: { pass: true, cost: 1, say: '嘿咻嘿咻！水很平，一用力，船就往前走了。' },
@@ -170,6 +173,8 @@ window.ISLANDS.river = {
       skipDroop: '豆芽還是軟軟的，今天沒有人幫它。',
       dry: '連兩天沒澆水，土好乾，豆芽垂下頭了。',
       droopPull: '咦？昨天拉高的豆芽，今天垂下來了。它的根被拉鬆了。',
+      // 每天早上，對話框都問同一句
+      ask: '今天要選哪一件事？',
       morning: ['新的一天！', '太陽出來了！', '早安，豆芽！'],
       endCare: '比賽那天，豆芽站得直直的！雖然沒有一下子變很高，可是它是自己長的。',
       endPull: '比賽那天，豆芽站得直直的。中間被拉過，還好後來有好好照顧它。',
@@ -273,10 +278,10 @@ window.ISLANDS.river = {
   // 小遊戲：用力量尺（挑戰關）
   scale: {
     host: 'river-heron',
-    intro: '我說一件事。你會很拚命，還是放輕鬆？點一格站上去。沒有對錯喔。',
+    intro: '我說一件事，你點一格站上去。沒有對錯喔。這件事，你站哪一格？',
     notches: ['拚命用力', '用力', '一半一半', '放輕鬆', '順著它'],
-    next: '下一件事。',
-    last: '最後一件事。',
+    next: '下一件事。你站哪一格？',
+    last: '最後一件事。你站哪一格？',
     alone: '這一格只有你。說不定，你想到了別人沒想到的事。',
     items: [
       { t: '明天要考試，今天晚上', others: [
@@ -408,7 +413,7 @@ window.ISLANDS.river = {
         g.enter('kuai', { x: 190, from: 'left' });
         await g.narr('歡迎來到河流島。這條河，從山上流到大海。');
         await g.narr('河水一直往左邊流，流到大海。');
-        await g.narr('右邊是山上的瀑布。往瀑布那邊，叫做「上游」。');
+        await g.narr('往右邊走，很遠的山上有瀑布。往那邊，叫做「上游」。');
         if (before) await g.say('kid', `上次來，我說阿槳應該「${before.label}」。這次，會不會不一樣？`, { note: '想起上次' });
         g.enter('river-beaver', { x: 330, foot: 230, pose: { boat: true, row: true, tired: true } });
         await g.narr('河中間，有一隻河狸在划船。他划得好用力，汗一直滴。');
@@ -461,8 +466,8 @@ window.ISLANDS.river = {
         g.mem.choice = c.v;
         const ch = x.think.choices.find(o => o.id === c.v);
         const reasonsOf = cc => cc.reasons.filter(o => !o.old || !g.young);
-        // 7–9 歲：題目已經說了選哪一個，選項只念「因為……」，比較短
-        const reasonOpts = cc => reasonsOf(cc).map(o => g.young ? { v: o.id, l: o.label, icon: x.em(o.e) } : { v: o.id, l: `${cc.label}，${o.label}` });
+        // 題目已經說了選哪一個，選項只寫「因為……」，不再重複一次
+        const reasonOpts = cc => reasonsOf(cc).map(o => g.young ? { v: o.id, l: o.label, icon: x.em(o.e) } : { v: o.id, l: o.label });
         if (g.young) await g.say('river-beaver', '為什麼要這樣做呢？你想的原因，就是你的「理由」。');
         const r = await g.choose({
           key: 'reason', prompt: g.young ? `「${ch.label}」，因為什麼呢？` : `你覺得阿槳應該「${ch.label}」。為什麼呢？`,
@@ -606,11 +611,12 @@ window.ISLANDS.river = {
         const cases = g.young ? W.youngCases.map(i => W.cases[i]) : W.cases;
         const marks = await g.game('stamp', {
           cases, host: 'river-heron', labels: W.labels,
-          intro: '這件事，要用力，還是不要硬來？選一個章，蓋下去！', fin: '交給白鷺伯 →',
-          quips: ['嗯。', '記下了。', '喔？', '好，下一張。', '有意思。', '最後一張！']
+          // 問題每一張都用同一句，蓋完一張，對話框就再問下一張
+          intro: '這件事，你蓋哪一個章？', fin: '交給白鷺伯 →',
+          quips: ['嗯。這件事，你蓋哪一個章？', '記下了。這件事，你蓋哪一個章？', '喔？這件事，你蓋哪一個章？', '好。這件事，你蓋哪一個章？', '有意思。最後一件，你蓋哪一個章？', '蓋好了。']
         });
         const maybe = marks.filter(m => m === '看情況').length;
-        await g.say('river-heron', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。那……是看什麼情況呢？` : '蓋好了。我看看……嗯。');
+        await g.say('river-heron', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。嗯……` : '蓋好了。我看看……嗯。');
         const rule = await g.choose({
           key: 'rule', who: 'river-heron', prompt: '你覺得，什麼時候該用力？',
           opts: W.rules.map(o => g.young ? x.opt({ v: o.id, l: o.label, y: o.y, e: o.e }, true) : { v: o.id, l: o.label }),
@@ -702,7 +708,7 @@ window.ISLANDS.river = {
         // 換位子：如果你是阿槳
         await g.narr('我們來假裝一下：你就是阿槳。');
         g.hideCast(true);
-        await g.narr('你的手好痠。太陽快下山了。奶奶家還好遠。');
+        await g.narr(which === 'float' ? '你漂了好遠好遠。太陽快下山了。奶奶家還好遠。' : '你的手好痠。太陽快下山了。奶奶家還好遠。');
         const bs = await g.choose({ prompt: x.beaverShoes.prompt, opts: x.beaverShoes.opts.map(o => x.opt(o)) });
         g.hideCast(false);
         await g.say('river-beaver', x.beaverShoes.say);
@@ -722,7 +728,7 @@ window.ISLANDS.river = {
         const T = x.together;
         const tg = await g.choose({ prompt: g.young ? T.youngPrompt : T.prompt, opts: g.young ? T.young.map(o => x.opt(o)) : T.old, other: g.young ? null : { l: '我有別的辦法……', ph: '他們可以……' } });
         g.pose('river-bug', { wave: true });
-        await g.say('river-bug', '我漂了好多年。哪裡水急、哪裡有石頭，我全都知道！');
+        await g.say('river-bug', '我漂了好多天。哪裡水急、哪裡有石頭，我全都知道！');
         if (which === 'push') await g.narr('白鷺伯從岸邊找來一根樹枝，綁成一支新的槳。');
         g.clearCast();
         g.scene('river-falls', 2);
@@ -749,7 +755,11 @@ window.ISLANDS.river = {
         g.enter('kid', { x: 100, from: 'left' });
         g.enter('river-heron', { x: 520, foot: 252, flip: true });
         await g.narr('回家的路上，小問在河邊撿到一顆圓圓的石頭。');
-        await g.show(g.A.riverStone(), '一顆圓圓的石頭。');
+        // 石頭放在一張紙卡上，後面上一句話才不會透出來
+        const stoneIn = g.A.riverStone().replace(/<\/?svg[^>]*>/g, '');
+        await g.show(`<svg viewBox="0 0 160 112" aria-hidden="true"><rect x="3" y="3" width="154" height="106" rx="16" fill="#FBF7EE" stroke="#2F2E38" stroke-width="2.5"/><g transform="translate(20 18)">${stoneIn}</g></svg>`, '一顆圓圓的石頭。');
+        // 問「它」的時候，石頭留在小問旁邊
+        g.prop('stone', g.A.riverStone(), { x: 150, y: 232, w: 56, cls: 'pop' });
         await g.say('river-heron', '這顆石頭，很久很久以前，是尖尖的。');
         const S = x.stone;
         const sa = await g.choose({ who: 'river-heron', prompt: S.ask, opts: S.opts.map(o => x.opt(o)) });
@@ -762,6 +772,7 @@ window.ISLANDS.river = {
           more = `水是：${oa.l}。`;
           await g.say('river-heron', '這一題，我想了一輩子，也還在想。');
         }
+        g.unprop('stone');
         g.note(`結局（${{ push: '繼續用力划', look: '換個方法', float: '順著漂' }[which]}）：阿槳和小點一起回到上游，${tg.l}。石頭是怎麼變圓的？我覺得：${sa.l}。${more}`);
         await g.sticker('river-water');
       }
