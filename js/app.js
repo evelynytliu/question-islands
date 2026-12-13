@@ -780,6 +780,8 @@ function playScreen(id, lid) {
     if (R.tap) { idle = []; R.tap(); return; }
     // 點了好幾下都沒有東西可以點：多半是卡住了。記下來，讓孩子可以從頭玩這一關
     // 只有「對話框還在、點它卻沒反應」才算：找東西、小遊戲、選項的時候點別的地方沒反應是正常的
+    // 貼紙、彈窗打開時點背景沒反應也是正常的；而且只在「講話」這一步才判斷
+    if (!/^say:/.test(R.step || '') || document.querySelector('.reward,.modal,.diary-over')) return;
     const p = $('panel'), sp = $('spots'), bd = $('board');
     if (!p || !p.querySelector('.dlg:not(.hint)') || p.querySelector('.opt,textarea,button')) return;
     if ((sp && sp.children.length) || (bd && !bd.hidden)) return;
