@@ -665,7 +665,7 @@ window.ISLANDS.why = {
           await g.say('baker', '為什麼大家都不來問我問題了？', { note: '有點寂寞' });
           g.emote('kid', '?');
           const qn = '一座沒有人問問題的島，會變成什麼樣子？';
-          await g.say('kid', qn, { note: '心裡冒出一個問題' });
+          // 題目會念一樣的話，不先讓小問說一次
           const w = await g.choose({ prompt: `你覺得，${qn}`, opts: ['會變得很無聊，因為沒有人在想新的事', '大家會少知道很多事，因為不問，就不會去找答案', '我還在想'] });
           g.note(`結局：公告貼上了。一座沒有人問問題的島，我覺得：${w.l}。`);
         } else if (which === 'table') {
@@ -679,7 +679,7 @@ window.ISLANDS.why = {
           g.unprop('k1');
           g.emote('kid', '?');
           const qn = '什麼時候問問題最好？由誰來決定？';
-          await g.say('kid', qn, { note: '心裡冒出一個問題' });
+          // 題目會念一樣的話，不先讓小問說一次
           const w = await g.choose({ prompt: `你覺得，${qn}`, opts: ['被問的人，因為他知道自己忙不忙', '大家一起決定，因為問的人和被問的人都重要', '我還在想'] });
           g.note(`結局：郵局有了問問題時刻表。什麼時候問問題最好，我覺得應該由${w.l}。`);
         } else {
@@ -693,7 +693,7 @@ window.ISLANDS.why = {
           await g.narr('結果參觀的人太多，阿卡被卡在門口。');
           g.emote('kid', '?');
           const qn = '問題這麼多，要先想哪一個？';
-          await g.say('kid', qn, { note: '心裡冒出一個問題' });
+          // 題目會念一樣的話，不先讓小問說一次
           const w = await g.choose({ prompt: `你覺得，${qn}`, opts: ['先想我最想知道的，因為想知道，才會一直想', '先想大家都想知道的，因為一起想比較好玩', '我還在想'] });
           g.note(`結局：退件室變成「最好的問題收藏室」。問題這麼多，我會：${w.l}。`);
         }

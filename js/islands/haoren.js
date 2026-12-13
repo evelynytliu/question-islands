@@ -116,11 +116,11 @@ window.ISLANDS.haoren = {
     ],
     // counter：來考規則的例子，一句一句念
     rules: [
-      { id: 'does', label: '好人是做好事的人', ic: '🤲', counter: ['你看這一張：「因為怕被罵，才還回去」。', '他也做了好事喔。', '這樣算好人嗎？'] },
-      { id: 'means', label: '好人是心裡想做好事的人', ic: '💗', counter: ['慢慢很想還一把傘。', '可是他想了三天，最後沒有還成。', '他心裡是想的。這樣算好人嗎？'] },
-      { id: 'alone', label: '好人是沒人看到也會做好事的人', ic: '🙈', counter: ['有一個人，沒人看到也會還東西。', '可是，他每天都對同學很兇。', '這樣算好人嗎？'] }
+      { id: 'does', label: '好人是做好事的人', ic: '🤲', counter: ['你看這一張：「因為怕被罵，才還回去」。', '他也做了好事喔。', '照你的規則，他也算好人。'] },
+      { id: 'means', label: '好人是心裡想做好事的人', ic: '💗', counter: ['慢慢很想還一把傘。', '可是他想了三天，最後沒有還成。', '他心裡是想的。照你的規則，他也算好人。'] },
+      { id: 'alone', label: '好人是沒人看到也會做好事的人', ic: '🙈', counter: ['有一個人，沒人看到也會還東西。', '可是，他每天都對同學很兇。', '照你的規則，他也算好人。'] }
     ],
-    otherCounter: ['有一個人每天都做好事。', '因為他想被大家稱讚。', '這樣算好人嗎？'],
+    otherCounter: ['有一個人每天都做好事。', '因為他想被大家稱讚。', '用你的規則，想一想他。'],
     // 7–9 歲想改規則：用點的，不用打字
     edits: ['還要心裡真的想幫忙', '還要沒人看到也會做', '還要對每個人都好'],
     close: '這一頁，我填了四十年，還沒填完。'
@@ -159,7 +159,7 @@ window.ISLANDS.haoren = {
     kinds: ['謝謝你告訴我們', '你可以去還她一顆松果', '我也做過類似的事'],
     kuai3: '……那我明天去找她。',
     man1: '沒有人看到的時候……你是誰……是不是……才是真正的你？',
-    man1Young: '沒有人看到的時候……你還會……做對的事嗎……',
+    man1Young: '沒有人看到的時候……要不要做對的事……我也想過……',
     man2: ['我有一次……撿到一把傘……想了三天要不要還。', '想好的時候……雨停了……主人也搬家了。', '……想太久……好像也是……一種沒有還。'],
     agreeAsk: '你同意誰說的話？可以選很多個。',
     agrees: [
@@ -347,12 +347,12 @@ window.ISLANDS.haoren = {
         } else {
           // 先選想法，再選理由；選項不超過三個
           const nc = await g.choose({
-            prompt: '你想改成什麼想法？',
+            prompt: '你想怎麼改？',
             opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${o.label}」，換一個理由` : `改成「${o.label}」` }))
           });
           const ch2 = x.think.choices.find(o => o.id === nc.v);
           const nr = await g.choose({
-            prompt: `你覺得「${ch2.label}」。為什麼？`,
+            prompt: `你選了「${ch2.label}」。為什麼？`,
             opts: ch2.reasons.filter(o => o.id !== r.v).map(o => ({ v: o.id, l: o.label, icon: x.em(o.ic) })),
             other: { l: '我有別的理由……', ph: '因為……' }
           });
@@ -380,7 +380,7 @@ window.ISLANDS.haoren = {
         await g.say('goose', '這沒有標準答案。你怎麼覺得，就怎麼蓋。');
         const marks = await g.game('stamp', { cases: g.young ? x.stamp.cases.slice(0, 5) : x.stamp.cases });
         const maybe = marks.filter(m => m === '看情況').length;
-        await g.say('goose', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。那……是看什麼情況呢？` : '蓋得真快！我看看……嗯哼。');
+        await g.say('goose', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。我們來想一條規則。` : '蓋得真快！我看看……嗯哼。');
         const rule = await g.choose({
           key: 'rule', who: 'goose', prompt: '那你覺得，好人是怎樣的人？',
           opts: x.stamp.rules.map(o => ({ v: o.id, l: o.label, icon: x.em(o.ic) })),
@@ -428,7 +428,8 @@ window.ISLANDS.haoren = {
         }
         await g.say('goose', '換你了！幫我把每張紙條，拖進對的抽屜。');
         await g.game('drawers', dw);
-        await g.say('goose', '全部放好了！等一下……這兩張的想法剛好相反。');
+        await g.say('goose', '全部放好了！');
+        await g.say('goose', '「撿到東西應該還」和「沒人看到就沒關係」，想法剛好相反。');
         const a = await g.choose({ prompt: '「撿到東西應該還」，為什麼？', opts: dw.reasonsFor.should, other: { l: '我自己說……' } });
         const b = await g.choose({ prompt: '「沒人看到就沒關係」，為什麼？', opts: dw.reasonsFor.ok, other: { l: '我自己說……' } });
         await g.say('goose', '兩張我都收。');
@@ -452,7 +453,7 @@ window.ISLANDS.haoren = {
         const first = g.mem.choice;
         const changed = first ? spins.filter(s => s.pick !== first).length : new Set(spins.map(s => s.pick)).size - 1;
         g.emote('kuai', changed ? '!' : '?');
-        await g.say('kuai', changed ? '欸！你有換答案耶！是什麼讓你改的？' : '你每次都選一樣！是什麼讓你一直這樣選？');
+        await g.say('kuai', changed ? '欸！你有換答案耶！' : '你每次都選一樣耶！');
         const w = await g.choose({ multi: true, prompt: '你是看什麼來決定的？可以選很多個。', opts: x.spinner.why.map((l, n) => ({ v: l, l, icon: x.em(x.spinner.ic[n]) })), other: { l: '我自己說……' } });
         await g.say('kuai', '記下來了！原來你在想的時候，會看這些事情。');
         g.note(`拉霸機轉了三次，我${changed ? '有換過答案' : '每次都選一樣'}。我在想的時候會看：${w.l}。`);
@@ -470,7 +471,7 @@ window.ISLANDS.haoren = {
         g.enter('man', { x: 486, from: 'right', flip: true });
         g.emote('kuai', '!');
         await g.say('kuai', s.claim);
-        await g.say('man', '……先別急著說他錯……先找找看……他的話裡……有沒有一點點道理？');
+        await g.say('man', '……先別急著說他錯……先找找看……他的話裡的道理……');
         for (;;) {
           const t = await g.choose({ prompt: '快快這句話裡，有沒有一點點道理？', opts: s.truths.map((o, n) => ({ v: String(n), l: o.t })) });
           if (s.truths[Number(t.v)].ok) break;
@@ -546,9 +547,9 @@ window.ISLANDS.haoren = {
           g.scene('booth', 3);
           await g.narr('小問餓著肚子走回家。路上，星星一顆一顆亮起來。');
           g.emote('kid', '?');
-          await g.say('kid', e.q, { note: '心裡冒出一個問題' });
+          await g.say('kid', '做對的事，有時候會讓自己吃一點虧。', { note: '心裡冒出一個問題' });
           if (g.young) await g.narr('就像小問，把點心還回去，自己就餓肚子了。');
-          const w = await g.choose({ prompt: g.young ? '這樣，還值得嗎？' : e.q, opts: [
+          const w = await g.choose({ who: 'kid', prompt: g.young ? '這樣，還值得嗎？' : '那還值得嗎？', opts: [
             { v: 'yes', l: '值得，因為點心回到主人那裡了', icon: x.em('🙆') },
             { v: 'maybe', l: '不一定，因為小問也很餓', icon: x.em('🤔') },
             { v: 'think', l: '我還在想', icon: x.em('💭') }] });
