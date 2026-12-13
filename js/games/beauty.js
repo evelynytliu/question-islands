@@ -10,10 +10,10 @@
   // 新角色：w 是舞台寬度（600），ar 是高 / 寬
   window.CAST_EXT = Object.assign(window.CAST_EXT || {}, {
     'beauty-octo': { n: '墨墨', w: 124, ar: 140 / 120, art: o => A.beautyOcto(o) },
-    'beauty-mole': { n: '土豆婆婆', w: 118, ar: 140 / 120, art: o => A.beautyMole(o) },
+    'beauty-mole': { n: '花生婆婆', w: 118, ar: 140 / 120, art: o => A.beautyMole(o) },
     'beauty-cricket': { n: '小提', w: 74, ar: 80 / 90, art: o => A.beautyCricket(o) }
   });
-  // 朗讀：[音高, 語速]。墨墨說話輕快；土豆婆婆低、慢；小提小小聲
+  // 朗讀：[音高, 語速]。墨墨說話輕快；花生婆婆低、慢；小提小小聲
   window.VOICE_EXT = Object.assign(window.VOICE_EXT || {}, {
     'beauty-octo': [1.15, 1.06], 'beauty-mole': [.7, .78], 'beauty-cricket': [1.6, .9]
   });

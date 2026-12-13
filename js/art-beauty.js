@@ -1,6 +1,6 @@
 /* 問號群島 · 美麗島的插畫
    沿用 art.js 的畫法（錯位墨線、米紙、珊瑚、芥末黃），只往 window.ART 上加東西，所有名字都加 beauty 前綴：
-   角色（章魚畫家墨墨、鼴鼠土豆婆婆、蟋蟀小提）、參賽作品、場景、貼紙、徽章「萬花筒」、島內地圖、群島地圖上的島。
+   角色（章魚畫家墨墨、鼴鼠花生婆婆、蟋蟀小提）、參賽作品、場景、貼紙、徽章「萬花筒」、島內地圖、群島地圖上的島。
    這座島比的是東西、聲音、作品和風景，不畫、不比任何角色的長相。 */
 (() => {
   const A = window.ART;
@@ -42,12 +42,12 @@
   </svg>`;
   }
 
-  // 土豆婆婆：鼴鼠，眼睛不太好，用耳朵和手找美。圓眼鏡、珊瑚色毛線披肩、拄著拐杖。o.ear：手放在耳朵旁邊聽
+  // 花生婆婆：鼴鼠，眼睛不太好，用耳朵和手找美。圓眼鏡、珊瑚色毛線披肩、拄著拐杖。o.ear：手放在耳朵旁邊聽
   function mole(o = {}) {
     const hand = o.ear
       ? '<g transform="translate(78 40) rotate(-20)"><ellipse cx="8" cy="10" rx="10" ry="12" fill="#F0B9A3" stroke="#2F2E38" stroke-width="1.1"/><path d="M2 2 l-2 -5 M7 0 l0 -6 M12 1 l2 -5" stroke="#2F2E38" stroke-width="1.4" stroke-linecap="round"/></g>'
       : '<g transform="translate(84 96)"><ellipse cx="6" cy="6" rx="10" ry="9" fill="#F0B9A3" stroke="#2F2E38" stroke-width="1.1"/></g>';
-    return `<svg viewBox="0 0 120 140" role="img" aria-label="鼴鼠土豆婆婆">
+    return `<svg viewBox="0 0 120 140" role="img" aria-label="鼴鼠花生婆婆">
   <ellipse cx="58" cy="135" rx="34" ry="4" fill="rgba(47,46,56,.10)"/>
   <path d="M96 66 L100 134" stroke="#8A6E4B" stroke-width="4" stroke-linecap="round"/><path d="M90 66 Q96 58 104 64" fill="none" stroke="#8A6E4B" stroke-width="4" stroke-linecap="round"/>
   <ellipse cx="44" cy="132" rx="12" ry="5" fill="#F0B9A3"/><ellipse cx="72" cy="132" rx="12" ry="5" fill="#F0B9A3"/>
@@ -189,7 +189,7 @@
     // 美美大賽的帳篷：桌上擺著參賽作品
     fair: () => bunting(26) + tent(300, 70, 1.25) + table(318, 196, 240) +
       stand(330, 108, 'marble', .9) + stand(386, 104, 'painting', 1) + stand(450, 108, 'leaf', .9) + stand(506, 112, 'song', .85),
-    // 土豆婆婆的花園：土丘、花、風鈴、小溪
+    // 花生婆婆的花園：土丘、花、風鈴、小溪
     garden: () => '<path d="M62 262 C200 250 400 270 662 256" fill="none" stroke="#A9D8D3" stroke-width="16" opacity=".9"/>' +
       molehill(110, 236) + molehill(540, 244, .8) + molehill(250, 280, .6) + chime(470, 116) +
       flowerAt(160, 214, '#F0B9A3') + flowerAt(190, 222, '#D7A3C9', .8) + flowerAt(600, 214, '#E9C15F') + flowerAt(380, 226, '#F0B9A3', .7) + flowerAt(630, 228, '#D7A3C9', .8),
