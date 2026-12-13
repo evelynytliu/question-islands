@@ -377,7 +377,7 @@ if (PREVIEW && I[PREVIEW]) SEAS.forEach(s => s.isles.forEach(z => {
 }));
 // 錄好語音的島才對孩子開放；其他島在正式網址顯示「建造中」。
 // 本機、file://、嵌在別的頁面裡（試玩預覽）照樣全部能玩；正式網址加 ?preview=<島> 或 ?preview=all 也能試玩。本機加 ?live 可以看孩子看到的樣子。
-const VOICED = ['why'];
+const VOICED = ['why', 'zhenjia'];
 const DEV = !/[?&]live\b/.test(location.search) && (location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname) || CLOUD.framed);
 if (!DEV && PREVIEW !== 'all') SEAS.forEach(s => s.isles.forEach(z => { if (z.st === 'open' && !VOICED.includes(z.id) && z.id !== PREVIEW) z.st = 'build'; }));
 const isleOpen = id => SEAS.some(s => s.isles.some(z => z.id === id && z.st === 'open'));
@@ -1252,7 +1252,8 @@ const GAMES = {
           setTimeout(() => {
             n++;
             if (n < cases.length) { show(); busy = false; return; }
-            $('sheet').innerHTML = `<div class="summary">${cases.map((c, i) => `<div class="mini"><p>${esc(c)}</p><span class="mark sm" style="--c:${colors[labels.indexOf(marks[i])]};--r:${(i % 2 ? 6 : -6)}deg">${marks[i]}</span></div>`).join('')}</div>`;
+            // 章放在字的下面、寫「你蓋了」，看得出是孩子自己的選擇，不像標準答案
+            $('sheet').innerHTML = `<p class="sum-h">你蓋的章</p><div class="summary">${cases.map((c, i) => `<div class="mini"><p>${esc(c)}</p><div class="you"><small>你蓋了</small><span class="mark sm" style="--c:${colors[labels.indexOf(marks[i])]};--r:${(i % 2 ? 4 : -4)}deg">${marks[i]}</span></div></div>`).join('')}</div>`;
             b.querySelector('.rubbers').innerHTML = `<button type="button" class="btn coral big" id="fin">${esc(fin)}</button>`;
             hostSay('蓋完了！這是你的登記表。', hw);
             fx('ok');
@@ -1383,7 +1384,7 @@ const GAMES = {
           const sit = wheels.map((w, k) => w.k + w.opts[c[k]]).join('，') + '。';
           $('sit').textContent = sit;
           $('pick').innerHTML = `<div class="gcell row"><button type="button" class="btn coral big" data-p="return">還回去</button>${sayBtn('還回去')}</div><div class="gcell row"><button type="button" class="btn sea big" data-p="keep">留下來</button>${sayBtn('留下來')}</div>`;
-          hostSay(sit + '你會？', 'kuai');
+          hostSay(sit + '你會？', 'kuai'); if ($('bh')) $('bh').textContent = '你會怎麼做？'; // 情境已經寫在下面，泡泡只問問題
         }, maxT * 1000 + 80);
       };
       b.onclick = e => {

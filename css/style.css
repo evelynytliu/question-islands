@@ -266,9 +266,12 @@ svg{max-width:100%}
 .mark{display:inline-block;padding:4px 18px;border:4px double var(--c);border-radius:10px;color:var(--c);font-family:var(--hun);font-size:44px;line-height:1.1;transform:rotate(var(--r));animation:stampIn .25s cubic-bezier(.2,1.4,.5,1);background:rgba(251,247,238,.6)}
 .mark.sm{font-size:18px;padding:1px 8px;border-width:3px;animation:none}
 .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.summary .mini{position:relative;padding:10px 10px 30px;background:var(--paper2);border-radius:6px;border:1px solid var(--line)}
+.sum-h{margin:0 0 6px;text-align:center;font-weight:700;font-size:15px;color:var(--muted)}
+.summary .mini{position:relative;padding:10px;background:var(--paper2);border-radius:6px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.summary .mini .you{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.summary .mini .you small{font-size:12px;color:var(--muted)}
 .summary .mini p{margin:0;font-family:var(--wen);font-size:15px;line-height:1.4}
-.summary .mini .mark{position:absolute;right:8px;bottom:6px}
+.summary .mini .mark{position:static}
 .rubbers{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .rb{display:flex;flex-direction:column;align-items:center;gap:2px;width:118px;padding:6px 6px 10px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);cursor:pointer}
 .rb .rbi{width:62px;display:block;transition:transform .12s}
@@ -346,10 +349,10 @@ svg{max-width:100%}
 .log .lg.return{background:var(--coral)}.log .lg.keep{background:var(--sea)}
 
 /* 哲學家卡片 */
-.pcard{width:min(440px,92%)!important;height:min(360px,58vh);perspective:1200px;cursor:pointer;margin-top:10px}
+.pcard{width:min(440px,92%)!important;height:min(420px,62vh);perspective:1200px;cursor:pointer;margin-top:10px}
 .pcard .in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d}
 .pcard.on .in{transform:rotateY(180deg)}
-.pcard .side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid var(--ink);border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;box-shadow:0 6px 0 var(--ink);overflow:auto}
+.pcard .side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid var(--ink);border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;text-align:center;box-shadow:0 6px 0 var(--ink);overflow:auto}
 .pcard .front{background:var(--kraft)}
 .pcard .front h3{margin:0;font-family:var(--wen);font-size:52px;letter-spacing:.2em;color:var(--stamp)}
 .pcard .front p{margin:0;font-family:var(--wen);font-size:19px;line-height:1.6}
@@ -366,6 +369,7 @@ svg{max-width:100%}
 .qtext.pop{animation:popIn .45s cubic-bezier(.3,1.6,.5,1)}
 #qw{min-height:110px}
 .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+@media (max-width:560px){.g-blocks .tiles{display:grid;grid-template-columns:repeat(2,1fr)}}
 .tile{min-height:52px;padding:0 18px;border:2.5px solid var(--ink);border-radius:10px;font-family:var(--hun);font-size:19px;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .1s}
 .tile.a{background:#F6DDD3}.tile.b{background:#DDEEEA}
 .tile[aria-pressed=true]{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);background:var(--mustard)}
