@@ -594,7 +594,7 @@ window.ISLANDS.why = {
     },
     {
       id: 'steel', bonus: true, old: true, name: '答不出來就沒用？', mins: 3, pos: [96, 232], needs: ['goodq'], stickers: ['steel'],
-      desc: '10–13 歲：快快說「答不出來的問題，就是沒用的問題」。先找出它的道理，再回應。',
+      desc: '快快說「答不出來的問題，就是沒用的問題」。先找出它的道理，再回應。',
       async run(g, x) {
         const s = x.steelman;
         g.scene('post', 1);
