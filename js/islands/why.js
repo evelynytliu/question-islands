@@ -72,11 +72,11 @@ window.ISLANDS.why = {
     oldCase: '你今天為什麼都沒有笑？（寫信的人很擔心朋友）',
     // counter：來考規則的信，一句一句念
     rules: [
-      { id: 'want', label: '真的想知道答案的問題', ic: '🔍', counter: ['考試的時候，有人偷偷問你：「第三題的答案是什麼？」', '他真的很想知道答案。', '這算好問題嗎？'] },
-      { id: 'more', label: '問了會讓大家想更多的問題', ic: '💭', counter: ['有人問：「如果明天恐龍回來了，怎麼辦？」', '全島想了一整晚，大家嚇得睡不著。', '這算好問題嗎？'] },
-      { id: 'kind', label: '不會讓人難過的問題', ic: '💗', counter: ['守燈人問船長：「你的船是不是漏水了？」', '船長聽了很難過。', '可是這個問題，救了一整艘船。', '這算好問題嗎？'] }
+      { id: 'want', label: '真的想知道答案的問題', ic: '🔍', counter: ['考試的時候，有人偷偷問你：「第三題的答案是什麼？」', '他真的很想知道答案。', '照你的規則，這是好問題。'] },
+      { id: 'more', label: '問了會讓大家想更多的問題', ic: '💭', counter: ['有人問：「如果明天恐龍回來了，怎麼辦？」', '全島想了一整晚，大家嚇得睡不著。', '照你的規則，這是好問題。'] },
+      { id: 'kind', label: '不會讓人難過的問題', ic: '💗', counter: ['守燈人問船長：「你的船是不是漏水了？」', '船長聽了很難過。', '可是這個問題，救了一整艘船。', '照你的規則，這不算好問題。'] }
     ],
-    otherCounter: ['有一個人問問題，其實不想知道答案。', '他只是想讓大家覺得，他很聰明。', '這算好問題嗎？'],
+    otherCounter: ['有一個人問問題，其實不想知道答案。', '他只是想讓大家覺得，他很聰明。', '用你的規則，想一想這封信。'],
     // 7–9 歲想改規則：用點的，不用打字
     edits: ['還要不會害到別人', '還要看什麼時候問', '還要真的想知道答案']
   },
@@ -420,7 +420,7 @@ window.ISLANDS.why = {
         } else {
           // 先選想法，再選理由；選項不超過三個
           const nc = await g.choose({
-            prompt: '你想改成什麼想法？',
+            prompt: '你想怎麼改？',
             opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${o.label}」，換一個理由` : `改成「${o.label.replace(/^改成/, '')}」` }))
           });
           const ch2 = x.think.choices.find(o => o.id === nc.v);
@@ -523,7 +523,7 @@ window.ISLANDS.why = {
           quips: ['收到。', '嗯……記下了。', '這封有意思。', '好，下一封。', '喔？', '最後一封！']
         });
         const maybe = marks.filter(m => m === '看情況').length;
-        await g.say('aka', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。那……是看什麼情況呢？` : '蓋好了！我看看……嗯。');
+        await g.say('aka', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。我們來想一條規則。` : '蓋好了！我看看……嗯。');
         const rule = await g.choose({
           key: 'rule', who: 'aka', prompt: '那你覺得，好問題長什麼樣子？',
           opts: q.rules.map(o => ({ v: o.id, l: o.label, icon: x.em(o.ic) })),
@@ -573,7 +573,7 @@ window.ISLANDS.why = {
         g.enter('man', { x: 486, from: 'right', flip: true });
         g.emote('kuai', '!');
         await g.say('kuai', `我想通了！${s.claim}`);
-        await g.say('man', '……先別急著說他錯……先找找看……他的話裡……有沒有一點點道理？');
+        await g.say('man', '……先別急著說他錯……先找找看……他的話裡的道理……');
         for (;;) {
           const t = await g.choose({ prompt: '你覺得，快快這句話裡，哪裡有一點點道理？', opts: s.truths.map((o, n) => ({ v: String(n), l: o.t })) });
           if (s.truths[Number(t.v)].ok) break;
@@ -678,10 +678,10 @@ window.ISLANDS.why = {
           await g.narr('快快把他所有的問題，都排在同一分鐘。');
           g.unprop('k1');
           g.emote('kid', '?');
-          const qn = '什麼時候問問題最好？由誰來決定？';
+          const qn = '問問題的時間，該由誰決定？';
           // 題目會念一樣的話，不先讓小問說一次
           const w = await g.choose({ prompt: `你覺得，${qn}`, opts: ['被問的人，因為他知道自己忙不忙', '大家一起決定，因為問的人和被問的人都重要', '我還在想'] });
-          g.note(`結局：郵局有了問問題時刻表。什麼時候問問題最好，我覺得應該由${w.l}。`);
+          g.note(`結局：郵局有了問問題時刻表。問問題的時間該由誰決定，我覺得：${w.l}。`);
         } else {
           g.scene('dead', 1);
           g.enter('kid', { x: 170, from: 'left' });
