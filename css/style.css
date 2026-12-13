@@ -4,7 +4,7 @@
   --sea:#A9D8D3; --sea-d:#8CC6C0; --paper:#F7F1E5; --paper2:#FBF7EE; --coral:#D9826A; --coral-d:#C46F58;
   --mustard:#E9C15F; --moss:#7FAE8A; --kraft:#C9AE86; --stamp:#B8533D; --ink:#2F2E38;
   --mist:#E6EFEA; --muted:#5A5448; --line:#DCD1BD;
-  --wen:'LXGW WenKai TC','Kaiti TC','DFKai-SB',serif;
+  --wen:'Iansui','Kaiti TC','DFKai-SB',serif;   /* 芫荽：照台灣教育部標準字形（文楷會把「為」寫成「爲」） */
   --hun:'Huninn','PingFang TC','Microsoft JhengHei',sans-serif;
   --hand:'Iansui','Huninn',sans-serif;
   --sans:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
@@ -13,6 +13,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
+svg text[font-family*="WenKai"]{font-family:var(--wen)}
 body{background:var(--sea);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body[data-screen=play]{overflow:hidden}
 button{font:inherit;color:inherit}
