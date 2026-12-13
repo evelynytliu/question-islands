@@ -254,11 +254,14 @@ window.ISLANDS.why = {
       id: 'dinner', main: true, no: 1, name: '第三十七個為什麼', mins: 4, pos: [252, 412], stickers: ['reason', 'hold', 'change'],
       desc: '晚餐桌上，小問問了好多為什麼。舅舅說：「不要再問了！」',
       // 試玩版（快節奏）：孩子每次動手之前，最多聽兩句話；選了什麼，畫面馬上跟著變，再接著問。
+      // 分鏡：重要的反應用特寫（g.cam），嚇一跳用 g.shake，有些「點一下繼續」改成點角色（g.touch，提示只顯示不念）。
+      // 用 g.cam 拉近之後，出題、找東西之前一定 g.cam() 拉回全景。
       async run(g, x) {
         const T = (y, o) => g.young ? y : o;
         const notice = () => g.A.paper(['請不要再問', '為什麼'], { kind: 'notice', title: '公告' });
         const table = () => g.A.paper(['麵包出爐後', '晚餐後', '睡覺前'], { kind: 'notice', title: '問問題時刻表', size: 18 });
         const DOOR = { x: 404, y: 140, w: 100, h: 100 };
+        const doorCam = { x: 455, y: 185, z: 1.9 };
         const BOX = { x: 222, y: 116, w: 62, h: 62 };
         // 門口現在貼的東西，跟著孩子的選擇換
         const putUp = id => {
@@ -286,13 +289,19 @@ window.ISLANDS.why = {
             { id: 'moon', x: 72, y: 38, w: 142, h: 60, label: '窗外的月亮', on: async () => { count(); await g.say('kid', '為什麼要睡覺？為什麼睡覺要閉眼睛？'); } }
           ]
         });
+        // 舅舅大聲一喊：舞台一震，特寫舅舅；再特寫小問垂下來的問號
+        g.cam('baker', 1.4);
+        g.shake();
         g.emote('baker', '!');
         g.pose('baker', { mouth: 'o' });
         await g.say('baker', '小問，不要再問了！', { note: '放下湯匙' });
         g.pose('baker', {});
         g.unprop('cnt');
+        g.cam({ x: 128, y: 150, z: 1.6 });
+        await g.wait(500);
         g.pose('kid', { mark: 'droop' });
         await g.narr('小問帽子上的問號，慢慢垂下來了。');
+        g.cam();
 
         // 2. 答案郵局：孩子自己投信，阿卡收了信就飛出去問
         g.clearCast();
@@ -304,15 +313,18 @@ window.ISLANDS.why = {
             await g.show(g.A.paper(['一直問為什麼，', '會惹人討厭嗎？'], { kind: 'letter' }), '一直問為什麼，會惹人討厭嗎？');
           } }]
         });
-        // 阿卡飛來拿信、飛去問全島，用演的，不另外說
+        // 阿卡飛來收信：孩子點阿卡，阿卡就帶著信飛去問全島（用演的，不另外說）
         g.enter('aka', { x: 470, from: 'right' });
-        await g.wait(900);
+        await g.touch('aka', '點一下郵差阿卡，請他幫你送信');
         g.leave('aka');
         g.gulls();
         await g.wait(1600);
         g.enter('aka', { x: 470, from: 'right', pose: { full: true } });
+        // 回來時嘴巴袋子塞得鼓鼓的，可是皺著眉頭：特寫
+        g.cam('aka', 1.7);
         g.emote('aka', 'sweat');
         await g.say('aka', '你的信有答案了，可是……你跟我來。', { note: '郵差阿卡' });
+        g.cam();
 
         // 3. 退件室：看到寄不出去的信，阿卡想貼公告
         g.clearCast();
@@ -320,7 +332,10 @@ window.ISLANDS.why = {
         g.scribble('room', '退件室', 250, 8, -3);
         g.enter('kid', { x: 170, from: 'left', pose: { mark: 'droop' } });
         g.enter('aka', { x: 500, from: 'right' });
+        // 先拉近架子上的信堆，再拉回全景讓孩子找
+        g.cam({ x: 140, y: 90, z: 1.7 });
         await g.narr('這裡的信都找不到答案，送不出去。');
+        g.cam();
         await g.find({
           prompt: '點點信堆，看看是什麼信寄不出去。',
           spots: [
@@ -331,9 +346,13 @@ window.ISLANDS.why = {
               : g.show(g.A.paper(['為什麼會有東西，', '而不是', '什麼都沒有？'], { kind: 'old' }), '為什麼會有東西，而不是什麼都沒有？') }
           ]
         });
+        // 信堆一晃，阿卡特寫
+        g.shake();
+        g.cam('aka', 1.6);
         g.emote('aka', 'sweat');
         await g.say('aka', '這些信越堆越高，我的郵局快爆了。', { note: '嘆一口氣' });
         await g.say('aka', '我在想……要不要在門口貼一張公告？');
+        g.cam();
         await g.show(notice(), '請不要再問為什麼。');
         // 7–9 歲：先說清楚「公告」是什麼
         if (g.young) await g.say('aka', '公告，就是貼在門口、給大家看的一張紙。');
@@ -352,13 +371,21 @@ window.ISLANDS.why = {
         if (ch.id === 'post') {
           await g.find({ prompt: '點門口，把公告貼上去。', spots: [{ id: 'door', ...DOOR, label: '郵局門口' }] });
           putUp('post');
+          // 先看門上的公告，再看安靜下來的小問
+          g.cam(doorCam);
+          await g.wait(900);
+          g.cam('kid', 1.7);
           g.emote('aka', 'dots');
           await g.narr('郵筒前面，一下子安靜下來。');
+          g.cam();
         } else if (ch.id === 'table') {
           await g.find({ prompt: '點門口，把時刻表貼上去。', spots: [{ id: 'door', ...DOOR, label: '郵局門口' }] });
           putUp('table');
-          g.emote('kid', '?');
+          // 念時刻表的時候，鏡頭停在門上的時刻表
+          g.cam(doorCam);
           await g.narr('現在，要等到時刻表上的時間，才可以問。');
+          g.cam();
+          g.emote('kid', '?');
         } else {
           await g.find({ prompt: '點郵筒，看看今天的信。', spots: [{ id: 'box', ...BOX, label: '紅色郵筒' }] });
           putUp('nopost');
@@ -368,8 +395,12 @@ window.ISLANDS.why = {
             g.fx('pop');
             await g.wait(160);
           }
+          // 信爆出來：舞台一震，特寫阿卡
+          g.shake();
+          g.cam('aka', 1.6);
           g.emote('aka', 'sweat');
           await g.say('aka', '糟糕，又來了一大袋信！');
+          g.cam();
         }
 
         // 5. 說出理由
@@ -395,16 +426,27 @@ window.ISLANDS.why = {
         if (f.act === 'baker') {
           g.enter('baker', { x: 330, from: 'right' });
           g.emote('baker', 'sweat');
+          await g.touch('baker', '大餅舅舅跑來了。點一下他，聽他說');
+          g.cam('baker', 1.6);
           await g.say('baker', '其實我不是討厭你問，是麵包快烤焦了。', { note: '跑進來，有點喘' });
+          g.cam();
         }
         if (f.act === 'kuaiEat') {
           g.enter('kuai', { x: 340, from: 'right' });
           g.emote('kuai', '!');
+          await g.touch('kuai', '快快有話要說。點一下快快');
+          g.cam('kuai', 1.7);
           await g.say('kuai', '把問題吃掉就好啦！', { note: '得意' });
+          g.cam();
         }
         if (f.act === 'kuaiTen') {
           g.enter('kuai', { x: 340, from: 'right' });
+          await g.touch('kuai', '點一下快快，看他要問什麼');
+          g.cam('kuai', 1.7);
           await g.say('kuai', '為什麼為什麼為什麼為什麼為什麼為什麼為什麼為什麼為什麼為什麼……', { note: '一口氣問十次' });
+          // 問到頭暈：一震，拉回全景看阿卡
+          g.shake();
+          g.cam();
           g.emote('kuai', 'sweat');
           await g.say('aka', f.ask);
           const q3 = await g.choose({ who: 'aka', prompt: '快快的三個問題，你最想知道哪一個？', opts: x.kuaiQs });
@@ -414,13 +456,19 @@ window.ISLANDS.why = {
         }
         if (f.act === 'crab') {
           g.prop('crab', g.A.crab(), { x: 300, y: 204, w: 56, cls: 'pop' });
+          // 特寫難過的小螃蟹
+          g.cam({ x: 328, y: 222, z: 2 });
           await g.narr('一隻小螃蟹好難過。');
           await g.narr('因為有人問她：「你為什麼走路歪歪的？」');
+          g.cam();
         }
         if (f.act === 'tummy') {
+          g.shake();
+          g.cam('kid', 1.7);
           await g.narr('小問的肚子，突然好痛。');
           g.emote('kid', 'sweat');
           await g.say('kid', '為什麼會痛？', { note: '皺著眉頭' });
+          g.cam();
         }
         // 有 q：阿卡先說 ask，再問 q；沒有 q：ask 直接當題目（用阿卡的聲音），不先說一次再念一次
         if (f.ans) {
@@ -452,7 +500,7 @@ window.ISLANDS.why = {
           });
           const ch2 = x.think.choices.find(o => o.id === nc.v);
           // 改了想法，門口那張紙馬上跟著換
-          if (ch2.id !== ch.id) putUp(ch2.id);
+          if (ch2.id !== ch.id) { putUp(ch2.id); g.cam(doorCam); await g.wait(800); g.cam(); }
           const nr = await g.choose({
             prompt: `你覺得「${ch2.label}」。為什麼？`,
             opts: ch2.reasons.filter(o => o.id !== r.v).map(o => ({ v: o.id, l: o.label, icon: x.em(o.ic) })),
@@ -467,7 +515,10 @@ window.ISLANDS.why = {
         }
         g.enter('kuai', { x: 340, from: 'right' });
         g.emote('kuai', 'note');
+        await g.touch('kuai', '快快跑來了。點一下快快');
+        g.cam('kuai', 1.7);
         await g.say('kuai', T('我早就選好了，是「貼公告」！為什麼？等一下再告訴你！', '我選「貼公告」。理由嘛……等一下你就知道了。'));
+        g.cam();
       }
     },
     {
