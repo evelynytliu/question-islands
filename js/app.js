@@ -223,6 +223,8 @@ document.addEventListener('pointerdown', function unlock() {
 function stopClip() { const f = clipEnd; clipEnd = null; clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} return f; }
 // 小遊戲主持人的回應（例如「勇敢花開了一朵」）要讓它說完：說的時候自動冒出的下一句，會排在後面、停一下再念
 let holdLine = null, queued = null;
+// 剛剛才念過的問題（上一句台詞，或哲學家卡片背面的「你同意他嗎？」）：下一題如果是同一個問題，題目只顯示、不再念一次
+let justAsked = '';
 function releaseHold() {
   if (!holdLine) return;
   clearTimeout(holdLine.safety); holdLine = null;
@@ -1047,7 +1049,7 @@ function api(R, x) {
 
     // 一句台詞：打字機效果，點一下顯示全部，再點一下往下
     async say(who, text, o = {}) {
-      alive(); R.step = 'say:' + text.slice(0, 24);
+      alive(); R.step = 'say:' + text.slice(0, 24); justAsked = text;
       const c = CAST[who];
       const panel = $('panel');
       panel.onclick = null;
@@ -1073,6 +1075,9 @@ function api(R, x) {
 
     // 選擇：大卡片。other 會變成輸入框；multi 可以選很多個
     async choose(o) {
+      const prevStep = R.step || '', asked = clipKey(justAsked); justAsked = '';
+      // 哲學家卡片翻到背面已經問過「你同意他嗎？」，接著的選擇題就是在回答它：題目照樣顯示，只念選項
+      const heard = prevStep === 'game:philo' ? !!asked : asked.length >= 4 && prevStep.startsWith('say:') && clipKey(String(o.prompt || '')).endsWith(asked);
       alive(); R.step = 'choose:' + String(o.prompt || '').slice(0, 24);
       const opts = (o.opts || []).map(z => typeof z === 'string' ? { v: z, l: z } : z);
       const multi = !!o.multi;
@@ -1139,7 +1144,7 @@ function api(R, x) {
         draw(false);
         // 題目出現：先念題目，再一個一個念選項（念到的那個會亮）
         const els = [...panel.querySelectorAll('.opt')];
-        speakSeq([{ text: o.prompt, who: o.who || 'narr' }].concat(els.map(el => ({ text: optSay(el.dataset.k), el }))));
+        speakSeq((heard ? [] : [{ text: o.prompt, who: o.who || 'narr' }]).concat(els.map(el => ({ text: optSay(el.dataset.k), el }))));
       });
       if (o.key) R.d[o.key] = res;
       return res;
@@ -1432,7 +1437,7 @@ const GAMES = {
       b.onclick = e => {
         const pc = $('pc');
         if (e.target.closest('#pf') || e.target.closest('#pc')) {
-          if (!pc.classList.contains('on')) { pc.classList.add('on'); fx('flip'); speak(x.back, 'narr'); $('pf').textContent = '我來選 →'; }
+          if (!pc.classList.contains('on')) { pc.classList.add('on'); fx('flip'); speak(x.back, 'narr'); justAsked = x.back; $('pf').textContent = '我來選 →'; }
           else if (e.target.closest('#pf')) { fx('tap'); unboard(); done(); }
         }
       };
