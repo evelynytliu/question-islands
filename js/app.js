@@ -686,7 +686,7 @@ function missionCard(x) {
     <div class="row center"><button type="button" class="btn coral big" id="mcb">翻開</button></div>`, 'mission-m');
   const flip = () => {
     const c = m.querySelector('#mc'); if (c.classList.contains('on')) { m.remove(); return; }
-    c.classList.add('on'); fx('sparkle'); speak(x.bigQuestion, 'narr');
+    c.classList.add('on'); fx('sparkle'); speak(x.bigQuestion, 'narr', false, true);   // 大問題唸完，快快才接著講
     setTimeout(() => { m.querySelector('#mcl').hidden = false; speak(x.land.kuai, 'kuai'); }, 900);
     m.querySelector('#mcb').textContent = '出發！';
   };
