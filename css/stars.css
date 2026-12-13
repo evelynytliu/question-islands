@@ -131,3 +131,6 @@
 @media (prefers-reduced-motion:reduce){
   .stars-bstar,.stars-dot.next i,.stars-ringbox.lit .stars-arrows,.prop.stars-twinkle svg{animation:none}
 }
+
+/* 7–9 歲選項前的圖示（emoji） */
+.opt .ic.stars-emo{display:grid;place-items:center;width:44px;height:44px;font-size:32px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}

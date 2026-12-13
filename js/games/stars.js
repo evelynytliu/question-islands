@@ -30,7 +30,7 @@
   const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // 引擎的喇叭是在 document 上接 [data-say-text] 的點擊，所以畫面外（彈窗）也可以用同樣的標記
   const say = t => ('speechSynthesis' in window) ? `<button type="button" class="say-btn" data-say-text="${escH(t)}" data-say-who="narr" aria-label="念出來：${escH(t)}">${SAY_ICON}</button>` : '';
-  const REST_INTRO = '跟著星星慢慢呼吸。星星變大，吸氣；星星變小，吐氣。';
+  const REST_INTRO = '跟著星星慢慢呼吸。星星變大，就吸氣。星星變小，就吐氣。';
   const restHTML = () => `<div class="stars-rest">
       <div class="stars-breath" aria-hidden="true"><div class="stars-bstar"><svg viewBox="0 0 100 100">${A.starsStar(50, 52, 44, '#E9C15F', 'stroke="#2F2E38" stroke-width="2.4" stroke-linejoin="round"')}</svg></div></div>
       <p class="stars-btext" aria-live="polite">吸氣……</p>
@@ -165,7 +165,7 @@
         const i = Number(ph.dataset.i);
         if (i !== n) {
           K.fx('wrong'); ph.classList.remove('shake'); void ph.offsetWidth; ph.classList.add('shake');
-          K.hostSay((x.hints || {})[P[i].k] || '再看看，這張的麻糬，是比較早，還是比較晚呢？', hw);
+          K.hostSay((x.hints || {})[P[i].k] || '再看看，這張是麻糬小時候，還是老了的時候？', hw);
           return;
         }
         K.fx('ok'); place(i);
