@@ -401,7 +401,8 @@ window.ISLANDS.fork = {
       desc: '小遊戲：每天一件小事，選一個你會做的。你常常選的，會開出最多花。',
       async run(g, x) {
         g.scene('fork-garden', 0);
-        g.enter('kid', { x: 250, from: 'left' });
+        // 拱門招牌「腳印花園」畫在舞台左邊（x≈64–122）。小問直接站在右邊出現，不從左邊走進來，才不會經過招牌前面
+        g.enter('kid', { x: 250 });
         g.enter('fork-sign', { x: 470, foot: 256 });
         await g.say('fork-sign', '這是腳印花園。在岔路島，你走過的路，會開出花來。');
         await g.say('fork-sign', '你常常走的那條路，花就開得特別多。我們來玩六天……不，先玩幾天看看。');
