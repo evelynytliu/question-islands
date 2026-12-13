@@ -82,6 +82,8 @@ window.ISLANDS.carpenter = {
   // 第一關：問刨刨師傅要怎麼做時，用比較口語的說法
   doLabel: { oar: '改做船槳', keep: '繼續做沒用的小東西', both: '兩種都做' },
   stayWhy: ['因為我還是覺得，我想得對', '因為刨刨師傅說的事，不太會發生', '我說不出來，可是我還是這樣想'],
+  // 改想法之後「是什麼讓你想改」只問 10–13 歲（7–9 歲少答一題）
+  changeWhy: ['因為刨刨師傅的問題，讓我想到別的情況', '因為我本來就沒有很確定', '因為我想到了別人的心情'],
 
 
   // 第二關：算不算有用？
@@ -126,6 +128,8 @@ window.ISLANDS.carpenter = {
         say: { '一把雨傘': '下雨的時候，螞蟻全家都可以躲在下面。', '一條小船': '放在水上，載一顆橡實去旅行。', '一條小棉被': '冬天蓋在種子上，種子就不冷了。' } },
       { k: 'sock', name: '只剩一隻的襪子', uses: ['一隻手偶', '裝彈珠的袋子'], more: ['一個小沙包'],
         say: { '一隻手偶': '縫兩顆鈕扣當眼睛，它就會說話了。', '裝彈珠的袋子': '彈珠再也不會滾得到處都是。', '一個小沙包': '裝一點米，綁起來，就可以丟著玩。' } },
+      { k: 'bowl', name: '裂開的碗', uses: ['小鳥的澡盆', '種小草的盆子'], more: ['敲出聲音的樂器'], old: true,
+        say: { '小鳥的澡盆': '放在院子裡，小鳥會來洗澡。', '種小草的盆子': '裂縫剛好讓水流出去。', '敲出聲音的樂器': '叩、叩、叩，裂開的地方，聲音不一樣。' } }
     ],
     own: '我想到別的用法……',
     ownPh: '我想把它變成……',
@@ -209,7 +213,7 @@ window.ISLANDS.carpenter = {
 
   // 第四關：四拍討論（陣列是好幾個泡泡）
   fourbeat: {
-    kuai1: ['我知道！沒有用的東西，就不重要！'],
+    kuai1: ['我知道！沒有用的東西，就不重要！', '像松果可以吃，才重要！'],
     man0: '……那……小橡呢？',
     kuaiHug: '小橡……不能吃。',
     guessAsk: '猜猜看，快快為什麼一直帶著小橡？',
@@ -287,6 +291,7 @@ window.ISLANDS.carpenter = {
         g.scene('carpenter-market', 0);
         g.enter(MG, { x: 330, from: 'right' });
         await g.say(MG, '我是阿算，我管這個市集。這裡只能賣有用的東西。', { note: '拿著尺，一攤一攤量' });
+        await g.say(MG, '有用，就是可以拿來做事。像船槳，可以划船。');
         g.enter('kid', { x: 90, from: 'left' });
         g.gulls();
         await g.narr('可是排最多人的，是河狸刨刨師傅的攤位。');
@@ -316,6 +321,7 @@ window.ISLANDS.carpenter = {
         });
         g.pose(BV, {});
         g.emote('kid', '?');
+        await g.say('kid', '這些東西都沒什麼用，可是大家好喜歡。為什麼呢？');
         g.note(`我在刨刨師傅的攤位上看了 ${found} 樣東西：給瓢蟲坐的小椅子、會唱歌的盒子、不會飛的木頭小鳥。`);
         await g.sticker('carpenter-look');
 
@@ -384,8 +390,10 @@ window.ISLANDS.carpenter = {
             other: { l: '我有別的理由……', ph: '因為……' }
           });
           g.mem.choice = ch2.id; g.mem.reason = nr.l;
+          // 7–9 歲少答一題：不再問「是什麼讓你想改」
+          const w = g.young ? null : await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
           await g.say(BV, '你改了想法，也說得出為什麼。真不簡單！');
-          g.note(`被刨刨師傅追問之後，我改成「${ch2.label}」：${nr.l}。`);
+          g.note(`被刨刨師傅追問之後，我改成「${ch2.label}」：${nr.l}。${w ? `會改是${w.l}。` : ''}`);
           await g.sticker('change');
         }
         await g.say(BV, '謝謝你。今天晚上，我就照你說的試試看。');
