@@ -534,5 +534,12 @@ window.VOICE_CLIPS = Object.assign(window.VOICE_CLIPS || {}, {
 "第3關，燈籠漂流節。燈籠節那天，到底發生了什麼事？還有，說錯話的嘎嘎躲起來了。": "voice/zhenjia/cef40ad04616.mp3",
 "第4關，點亮燈塔。快快和慢慢的最後一場討論、一張哲學家卡片，還有你自己的問題。": "voice/zhenjia/281acab7f3a8.mp3",
 "每一站只加一點點……最後，就變成怪獸了。": "voice/zhenjia/7fe82c5af56d.mp3",
-"我以前……就是這樣加的。": "voice/zhenjia/6b0a523f58fd.mp3"
+"我以前……就是這樣加的。": "voice/zhenjia/6b0a523f58fd.mp3",
+"你的回答，跟原本的理由接得上。這樣看來，你原本的想法還站得住。": "voice/zhenjia/b311ba4ec261.mp3",
+"你說不用怕了。可是你原本選的是：取消。": "voice/zhenjia/2b86555fac44.mp3",
+"你說其實只有螃蟹一個在說。可是你原本的理由是：很多人都說有怪獸。": "voice/zhenjia/f1dfcc149bf2.mp3",
+"你沒有親眼看過，也相信地球是圓的。可是你原本的理由是：沒有人親眼看到。": "voice/zhenjia/bb307ee0e834.mp3",
+"氣象報告一說，你就不出海。可是你原本的理由是：不能別人一說，就躲起來。": "voice/zhenjia/54331fbd3071.mp3",
+"你說會相信。可是你原本想先查清楚，再決定。": "voice/zhenjia/de17a8f13d93.mp3",
+"你說有些萬一很少發生。可是你原本的理由是：萬一是真的，很危險。": "voice/zhenjia/5227dfa0b2b4.mp3"
 });
