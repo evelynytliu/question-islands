@@ -156,6 +156,9 @@ svg{max-width:100%}
 .frame.roomy{--sw:min(100vw,calc((100dvh - var(--hud) - 300px) * 1.875))}
 .frame.roomier{--sw:min(100vw,calc((100dvh - var(--hud) - 400px) * 1.875))}
 .stage{position:relative;flex:none;width:var(--sw);aspect-ratio:600/320;overflow:hidden;background:var(--paper2);border-bottom:2px solid var(--ink);font-size:calc(var(--sw) * .042)}
+.cam{position:absolute;inset:0;transform-origin:0 0;transition:transform .9s cubic-bezier(.45,.05,.3,1)}
+.cam.iris{animation:iris .8s ease-out}
+.stage.shake{animation:shake .45s ease-in-out}
 .bgl,.props,.actors,.spots,.fxl{position:absolute;inset:0}
 .props,.actors,.fxl,.spots{pointer-events:none}
 .spot{pointer-events:auto}
@@ -163,6 +166,14 @@ svg{max-width:100%}
 .bgl.fade{animation:fadeIn .6s ease}
 .actors{transition:opacity .4s}
 .actors.gone{opacity:0}
+.actor{position:absolute;transition:left .7s cubic-bezier(.4,.1,.3,1),transform .6s ease;transform-origin:50% 100%}
+/* 角色站著也在呼吸；說話、走路、跳的動畫會暫時蓋過它 */
+.actor .body{animation:breathe 3.2s ease-in-out var(--bd,0s) infinite alternate}
+.actor.lean-l{transform:rotate(-2.5deg)}
+.actor.lean-r{transform:rotate(2.5deg)}
+.actor.tapme{pointer-events:auto;cursor:pointer;z-index:3}
+.actor.tapme::before{content:"";position:absolute;left:-8%;right:-8%;bottom:-4%;top:6%;border:3px dashed var(--paper2);border-radius:45%;box-shadow:0 0 0 3px rgba(185,83,61,.55),0 0 18px 6px rgba(243,217,154,.8);animation:spot 1.2s ease-in-out infinite;pointer-events:none}
+.actor.tapme:focus-visible{outline:3px solid var(--stamp);outline-offset:4px}
 .actor{position:absolute;transition:left .7s cubic-bezier(.4,.1,.3,1)}
 .actor .flipper{transform-origin:50% 100%}
 .actor .flipper.flip{transform:scaleX(-1)}
@@ -725,3 +736,14 @@ button.crew small{position:absolute;left:50%;bottom:-6px;transform:translateX(-5
 .modal .sheet.nudge{animation:nudge .35s ease}
 @keyframes nudge{0%,100%{translate:0 0}25%{translate:-8px 0}50%{translate:7px 0}75%{translate:-4px 0}}
 @media (prefers-reduced-motion:reduce){.modal .sheet.nudge{animation:none}}
+
+@keyframes breathe{from{transform:scaleY(1)}to{transform:scaleY(1.018) translateY(-.4%)}}
+@keyframes iris{from{clip-path:circle(0% at 50% 58%)}to{clip-path:circle(75% at 50% 58%)}}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-1.2%,.6%)}40%{transform:translate(1%,-.5%)}60%{transform:translate(-.7%,.3%)}80%{transform:translate(.4%,0)}}
+@media (prefers-reduced-motion:reduce){.cam{transition:none}.actor .body{animation:none}.cam.iris,.stage.shake{animation:none}}
+
+/* 暫停選單的圖示 */
+.tg .tg-ic{flex:none;display:grid;place-items:center;width:34px;height:34px}
+.tg .tg-ic svg{width:30px;height:30px}
+.pause-btns .btn{display:inline-flex;align-items:center;gap:8px}
+.pause-btns .btn svg{width:26px;height:26px;flex:none}

@@ -317,6 +317,12 @@ Object.assign(VOICE, window.VOICE_EXT || {});
 const portrait = who => `<span class="pt pt-${who}">${CAST[who].art({})}</span>`;
 const SAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ICON = {
+  music: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17 V5 L19 3 V15" fill="none" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="#E9C15F" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="16.5" cy="15.5" rx="3" ry="2.4" fill="#E9C15F" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17 Q7 15 7 10 a5 5 0 0 1 10 0 Q17 15 19 17 Z" fill="#E9C15F" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.8" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M2.5 8 Q3 5 5 3.5 M21.5 8 Q21 5 19 3.5" fill="none" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  voice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 9 Q18 12 16 15 M18.5 6.5 Q22 12 18.5 17.5" fill="none" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6 L9 4 L15 6 L21 4 V18 L15 20 L9 18 L3 20 Z" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 4 V18 M15 6 V20" fill="none" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 12 L13 10 M11 10 L13 12" fill="none" stroke="#B8533D" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  again: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 a7 7 0 1 0 2.2 -5.1" fill="none" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/><path d="M4 3.5 V8 H8.5" fill="none" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/></svg>',
+  cast: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2" fill="#D9826A" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M2.5 19 a5.5 5.5 0 0 1 11 0 Z" fill="#D9826A" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16.5" cy="8" r="2.8" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M13.5 13.5 a5 5 0 0 1 8 4.5 H15" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>',
   gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 5-1.9-.4a7 7 0 0 1-.7 1.6l1.1 1.6-1.9 1.9-1.6-1.1a7 7 0 0 1-1.6.7l-.4 1.9h-2.8l-.4-1.9a7 7 0 0 1-1.6-.7l-1.6 1.1-1.9-1.9 1.1-1.6a7 7 0 0 1-.7-1.6l-1.9-.4v-2.8l1.9-.4a7 7 0 0 1 .7-1.6L4.8 6.5l1.9-1.9 1.6 1.1a7 7 0 0 1 1.6-.7l.4-1.9h2.8l.4 1.9a7 7 0 0 1 1.6.7l1.6-1.1 1.9 1.9-1.1 1.6a7 7 0 0 1 .7 1.6l1.9.4Z" fill="#FBF7EE" stroke="#2F2E38" stroke-width="1.5" stroke-linejoin="round"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#2F2E38"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#2F2E38"/></svg>',
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#2F2E38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -527,14 +533,14 @@ function storyIntro() {
 const LITTLE_NOTE = '<p class="little-note">👪 6 歲以下、還不太識字：選「小小思考家」，請大人坐在旁邊一起玩。<a href="#adults/little" data-close>陪玩方法</a></p>';
 let resetArmed = false;
 function settings() {
-  const tog = (k, label, note = '') => `<label class="tg"><input type="checkbox" data-opt="${k}" ${S[k] ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span>${label}${note ? `<small>${note}</small>` : ''}</span></label>`;
+  const tog = (k, label, ic, note = '') => `<label class="tg"><input type="checkbox" data-opt="${k}" ${S[k] ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span class="tg-ic">${ic}</span><span>${label}${note ? `<small>${note}</small>` : ''}</span></label>`;
   const m = modal(`<h3>設定</h3>
     <div class="seg" role="group" aria-label="年齡">
       <button type="button" aria-pressed="${young()}" data-age="young">小小思考家<small>7–9 歲</small></button>
       <button type="button" aria-pressed="${!young()}" data-age="old">思考探險家<small>10–13 歲</small></button>
     </div>
     ${LITTLE_NOTE}
-    ${tog('music', '背景音樂')}${tog('sfx', '音效')}${tog('voice', '朗讀台詞', '目前是瀏覽器內建語音，之後換成真人錄音')}
+    ${tog('music', '背景音樂', ICON.music)}${tog('sfx', '音效', ICON.bell)}${tog('voice', '朗讀台詞', ICON.voice)}
     <div class="row"><button type="button" class="btn ghost" id="seeintro">看開場故事</button><a class="btn ghost" href="#adults" data-close>大人專區</a>
     <button type="button" class="btn ghost" id="reset">${resetArmed ? '再按一次，確定清除' : `清除${esc(kidName(curKid()))}的進度`}</button></div>
     <div class="acct-row">${acctLine()}</div>
@@ -848,7 +854,7 @@ function playScreen(id, lid) {
       <div class="hud-r">${stickerChip(true)}</div>
     </header>
     <div class="frame" id="frame">
-      <div class="stage" id="stage"><div class="bgl" id="bgl"></div><div class="props" id="props"></div><div class="actors" id="actors"></div><div class="spots" id="spots"></div><div class="fxl" id="fxl"></div></div>
+      <div class="stage" id="stage"><div class="cam" id="cam"><div class="bgl" id="bgl"></div><div class="props" id="props"></div><div class="actors" id="actors"></div><div class="spots" id="spots"></div><div class="fxl" id="fxl"></div></div></div>
       <div class="panel" id="panel" aria-live="polite"></div>
       <div class="board" id="board" hidden></div>
     </div>
@@ -938,10 +944,11 @@ function pauseMenu() {
   if (!G) return;
   stopSpeech();
   const R = G;
-  const tog = (k, label) => `<label class="tg"><input type="checkbox" data-opt="${k}" ${S[k] ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span>${label}</span></label>`;
-  const m = modal(`<h3>暫停一下</h3>${tog('music', '背景音樂')}${tog('sfx', '音效')}${tog('voice', '朗讀台詞')}
+  // 每個開關和按鈕都有圖示：還不太會認字的孩子看圖也知道是什麼
+  const tog = (k, label, ic) => `<label class="tg"><input type="checkbox" data-opt="${k}" ${S[k] ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span class="tg-ic">${ic}</span><span>${label}</span></label>`;
+  const m = modal(`<h3>暫停一下</h3>${tog('music', '背景音樂', ICON.music)}${tog('sfx', '音效', ICON.bell)}${tog('voice', '朗讀台詞', ICON.voice)}
     <p class="small">離開的話，這一關下次要從頭玩（一關只有幾分鐘）。</p>
-    <div class="row center"><a class="btn ghost" href="#isle/${R.id}" data-close>回島上地圖</a><button type="button" class="btn ghost" data-restart>從頭玩這一關</button><button type="button" class="btn ghost" data-intro>認識角色</button><button type="button" class="btn coral big" data-close>繼續玩</button></div>`, 'pause-m');
+    <div class="row center pause-btns"><a class="btn ghost" href="#isle/${R.id}" data-close>${ICON.map}回島上地圖</a><button type="button" class="btn ghost" data-restart>${ICON.again}從頭玩這一關</button><button type="button" class="btn ghost" data-intro>${ICON.cast}認識角色</button><button type="button" class="btn coral big" data-close>${ICON.play}繼續玩</button></div>`, 'pause-m');
   m.querySelector('[data-restart]').addEventListener('click', () => { fx('tap'); closeModals(); route(); });
   m.querySelector('[data-intro]').addEventListener('click', () => { fx('tap'); storyIntro(); });
   m.addEventListener('change', e => { const k = e.target.dataset.opt; if (!k) return; S[k] = e.target.checked; save(); if (k === 'music') SND.music(S.music); });
@@ -969,6 +976,36 @@ function api(R, x) {
   }
   const drawActor = a => { const e = el(a.id); if (e) e.querySelector('.body').innerHTML = CAST[a.id].art(a.pose || {}); };
 
+  /* 鏡頭：整個舞台（背景、道具、角色）一起放大、平移。
+     自動鏡頭：角色說話時輕輕拉近說話的人、旁白和出題時拉回全景；島上用 g.cam(...) 指定特寫時，自動鏡頭先停手，g.cam() 再交回來 */
+  let camHeld = false, wideNext = false;
+  function camSet(cx, cy, z) {
+    const c = $('cam'); if (!c) return;
+    if (z <= 1.001) { c.style.transform = ''; return; }
+    const L = Math.min(Math.max(cx - 300 / z, 0), 600 - 600 / z), T = Math.min(Math.max(cy - 160 / z, 0), 320 - 320 / z);
+    c.style.transform = `translate(${(-L * z / 6).toFixed(3)}%, ${(-T * z / 3.2).toFixed(3)}%) scale(${z})`;
+  }
+  function camOn(id, z) {
+    const a = R.actors[id]; if (!a) return false;
+    const h = a.w * (CAST[id].ar || 1);
+    camSet(a.x, a.foot - h * .55, z); return true;
+  }
+  const camWide = () => camSet(300, 160, 1);
+  // 聽的人身體微微朝向說話的人
+  function lean(who) {
+    const s = who && R.actors[who];
+    Object.values(R.actors).forEach(a => {
+      const e = el(a.id); if (!e) return;
+      e.classList.remove('lean-l', 'lean-r');
+      if (s && a.id !== who && !reduce) e.classList.add(a.x < s.x ? 'lean-r' : 'lean-l');
+    });
+  }
+  function autoCam(who) {
+    if (reduce || camHeld) return;
+    if (who && R.actors[who] && !wideNext) camOn(who, 1.14); else camWide();
+    wideNext = false;
+  }
+
   const g = {
     A, x, young: young(), d: R.d, mem: prog(R.id).mem,
     fx, wait: async ms => { alive(); await sleep(ms); alive(); },
@@ -976,6 +1013,10 @@ function api(R, x) {
     scene(kind, sky = 0) {
       alive();
       const b = $('bgl'); b.classList.remove('fade'); void b.offsetWidth;
+      // 換場：第一個場景用淡入；之後換場像鏡頭圈圈打開，鏡頭也回到全景
+      const cam = $('cam');
+      if (cam && b.innerHTML && !reduce) { cam.classList.remove('iris'); void cam.offsetWidth; cam.classList.add('iris'); }
+      camHeld = false; wideNext = false; camWide();
       b.innerHTML = A.bg(kind, sky); b.classList.add('fade');
       $('props').innerHTML = '';
       $('stage').dataset.sky = sky;
@@ -998,7 +1039,8 @@ function api(R, x) {
         setTimeout(() => placeActor(a), 30);
         setTimeout(() => e.classList.remove('walk'), 750);
         fx('whoosh');
-      } else { placeActor(a); e.classList.add('appear'); }
+      } else { placeActor(a); e.classList.add('appear'); setTimeout(() => e.classList.remove('appear'), 500); }
+      e.style.setProperty('--bd', (-Math.random() * 3).toFixed(2) + 's');
     },
     move(id, nx) {
       alive(); const a = R.actors[id]; if (!a) return;
@@ -1041,6 +1083,38 @@ function api(R, x) {
       n.style.left = pct(sx, 600); n.style.top = pct(sy, 320); n.style.setProperty('--r', rot + 'deg');
       n.textContent = t; $('props').appendChild(n);
     },
+    // 鏡頭：g.cam('kuai') 拉近快快（預設 1.4 倍），g.cam('kuai', 1.8) 特寫，g.cam({ x, y, z }) 拉到舞台上某一點，g.cam() 回到全景、交回自動鏡頭
+    // g.cam('wide') 只讓下一句保持全景（例如兩個人一起反應）
+    cam(t, z) {
+      alive();
+      if (t === 'wide') { wideNext = true; camWide(); return; }
+      if (t == null) { camHeld = false; camWide(); return; }
+      camHeld = true;
+      if (typeof t === 'object') camSet(t.x ?? 300, t.y ?? 160, t.z ?? z ?? 1.4); else camOn(t, z || 1.4);
+    },
+    // 舞台晃一下（嚇一跳、東西掉下來）
+    shake() {
+      const st = $('stage'); if (!st || reduce) return;
+      st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); fx('pop');
+    },
+    // 等孩子點舞台上的角色（取代「點一下繼續」）：g.touch('kuai', '點一下快快，看他在找什麼') ；hint 只顯示、不念
+    async touch(id, hint) {
+      alive(); R.step = 'touch:' + id;
+      const e = el(id); if (!e) return;
+      if (!camHeld) camWide();
+      lean(null);
+      const c = CAST[id];
+      $('panel').onclick = null;
+      $('panel').innerHTML = `<div class="dlg hint"><span class="hand-ic" aria-hidden="true">☝</span><div class="txt"><p class="line">${esc(hint || '點一下' + (c ? c.n : ''))}</p></div></div>`;
+      fitPanel(false);
+      await pend(R, done => {
+        e.classList.add('tapme'); e.setAttribute('role', 'button'); e.tabIndex = 0; e.setAttribute('aria-label', hint || ('點一下' + (c ? c.n : '')));
+        const go = ev => { if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); ev.stopPropagation(); off(); fx('tap'); g.hop(id); setTimeout(done, 260); };
+        const off = () => { e.classList.remove('tapme'); e.removeAttribute('role'); e.removeAttribute('tabindex'); e.removeAttribute('aria-label'); e.removeEventListener('click', go); e.removeEventListener('keydown', go); };
+        e.addEventListener('click', go); e.addEventListener('keydown', go);
+        R.cleanup = off;
+      });
+    },
     gulls() {
       const n = document.createElement('div'); n.className = 'prop flyby';
       n.innerHTML = `<svg viewBox="0 0 80 30">${A.gull(4, 20)}${A.gull(44, 12, .7)}</svg>`;
@@ -1057,6 +1131,7 @@ function api(R, x) {
       panel.innerHTML = `<div class="dlg ${c ? 'w-' + who : 'narr'}">${c ? `<div class="face">${portrait(who)}</div>` : ''}<div class="txt">${c ? `<span class="nm">${c.n}${o.note ? `<i>（${esc(o.note)}）</i>` : ''}</span>` : ''}<p class="line"></p></div><span class="more" aria-hidden="true">▼</span></div>`;
       const dlg = panel.firstElementChild, line = dlg.querySelector('.line');
       const ae = c && el(who); ae && ae.classList.add('talk');
+      autoCam(c && R.actors[who] ? who : null); lean(c && R.actors[who] ? who : null);
       speak(text, who || 'narr');
       const chars = [...text];
       await pend(R, done => {
@@ -1079,6 +1154,7 @@ function api(R, x) {
       // 哲學家卡片翻到背面已經問過「你同意他嗎？」，接著的選擇題就是在回答它：題目照樣顯示，只念選項
       const heard = prevStep === 'game:philo' ? !!asked : asked.length >= 4 && prevStep.startsWith('say:') && clipKey(String(o.prompt || '')).endsWith(asked);
       alive(); R.step = 'choose:' + String(o.prompt || '').slice(0, 24);
+      if (!camHeld) camWide(); lean(null);
       const opts = (o.opts || []).map(z => typeof z === 'string' ? { v: z, l: z } : z);
       const multi = !!o.multi;
       const picked = new Set();
@@ -1171,7 +1247,7 @@ function api(R, x) {
 
     // 在畫面上找東西點
     async find(o) {
-      alive();
+      alive(); camHeld = false; camWide(); lean(null);
       const left = o.spots.slice();
       let first = true;
       while (left.length) {
@@ -1202,7 +1278,7 @@ function api(R, x) {
       b.hidden = true; b.innerHTML = '';
     },
 
-    async game(name, data) { alive(); R.step = 'game:' + name; const r = await GAMES[name](R, data, g, K); alive(); return r; },
+    async game(name, data) { alive(); if (!camHeld) camWide(); lean(null); R.step = 'game:' + name; const r = await GAMES[name](R, data, g, K); alive(); return r; },
 
     async sticker(id) {
       alive(); R.step = 'sticker:' + id;
