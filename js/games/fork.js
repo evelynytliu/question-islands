@@ -6,6 +6,8 @@
 (() => {
   const A = window.ART;
   const sb = (K, t, inside) => K.sayBtn ? K.sayBtn(t, !!inside) : '';
+  // 換下一張時不說話：泡泡換回玩法說明，上一張的回應才不會留在畫面上（有 next 才照舊說出來）
+  const quiet = (K, x, hw) => { if (x.next) { K.hostSay(x.next, hw); return; } const p = K.$('bh'); if (p) p.textContent = x.intro; };
 
   // 新角色：w 是舞台寬度（600），ar 是高 / 寬
   window.CAST_EXT = Object.assign(window.CAST_EXT || {}, {
@@ -66,7 +68,7 @@
         const row = K.$('fkr-' + pick.k);
         row.insertAdjacentHTML('beforeend', `<span class="fk-fl">${A.forkFlower(kind.c)}</span>`);
         const lg = K.$('fkl' + n); lg.classList.add('on'); lg.style.background = kind.c; lg.textContent = '✿';
-        K.hostSay(x.grew.replace('{k}', kind.n), hw);
+        if (x.grew) K.hostSay(x.grew.replace('{k}', kind.n), hw); // 沒有 grew 就不說話：花開在畫面上就看得到
         setTimeout(() => {
           n++;
           if (n < x.days.length) show(); else top = finish();
@@ -105,7 +107,7 @@
         if (e.target.closest('#fin')) { K.fx('tap'); K.unboard(); done(log); return; }
         if (e.target.closest('#fknext')) {
           K.fx('tap'); n++;
-          if (n < x.cards.length) { show(); K.hostSay(x.next || '下一張。', hw); return; }
+          if (n < x.cards.length) { show(); quiet(K, x, hw); return; }
           K.$('fkcard').innerHTML = ''; K.$('fkcard').hidden = true; // 爺爺已經說了「分完了」，中間不再重複一次
           K.$('fkrow').innerHTML = '<button type="button" class="btn coral big" id="fin">完成 →</button>';
           K.hostSay(x.allDone, hw); K.fx('sparkle');
@@ -182,7 +184,7 @@
         if (e.target.closest('#fin')) { K.fx('tap'); K.unboard(); done(log); return; }
         if (e.target.closest('#fknext')) {
           K.fx('tap'); n++;
-          if (n < x.rounds.length) { show(); K.hostSay(x.next || '再一件！', hw); return; }
+          if (n < x.rounds.length) { show(); quiet(K, x, hw); return; }
           K.$('fkq').hidden = true; // 快快已經說了「三件事都丟完了」，不再重複一次
           K.$('fkfaces').innerHTML = ''; K.$('fkdp').innerHTML = '<button type="button" class="btn coral big" id="fin">好 →</button>';
           K.hostSay(x.allDone, hw);

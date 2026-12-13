@@ -211,7 +211,6 @@ window.ISLANDS.fork = {
       { t: '媽媽的生日快到了。', a: { l: '自己做一張卡片', k: 'kind' }, b: { l: '偷偷查她最喜歡什麼花', k: 'curious' }, old: true },
       { t: '放學下大雨，沒有帶傘。', a: { l: '衝回家，順便踩水', k: 'brave' }, b: { l: '在屋簷下等雨變小', k: 'careful' }, old: true }
     ],
-    grew: '{k}開了一朵。',
     doneLine: '開得最多的，是{k}。'
   },
 
@@ -231,7 +230,6 @@ window.ISLANDS.fork = {
       { t: '生氣的時候，我要不要大叫', can: '對，生氣不是壞事，要不要大叫，是可以選的。', cant: '很難忍住，對不對？不過，還是有一點點可以選的地方。', old: true },
       { t: '別人怎麼看我', can: '我們可以做自己。可是別人心裡怎麼想，好像是別人的事喔。', cant: '對，別人的想法，是別人的。', old: true }
     ],
-    next: '下一張。',
     allDone: '分完了！你看看兩個籃子。'
   },
 
@@ -253,7 +251,6 @@ window.ISLANDS.fork = {
         obey: { a: '扶他起來。', b: '……骰子說不要。可是我的腳好想跑過去。' },
         own: { a: '我去扶他！', b: '我去扶他！……咦，那我沒聽骰子的耶？' } }
     ],
-    next: '再丟一件！',
     allDone: '三件事都丟完了！'
   },
   diceTruths: [
@@ -327,36 +324,22 @@ window.ISLANDS.fork = {
         g.enter('kid', { x: 96, from: 'left' });
         g.enter('kuai', { x: 196, from: 'left' });
         g.enter('man', { x: 520, from: 'right', flip: true });
-        await g.narr('歡迎來到岔路島。這裡的路，走著走著就會分成兩條。');
         await g.narr('小問、快快和慢慢，要去山頂看島上的燈塔。');
         g.hop('kuai');
-        await g.say('kuai', '我跑最快！我先跑上山頂，幫大家佔看燈塔最好的位子！');
-        await g.say('man', '……好……我和小問……慢慢走……山頂見。');
+        await g.say('kuai', '我跑最快！我先上山頂，幫大家佔位子！');
         g.leave('kuai');
-        await g.narr('快快一下子就跑不見了。小問和慢慢在後面，慢慢地走。');
+        await g.wait(900); // 刪了過場旁白以後，留一點時間讓快快跑出畫面，再在岔路口出現
         g.enter('fork-sign', { x: 330, foot: 256 });
         g.enter('kuai', { x: 196 });
         g.fx('pop');
         await g.narr('到了第一個岔路口，快快站在路中間，動也不動。');
-        await g.narr('路口還站著一位路牌爺爺。');
-        g.hop('fork-sign');
-        await g.say('fork-sign', '歡迎歡迎。我只會做一件事：指路。');
         // 路名寫在天空那一層，比所有角色的頭都高；手機上字會相對變大，放低會被小問擋住
         g.scribble('l', '← 搖搖橋', 20, 14, -4);
         await g.say('fork-sign', '左邊是搖搖橋。走得快，可是橋會晃。');
         g.scribble('r', '花花路 →', 350, 20, 4);
-        await g.say('fork-sign', '右邊是花花路。比較遠，可是很平，路邊都是花。');
-        g.emote('kuai', 'sweat');
-        await g.say('kuai', '我知道！……呃，我不知道。左邊好快，右邊好香……');
+        await g.say('fork-sign', '右邊是花花路。比較遠，可是很平。');
         g.hop('kuai');
-        await g.say('kuai', '小問，你幫我選！你選哪邊，我就跑哪邊。');
-        await g.say('kuai', '這樣，跑錯了就不是我的錯了！', { note: '小聲' });
-        g.emote('man', 'dots');
-        await g.say('man', '……我們兩個……慢慢走……不急。');
-        g.pose('fork-sign', { shrug: true });
-        await g.say('fork-sign', '我只會指路，不會替人走路。');
-        await g.say('fork-sign', '小問，你覺得呢？這題沒有標準答案。');
-        g.pose('fork-sign', {});
+        await g.say('kuai', '小問，你幫我選！這樣跑錯了，就不是我的錯了！');
         g.unprop('l'); g.unprop('r');
 
         const c = await g.choose({
@@ -373,11 +356,9 @@ window.ISLANDS.fork = {
         g.note(`快快要自己先跑上山頂，要我幫他選路。我選「${ch.label}」：${r.l}。`);
         await g.sticker('reason');
 
-        await g.say('fork-sign', '好，你說出「因為」了。我再問你一個問題。');
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
-        await g.say('fork-sign', f.ask);
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
-        const fa = await g.choose({ prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
+        const fa = await g.choose({ who: 'fork-sign', prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`路牌爺爺問我：「${f.ask}」我說：${fa.l}。`);
         // 照回答和原本想法合不合來走：keep 不再問要不要改；shake 先說出矛盾；open（或自己打字）照原本的流程
         const byChoice = v => (v && !Array.isArray(v)) ? v[ch.id] : v;
@@ -387,18 +368,12 @@ window.ISLANDS.fork = {
         let st = null;
         if (fit === 'keep') {
           await g.say('fork-sign', x.keepLine);
-          if (!g.young && f.more) await g.say('fork-sign', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
         } else if (shakeLine) {
           await g.say('fork-sign', shakeLine);
           st = await g.choose({ key: 'stance', prompt: `想到這裡，你還是覺得「${ch.label}」嗎？`, opts: age(x.stances) });
         } else {
-          await g.say('fork-sign', `「${fa.l}」。嗯，我懂了。`);
-          if (!g.young && f.more) await g.say('fork-sign', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
           // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-          await g.say('fork-sign', '我們回到剛剛的岔路口。');
           await g.say('fork-sign', `你剛剛說：「${r.l}」`);
-          await g.say('fork-sign', g.young ? '你還是這樣想嗎？還是想改？兩個都可以喔。'
-            : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
           st = await g.choose({ key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`, opts: age(x.stances) });
         }
         let final = ch;
@@ -406,7 +381,6 @@ window.ISLANDS.fork = {
           g.note(`被路牌爺爺追問以後，我守住原本的想法：${r.l}。`);
           await g.sticker('hold');
         } else if (st.v === 'stay') {
-          await g.say('fork-sign', '沒有改，也說出了為什麼。走得好！');
           g.note(`被路牌爺爺追問以後，我守住原本的想法：${st.l}。`);
           await g.sticker('hold');
         } else {
@@ -418,7 +392,6 @@ window.ISLANDS.fork = {
             opts: age(final.reasons).map(o => ({ v: o.id, l: o.label })),
             other: { l: '我想說別的「因為」……', ph: '因為……' }
           });
-          await g.say('fork-sign', '改了，也說出了為什麼。換條路走，也是一種選擇。');
           g.note(`被路牌爺爺追問以後，我改成「${final.label}」：${nr.l}。`);
           await g.sticker('change');
         }
@@ -435,13 +408,11 @@ window.ISLANDS.fork = {
             await g.say('kuai', s.v === 'want' ? '我最想……快一點看到燈塔！' : '嗯……你說得有道理。');
           }
           g.emote('kuai', 'dots');
-          await g.narr(T('快快想了好久好久。', '快快左看看、右看看，想了好久好久。慢慢差一點睡著。'));
           g.emote('kuai', '!');
           await g.say('kuai', '我選搖搖橋！這是我自己選的！');
           g.mem.path = 'bridge';
         }
         g.leave('kuai');
-        await g.say('man', '……快快……跑走了。……我們……也慢慢走吧。');
       }
     },
     {
@@ -453,11 +424,9 @@ window.ISLANDS.fork = {
         g.enter('kid', { x: 250 });
         g.enter('fork-sign', { x: 470, foot: 256 });
         await g.say('fork-sign', '這是腳印花園。在岔路島，你走過的路，會開出花來。');
-        await g.say('fork-sign', '你常常走的路，花會開得特別多。我們來玩玩看！');
         const gd = x.garden;
         const res = await g.game('fork-garden', Object.assign({}, gd, { days: gd.days.filter(d => !d.old || !g.young) }));
         const topN = res.top.map(k => gd.kinds[k].n).join('和');
-        await g.say('fork-sign', `你看，${topN}開得最多。這是你一天一天選出來的。`);
         const q = await g.choose({
           who: 'fork-sign', prompt: `你覺得，常常做${gd.kinds[res.top[0]].n.replace(/花$/, '')}的事，會變成${gd.kinds[res.top[0]].n.replace(/花$/, '')}的人嗎？`,
           opts: [{ v: 'yes', l: '會，因為做久了就變成習慣' }, { v: 'no', l: '不會，因為我本來就是我' }, { v: 'some', l: '有時候會，要看是什麼事' }]
@@ -485,26 +454,19 @@ window.ISLANDS.fork = {
         g.prop('tower', g.A.forkTower(12), { x: 300, y: 150, w: 46, cls: 'pop' });
         g.enter('fork-frog', { x: 410, from: 'right', foot: 262 });
         g.enter('kid', { x: 90, from: 'left' });
-        await g.narr('小問慢慢走，走到了池塘邊。兩條路，在這裡又會合了。');
-        await g.narr('池塘邊住著小青蛙豆豆。她疊了一座好高的石頭塔。');
         g.hop('fork-frog');
-        await g.say('fork-frog', '小問你看！十二顆！再一顆，就是新紀錄了！');
+        await g.say('fork-frog', '我是豆豆！你看，石頭塔十二顆！再一顆就是新紀錄！');
         g.enter('kuai', { x: 330, from: 'left' });
         g.fx('whoosh');
-        await g.narr('這時候，快快衝了過來。他跑太快，跑過頭了！');
         g.unprop('tower');
         g.prop('fallen', g.A.forkFallen(), { x: 252, y: 222, w: 140, cls: 'pop' });
         g.fx('stamp');
         g.pose('fork-frog', { sad: true });
         await g.narr('他的大尾巴一甩，石頭塔……嘩啦啦，倒了。');
-        await g.say('fork-frog', '……我的塔。', { note: '很小聲' });
         g.emote('kuai', 'sweat');
         const excuse = g.mem.choice === 'help' ? '不是我的錯！是小問幫我選這條路的！'
           : g.mem.path === 'flower' ? '不是我的錯！是花太香了，害我分心！' : '不是我的錯！是那座橋太晃了，害我腳軟！';
         await g.say('kuai', excuse);
-        await g.say('kuai', '……而且，是石頭自己倒的。', { note: '越說越小聲' });
-        g.enter('man', { x: 520, from: 'right', flip: true });
-        await g.say('man', '……先別急著……找誰的錯。……我們……一件一件……想。');
         const first = await g.choose({ prompt: '你覺得，石頭塔倒了，是快快的錯嗎？', opts: age(D.first) });
         g.note(`石頭塔倒了。一開始我覺得：${first.l}。`);
 
@@ -514,20 +476,15 @@ window.ISLANDS.fork = {
         g.prop('fallen', g.A.forkFallen(), { x: 252, y: 222, w: 140 });
         g.enter('kid', { x: 90 });
         g.enter('fork-sign', { x: 470, from: 'right', foot: 256 });
-        await g.narr('路牌爺爺一跳一跳地跟過來了。');
         await g.say('fork-sign', '「要負責」，就是說「是我弄的」，還要想辦法補好。');
-        await g.say('fork-sign', '我們來蓋章。每一張卡，選一個章蓋下去。');
         await g.say('fork-sign', `我先蓋一張：「${D.demo}」`);
         await g.say('fork-sign', '我蓋「要負責」，因為是她自己推的。');
-        await g.say('fork-sign', '換你了！沒有標準答案喔。');
         const cases = g.young ? D.youngCases.map(i => D.cases[i]) : D.cases;
         const marks = await g.game('stamp', {
           cases, host: 'fork-sign', labels: ['要負責', '不用', '看情況'],
           intro: '要不要負責？選一個章，蓋下去！', fin: '交給路牌爺爺 →',
           quips: ['嗯哼。', '記下了。', '有意思……', '好，下一張。', '喔？', '最後一張！']
         });
-        const maybe = marks.filter(m => m === '看情況').length;
-        await g.say('fork-sign', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。那是看什麼情況呢？` : '蓋好了！我看看……嗯哼。');
         const rule = await g.choose({
           key: 'rule', who: 'fork-sign', prompt: '你覺得，怎樣才算「要負責」？',
           opts: age(D.rules).map(o => ({ v: o.id, l: o.label })),
@@ -552,14 +509,12 @@ window.ISLANDS.fork = {
           }
         }
         if (rs.v === 'add') ruleText += '（還要看是不是故意的）';
-        await g.say('fork-sign', '責任要怎麼算，我當了一百年路牌，還在想。', { note: '笑笑地' });
         g.note(`要不要負責：我蓋了 ${marks.length} 個章。我的規則：${ruleText}`);
         await g.sticker('stamp');
 
         // 快快自己說出來
         g.enter('kuai', { x: 250, from: 'left' });
         g.enter('fork-frog', { x: 380, from: 'right', foot: 262, pose: { sad: true } });
-        await g.narr('快快看著一地的石頭，耳朵垂了下來。');
         await g.say('kuai', '……其實，是我跑太快了。我想第一個到。', { note: '很小聲' });
         const k = await g.choose({ prompt: '快快說了實話。你想跟他說什麼？', opts: age(D.kinds).map(o => ({ v: o.l, l: o.l })), other: { l: '我自己說……' } });
         g.emote('kuai', 'heart');
@@ -570,7 +525,6 @@ window.ISLANDS.fork = {
         else await g.say('kuai', '豆豆，我幫你疊回去！是我弄倒的。');
         g.unprop('fallen');
         g.fx('pop');
-        await g.narr('快快和豆豆，一顆一顆，把石頭疊回去。');
         g.prop('tower', g.A.forkTower(13), { x: 300, y: 146, w: 46, cls: 'pop' });
         g.pose('fork-frog', { happy: true }); g.hop('fork-frog');
         await g.say('fork-frog', '……十三顆！新紀錄！是我們一起疊的！');
@@ -588,13 +542,11 @@ window.ISLANDS.fork = {
         g.enter('fork-sign', { x: 420, foot: 256 });
         g.hop('kuai');
         await g.say('kuai', '我知道！我要選明天不要下雨！');
-        await g.say('fork-sign', '哈哈。下不下雨，好像不是我們能選的。');
-        await g.say('fork-sign', '有些事我們能選，有些事不能。我們來分一分。');
         const s = x.sort;
         const log = await g.game('fork-sort', Object.assign({}, s, { cards: s.cards.filter(c => !c.old || !g.young) }));
         await g.say('fork-sign', '你發現了嗎？不能選的事旁邊，常常藏著能選的事。');
         await g.say('fork-sign', '下雨不能選。可是下雨天做什麼，可以選。');
-        await g.say('fork-sign', '「自由」，就是可以自己決定要做什麼。最後一題，沒有標準答案喔。');
+        await g.say('fork-sign', '「自由」，就是可以自己決定要做什麼。');
         const q = await g.choose({
           who: 'fork-sign', prompt: '很多事不能選。你覺得，我們還是自由的嗎？',
           opts: [{ v: 'yes', l: '是，因為還是可以選自己要怎麼做' }, { v: 'no', l: '不是，因為不能選的事太多了' }, { v: 'some', l: '有一點，因為有的能選、有的不能' }]
@@ -613,25 +565,16 @@ window.ISLANDS.fork = {
         g.prop('tower', g.A.forkTower(13), { x: 300, y: 146, w: 46 });
         g.enter('kid', { x: 100, from: 'left' });
         g.enter('fork-frog', { x: 410, foot: 262 });
-        await g.narr('太陽快下山了。豆豆坐在荷葉旁，晃著小尾巴。');
-        await g.say('fork-frog', '你們知道嗎？我以前是一隻蝌蚪，在水裡游來游去。');
-        await g.say('fork-frog', '後來，我長出了腳，尾巴越變越短，就變成青蛙了。');
-        await g.say('fork-frog', '我沒有選要變成青蛙喔。時間到了，我就變了。');
+        await g.say('fork-frog', '我以前是蝌蚪。我沒有選，時間到了，就變成青蛙了。');
         g.emote('kid', '?');
-        await g.say('kid', '那我呢？我長大會變成什麼樣子？', { note: '心裡冒出一個問題' });
-        await g.say('kid', '是我自己選的，還是時間到了就變了？');
+        await g.say('kid', '那我呢？長大的樣子，是我選的，還是時間到了就變了？', { note: '心裡冒出一個問題' });
 
         // 新玩法：換位子（先說明）
         await g.narr('我們來玩「換位子」：假裝你就是豆豆。');
-        g.hideCast(true);
-        await g.narr('你是一隻小青蛙。長大一定會變成大青蛙。');
-        g.hideCast(false);
-        await g.say('fork-frog', '換成你是我，會怎麼樣？沒有標準答案喔。');
         const F = x.frog;
         const a = await g.choose({ prompt: '一定會變成大青蛙。你覺得這樣好不好？', opts: age(F.ifyou).map(o => ({ v: o.v, l: o.l })) });
         g.pose('fork-frog', { happy: true });
         await g.say('fork-frog', (F.ifyou.find(o => o.v === a.v) || {}).say || '嗯，我也這樣想過。');
-        await g.say('fork-frog', '不過，要愛唱歌還是愛睡覺，是我自己選的喔。');
         g.note(`如果我是豆豆，一定會長成大青蛙。我覺得：${a.l}。`);
         await g.sticker('shoes');
 
@@ -647,11 +590,8 @@ window.ISLANDS.fork = {
         g.emote('kuai', 'sweat');
         await g.say('kuai', b.kuai2, { note: '抱緊小橡、小聲' });
         const k = await g.choose({ prompt: b.kindAsk, opts: g.young ? b.kinds.slice(0, 2) : b.kinds, other: { l: '我自己說……' } });
-        g.hop('kuai'); g.emote('kuai', 'heart');
-        await g.say('kuai', b.kuai3, { note: '耳朵紅紅的' });
         g.enter('man', { x: 486, from: 'right', flip: true });
         await g.say('man', b.man1);
-        if (!g.young) await g.say('man', b.manOld);
         const ag = await g.choose({
           multi: true, prompt: b.agreeAsk,
           opts: age(b.agrees).map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: '兩個我都不同意', only: true }]),
@@ -676,13 +616,10 @@ window.ISLANDS.fork = {
         g.enter('man', { x: 486, from: 'right', flip: true });
         g.prop('die', g.A.forkDie(0), { x: 300, y: 70, w: 64, cls: 'pop' });
         g.emote('kuai', '!');
-        await g.say('kuai', '我想到一個好辦法！以後我什麼事都丟骰子決定。');
-        await g.say('kuai', '這樣，選錯了，就是骰子的錯，不是我的錯！');
-        await g.say('man', '……好啊。……我們……先試試看。');
+        await g.say('kuai', '以後我什麼事都丟骰子決定！選錯了，就是骰子的錯！');
         g.unprop('die');
         await g.game('fork-dice', x.dice);
 
-        await g.say('man', '……先別急著……說快快錯。……他說的……有沒有……一點點……對？');
         for (;;) {
           const t = await g.choose({ prompt: '你覺得，丟骰子決定，有沒有一點點好處？', opts: x.diceTruths.map((o, n) => ({ v: String(n), l: o.l })) });
           if (x.diceTruths[Number(t.v)].ok) break;
@@ -690,16 +627,14 @@ window.ISLANDS.fork = {
           await g.say('man', x.diceNudge);
         }
         await g.say('man', '……找到了。……可是……說「要丟骰子」的……是誰呢？');
-        await g.say('man', '……這題……沒有標準答案。');
         const q = await g.choose({ prompt: '丟骰子決定，算不算快快自己選的？', opts: x.diceQ });
-        await g.say('man', T('……嗯。……你想得……很認真。', '……有一位哲學家……說過……「不選」……也是一種選擇。'));
+        if (!g.young) await g.say('man', '……有一位哲學家……說過……「不選」……也是一種選擇。');
         const rp = await g.choose({
           prompt: g.young ? '你想跟快快說什麼？' : '用「你說得對的地方是……，可是……」回應他：',
           opts: g.young ? x.diceReplies.slice(0, 2) : x.diceReplies,
           other: { l: '我自己說……', ph: '你說得對的地方是……，可是……' }
         });
         g.emote('kuai', '?');
-        await g.say('kuai', '……你沒有說我錯耶。');
         await g.say('kuai', '好啦，早餐丟骰子，扶朋友我自己來！');
         g.note(`交給骰子算不算自己選的？我覺得：${q.l}。我回應快快：${rp.l}`);
         await g.sticker('fork-dice');
@@ -722,34 +657,24 @@ window.ISLANDS.fork = {
           g.enter('man', { x: 520, from: 'right', flip: true });
           g.emote('kuai', 'dots');
           await g.say('kuai', e.kuai);
-          g.pose('man', { sleepy: true }); g.emote('man', 'dots');
-          await g.narr('快快想得太久，慢慢站著睡著了。');
-          g.pose('man', {});
         } else {
           g.hop('kuai');
           await g.say('kuai', e.kuai);
         }
-        g.emote('kid', '?');
-        await g.say('kid', e.q, { note: '心裡冒出一個問題' });
-        await g.say('fork-sign', '好問題。這題沒有標準答案，說說你的想法。');
         const a = await g.choose({ prompt: e.q, opts: age(e.opts), other: { l: '我自己說……' } });
         g.emote('kuai', '!');
         await g.say('kuai', e.after);
-        await g.say('fork-sign', '偷偷告訴你們：每條路，最後都會走到燈塔。');
-        await g.say('fork-sign', '可是走不同的路，會看到不同的東西。');
-        await g.say('fork-sign', '你們也會變得，有一點不一樣。');
+        await g.say('fork-sign', '每條路都會走到燈塔。可是走不同的路，你們會變得有一點不一樣。');
         g.note(`最後的岔路：${e.q} 我覺得：${a.l}。`);
 
         g.clearCast();
         g.scene('fork-top', 3);
         g.enter('fork-sign', { x: 450, foot: 258 });
-        await g.say('fork-sign', '有人送過我一張卡片。給你看。');
         await g.game('philo', x.philo);
         const p = await g.choose({ who: 'fork-sign', prompt: `${x.philo.name}說：人要自己一次一次選，慢慢變成自己。你同意他嗎？`, opts: x.philo.opts });
         const chg = await g.choose({ prompt: '從第一個岔路口到現在，你的想法有沒有改變？', opts: ['沒有變', '變了一點', '變很多'] });
         let where = '';
         if (!g.young && chg.v !== '沒有變') where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });
-        await g.say('fork-sign', '守住，或改一下，兩個都是你自己選的。');
         g.note(`哲學家卡片「${x.philo.name}」：我${p.l}。我的想法${chg.l}${where ? `：${where}` : ''}。`);
         await g.sticker('fork-self');
 
