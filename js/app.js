@@ -425,13 +425,14 @@ function lobby() {
       <div class="ocean-end">更多島嶼，慢慢浮上來中……</div>
     </div>
     <div class="dock">
-      <div class="crew" aria-hidden="true"><span>${A.kid()}</span><span>${A.squirrel()}</span><span>${A.turtle()}</span></div>
+      <button type="button" class="crew" data-act="crewIntro" aria-label="認識小問、快快和慢慢"><span>${A.kid()}</span><span>${A.squirrel()}</span><span>${A.turtle()}</span><small>認識大家</small></button>
       <p class="bub"><b>小問</b>${line}</p>
       ${unread ? '<button type="button" class="btn coral big" data-act="letter">打開信</button>' : `<button type="button" class="btn coral big" data-act="sail" data-val="${stop}">出發！</button>`}
     </div>
   </main>`;
   // 捲到下一站附近
   fitHud();
+  if (!S.introSeen) setTimeout(() => { if (document.body.dataset.screen === 'map' && !document.querySelector('.modal')) storyIntro(); }, 450);
   requestAnimationFrame(() => { const b = document.querySelector(`.isle[data-val="${stop}"]`); if (b && b.getBoundingClientRect().top > innerHeight * .6) b.scrollIntoView({ block: 'center' }); });
 }
 
@@ -451,6 +452,58 @@ function letterModal() {
   const hud = document.querySelector('.hb.has'); if (hud) { hud.classList.remove('has'); hud.querySelector('.dot')?.remove(); }
 }
 
+/* ---------- 開場故事：故事背景＋角色介紹（第一次進群島自動播；點碼頭的角色、設定、暫停都可以再看） ---------- */
+const ACORN = `<svg viewBox="0 0 100 110" aria-hidden="true">
+  <path d="M50 8 L52 20" stroke="#2F2E38" stroke-width="4" stroke-linecap="round"/>
+  <path d="M18 44 C16 26 32 18 50 18 C68 18 84 26 82 44 Z" fill="#8A6A47" stroke="#2F2E38" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M26 30 L34 40 M42 24 L48 40 M58 24 L54 40 M74 30 L66 40" stroke="#6B4F33" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M22 44 C22 74 36 100 50 102 C64 100 78 74 78 44 Z" fill="#C9AE86" stroke="#2F2E38" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="40" cy="62" r="3.6" fill="#2F2E38"/><circle cx="60" cy="62" r="3.6" fill="#2F2E38"/>
+  <path d="M44 72 Q50 77 56 72" fill="none" stroke="#2F2E38" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="34" cy="71" r="4" fill="#E8A08A" opacity=".7"/><circle cx="66" cy="71" r="4" fill="#E8A08A" opacity=".7"/></svg>`;
+const INTRO = () => [
+  { art: `<div class="ip-isles">${A.island('a', 'green', 'none')}${A.island('b', 'green', 'none')}</div>`,
+    lines: ['海上有一群小島，叫做問號群島。', '每座島上，都藏著一個大問題。'] },
+  { art: A.lighthouse(),
+    lines: ['大問題沒有標準答案。', '大家一起想，說出自己的理由，', '島上的燈塔就會亮起來。'] },
+  { art: A.kid(), name: '小問',
+    lines: ['這是小問。', '小問什麼都想問：「為什麼？」', '你看，他的帽子也捲成一個問號。'] },
+  { art: A.squirrel(), name: '快快',
+    lines: ['這是快快，一隻松鼠。', '快快動作很快，想得也很快。', '有時候，他太快就說出答案了。'] },
+  { art: ACORN, name: '小橡',
+    lines: ['這是小橡，一顆橡實。', '小橡是快快最好的朋友。', '小橡不會說話。', '快快常常問它：「對吧，小橡？」'] },
+  { art: A.turtle(), name: '慢慢',
+    lines: ['這是慢慢，一隻烏龜。', '慢慢做事，慢慢來。', '他最常問：「你怎麼知道？」'] },
+  { art: `<div class="ip-crew">${A.kid()}${A.squirrel()}${A.turtle()}</div>`,
+    lines: ['你也一起上船吧！', '和小問、快快、慢慢一起，', '去每座島想一想。', '每座島上，還會遇到新朋友喔！'] }
+];
+function storyIntro() {
+  const pages = INTRO();
+  let n = 0;
+  S.introSeen = true; save();
+  const m = modal('<div class="intro" id="intro"></div>', 'intro-m');
+  const show = () => {
+    const pg = pages[n], said = pg.lines.join('');
+    $('intro').innerHTML = `<div class="ip-art${pg.name ? ' who' : ''}">${pg.art}</div>
+      ${pg.name ? `<p class="ip-name">${pg.name}</p>` : ''}
+      <div class="ip-text">${pg.lines.map(t => `<p>${esc(t)}</p>`).join('')}${sayBtn(said)}</div>
+      <p class="ip-dots" aria-label="第 ${n + 1} 頁，共 ${pages.length} 頁">${pages.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</p>
+      <div class="row center">${n ? '<button type="button" class="btn ghost" data-ip="back">← 上一頁</button>' : '<button type="button" class="btn ghost" data-ip="skip">跳過</button>'}
+        <button type="button" class="btn coral big" data-ip="next">${n < pages.length - 1 ? '下一頁 →' : '出發！'}</button></div>`;
+    stopSpeech(); speak(said, 'narr');
+    setTimeout(() => m.querySelector('[data-ip=next]')?.focus(), 30);
+  };
+  m.addEventListener('click', e => {
+    const b = e.target.closest('[data-ip]'); if (!b) { if (e.target === m) stopSpeech(); return; }
+    fx('tap');
+    const k = b.dataset.ip;
+    if (k === 'back') { n = Math.max(0, n - 1); show(); return; }
+    if (k === 'next' && n < pages.length - 1) { n++; show(); return; }
+    stopSpeech(); m.remove();
+  });
+  show();
+}
+
 /* ---------- 設定 ---------- */
 // 6 歲以下、還不太識字的孩子：選小小思考家，請大人陪著玩（陪玩方法在大人專區）
 const LITTLE_NOTE = '<p class="little-note">👪 6 歲以下、還不太識字：選「小小思考家」，請大人坐在旁邊一起玩。<a href="#adults" data-close>陪玩方法</a></p>';
@@ -464,10 +517,11 @@ function settings() {
     </div>
     ${LITTLE_NOTE}
     ${tog('music', '背景音樂')}${tog('sfx', '音效')}${tog('voice', '朗讀台詞', '目前是瀏覽器內建語音，之後換成真人錄音')}
-    <div class="row"><a class="btn ghost" href="#adults" data-close>大人專區</a>
+    <div class="row"><button type="button" class="btn ghost" id="seeintro">看開場故事</button><a class="btn ghost" href="#adults" data-close>大人專區</a>
     <button type="button" class="btn ghost" id="reset">${resetArmed ? '再按一次，確定清除' : `清除${esc(kidName(curKid()))}的進度`}</button></div>
     <div class="acct-row">${acctLine()}</div>
     <div class="row center"><button type="button" class="btn coral big" data-close>好了</button></div>`, 'set-m');
+  m.querySelector('#seeintro').addEventListener('click', () => { fx('tap'); storyIntro(); });
   m.addEventListener('change', e => {
     const k = e.target.dataset.opt; if (!k) return;
     S[k] = e.target.checked; save(); fx('tap');
@@ -861,8 +915,9 @@ function pauseMenu() {
   const tog = (k, label) => `<label class="tg"><input type="checkbox" data-opt="${k}" ${S[k] ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span>${label}</span></label>`;
   const m = modal(`<h3>暫停一下</h3>${tog('music', '背景音樂')}${tog('sfx', '音效')}${tog('voice', '朗讀台詞')}
     <p class="small">離開的話，這一關下次要從頭玩（一關只有幾分鐘）。</p>
-    <div class="row center"><a class="btn ghost" href="#isle/${R.id}" data-close>回島上地圖</a><button type="button" class="btn ghost" data-restart>從頭玩這一關</button><button type="button" class="btn coral big" data-close>繼續玩</button></div>`, 'pause-m');
+    <div class="row center"><a class="btn ghost" href="#isle/${R.id}" data-close>回島上地圖</a><button type="button" class="btn ghost" data-restart>從頭玩這一關</button><button type="button" class="btn ghost" data-intro>認識角色</button><button type="button" class="btn coral big" data-close>繼續玩</button></div>`, 'pause-m');
   m.querySelector('[data-restart]').addEventListener('click', () => { fx('tap'); closeModals(); route(); });
+  m.querySelector('[data-intro]').addEventListener('click', () => { fx('tap'); storyIntro(); });
   m.addEventListener('change', e => { const k = e.target.dataset.opt; if (!k) return; S[k] = e.target.checked; save(); if (k === 'music') SND.music(S.music); });
 }
 
@@ -1632,6 +1687,7 @@ const ACT = {
     else location.hash = 'isle/' + id;
   },
   node(lid) { const id = (location.hash.match(/isle\/(\w+)/) || [])[1]; if (id) nodeSheet(id, lid); },
+  crewIntro() { storyIntro(); },
   intro() { const id = (location.hash.match(/isle\/(\w+)/) || [])[1]; if (id) missionCard(I[id]); },
   homecard(id) { if (I[id]) takeHome(I[id]); },
   diaryOver() { stopSpeech(); diary(null, true); },

@@ -651,3 +651,20 @@ svg{max-width:100%}
 @media (prefers-reduced-motion: reduce){.reading,.say-btn.pop{animation:none}}
 .little-note{margin:8px 0 4px;padding:8px 12px;border:1.5px dashed var(--muted);border-radius:10px;font-size:14px;line-height:1.5;color:#55525E;background:rgba(251,247,238,.7)}
 .little-note a{color:var(--stamp);font-weight:700;white-space:nowrap}
+/* 開場故事 */
+.intro{text-align:center}
+.ip-art{height:170px;display:flex;align-items:flex-end;justify-content:center;margin:4px auto 6px}
+.ip-art svg{height:100%;width:auto;max-width:100%}
+.ip-art.who svg{height:150px}
+.ip-isles,.ip-crew{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:100%}
+.ip-isles svg{height:120px}.ip-isles svg:last-child{height:90px}
+.ip-crew svg{height:120px}.ip-crew svg:nth-child(2){height:80px}.ip-crew svg:nth-child(3){height:100px}
+.ip-name{display:inline-block;margin:0 0 6px;padding:2px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--mustard);font-family:var(--hun);font-size:18px}
+.ip-text{position:relative;padding:4px 4px;font-family:var(--wen);font-size:20px;line-height:1.5}
+.ip-text p{margin:0}
+.ip-text .say-btn{margin:8px auto 0}
+.ip-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 6px}
+.ip-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.ip-dots i.on{background:var(--coral);width:20px;border-radius:4px}
+button.crew{padding:0;border:0;background:none;cursor:pointer;position:relative;font:inherit}
+button.crew small{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;padding:0 6px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper2);font-family:var(--hun);font-size:11px;line-height:1.5}
