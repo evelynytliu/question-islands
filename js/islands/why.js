@@ -251,18 +251,32 @@ window.ISLANDS.why = {
      舞台座標 600×320；室內場景的窗戶、湯碗、郵筒位置寫在 art.js 的 bg()。 */
   levels: [
     {
-      id: 'dinner', main: true, no: 1, name: '第三十七個為什麼', mins: 5, pos: [252, 412], stickers: ['reason', 'hold', 'change'],
+      id: 'dinner', main: true, no: 1, name: '第三十七個為什麼', mins: 4, pos: [252, 412], stickers: ['reason', 'hold', 'change'],
       desc: '晚餐桌上，小問問了好多為什麼。舅舅說：「不要再問了！」',
+      // 試玩版（快節奏）：孩子每次動手之前，最多聽兩句話；選了什麼，畫面馬上跟著變，再接著問。
       async run(g, x) {
         const T = (y, o) => g.young ? y : o;
+        const notice = () => g.A.paper(['請不要再問', '為什麼'], { kind: 'notice', title: '公告' });
+        const table = () => g.A.paper(['麵包出爐後', '晚餐後', '睡覺前'], { kind: 'notice', title: '問問題時刻表', size: 18 });
+        const DOOR = { x: 404, y: 140, w: 100, h: 100 };
+        const BOX = { x: 222, y: 116, w: 62, h: 62 };
+        // 門口現在貼的東西，跟著孩子的選擇換
+        const putUp = id => {
+          g.unprop('notice'); g.unprop('tt');
+          if (id === 'post') g.prop('notice', notice(), { x: 420, y: 146, w: 70, cls: 'pop' });
+          if (id === 'table') g.prop('tt', table(), { x: 414, y: 138, w: 82, cls: 'pop' });
+          g.pose('kid', id === 'post' ? { mark: 'droop' } : {});
+          g.fx('flip');
+        };
+
+        // 1. 晚餐桌：一句話，就換孩子動手
         g.scene('dinner', 3);
         g.enter('kid', { x: 128, from: 'left' });
         g.enter('baker', { x: 500, from: 'right' });
-        await g.narr('小問的大餅舅舅是麵包師傅。');
-        await g.narr('今天晚餐，小問已經問了三十四個為什麼。');
         let k = 34;
         const count = () => { k++; g.fx('pop'); g.scribble('cnt', `第 ${k} 個為什麼`, 380, 8, -3); };
         g.scribble('cnt', '第 34 個為什麼', 380, 8, -3);
+        await g.narr('今天晚餐，小問已經問了三十四個為什麼。');
         g.emote('kid', '?');
         await g.find({
           prompt: '小問還想問！點點桌上和窗外的東西，幫他問。',
@@ -279,42 +293,33 @@ window.ISLANDS.why = {
         g.unprop('cnt');
         g.pose('kid', { mark: 'droop' });
         await g.narr('小問帽子上的問號，慢慢垂下來了。');
-        await g.narr('像一根煮太久的麵條。');
 
+        // 2. 答案郵局：孩子自己投信，阿卡收了信就飛出去問
         g.clearCast();
         g.scene('post', 1);
         g.enter('kid', { x: 110, from: 'left', pose: { mark: 'droop' } });
-        await g.narr('小問走到碼頭邊的答案郵局。');
-        g.enter('aka', { x: 470, from: 'right' });
-        await g.say('aka', '有問題，投郵筒；有答案，我來送。', { note: '郵差阿卡' });
         await g.find({
           prompt: '小問寫了一張紙條。點郵筒，把它投進去！',
-          spots: [{ id: 'box', x: 222, y: 116, w: 62, h: 62, label: '紅色郵筒', on: async () => {
+          spots: [{ id: 'box', ...BOX, label: '紅色郵筒', on: async () => {
             await g.show(g.A.paper(['一直問為什麼，', '會惹人討厭嗎？'], { kind: 'letter' }), '一直問為什麼，會惹人討厭嗎？');
           } }]
         });
-        await g.say('aka', '收到！我這就去問全島。');
+        // 阿卡飛來拿信、飛去問全島，用演的，不另外說
+        g.enter('aka', { x: 470, from: 'right' });
+        await g.wait(900);
         g.leave('aka');
         g.gulls();
-        await g.narr('阿卡飛遍全島。');
-        if (!g.young) await g.narr('燈塔的守燈人說：「我每天早上都問『今天有霧嗎？』，這個問題救過好多艘船。」');
-        g.clearCast();
-        g.scene('bakery', 1);
-        g.enter('baker', { x: 330, from: 'right' });
-        await g.say('baker', '我做麵包也一直問：這次為什麼沒發起來？', { note: '一邊揉麵' });
-        if (!g.young) await g.say('baker', '……可是剛剛，我是不是太大聲了？', { note: '小聲' });
-        g.clearCast();
-        g.scene('post', 1);
-        g.enter('kid', { x: 110, pose: { mark: 'droop' } });
+        await g.wait(1600);
         g.enter('aka', { x: 470, from: 'right', pose: { full: true } });
-        await g.narr('阿卡回來了，嘴巴袋子塞得鼓鼓的。');
-        await g.narr('可是，他皺著眉頭。');
-        await g.say('aka', '你的信有答案了，可是……你跟我來。');
+        g.emote('aka', 'sweat');
+        await g.say('aka', '你的信有答案了，可是……你跟我來。', { note: '郵差阿卡' });
+
+        // 3. 退件室：看到寄不出去的信，阿卡想貼公告
         g.clearCast();
         g.scene('dead', 1);
+        g.scribble('room', '退件室', 250, 8, -3);
         g.enter('kid', { x: 170, from: 'left', pose: { mark: 'droop' } });
         g.enter('aka', { x: 500, from: 'right' });
-        await g.narr('郵局後面有一個房間，叫做退件室。');
         await g.narr('這裡的信都找不到答案，送不出去。');
         await g.find({
           prompt: '點點信堆，看看是什麼信寄不出去。',
@@ -326,24 +331,48 @@ window.ISLANDS.why = {
               : g.show(g.A.paper(['為什麼會有東西，', '而不是', '什麼都沒有？'], { kind: 'old' }), '為什麼會有東西，而不是什麼都沒有？') }
           ]
         });
-        await g.narr('這些問題，島上沒有一個大人回答得出來。');
         g.emote('aka', 'sweat');
         await g.say('aka', '這些信越堆越高，我的郵局快爆了。', { note: '嘆一口氣' });
         await g.say('aka', '我在想……要不要在門口貼一張公告？');
+        await g.show(notice(), '請不要再問為什麼。');
+        // 7–9 歲：先說清楚「公告」是什麼
         if (g.young) await g.say('aka', '公告，就是貼在門口、給大家看的一張紙。');
-        await g.show(g.A.paper(['請不要再問', '為什麼'], { kind: 'notice', title: '公告', size: 24 }), '請不要再問為什麼。');
-        await g.narr('阿卡看著小問。');
-        await g.say('aka', '你覺得呢？');
-        await g.say('aka', '這題沒有標準答案，怎麼選都可以。');
-
         const c = await g.choose({
           key: 'choice', prompt: x.think.prompt, big: true,
           opts: x.think.choices.map(o => ({ v: o.id, l: o.label, sub: o.sub, icon: g.A.icons[o.id] }))
         });
         g.mem.choice = c.v;
-        g.emote('kid', '!');
         const ch = x.think.choices.find(o => o.id === c.v);
-        // 「理由」第一次出現：先用孩子的話說清楚
+
+        // 4. 選了就看到結果：回到郵局門口，孩子自己貼（或打開郵筒）
+        g.clearCast();
+        g.scene('post', 1);
+        g.enter('kid', { x: 110, pose: { mark: 'droop' } });
+        g.enter('aka', { x: 540, from: 'right' });
+        if (ch.id === 'post') {
+          await g.find({ prompt: '點門口，把公告貼上去。', spots: [{ id: 'door', ...DOOR, label: '郵局門口' }] });
+          putUp('post');
+          g.emote('aka', 'dots');
+          await g.narr('郵筒前面，一下子安靜下來。');
+        } else if (ch.id === 'table') {
+          await g.find({ prompt: '點門口，把時刻表貼上去。', spots: [{ id: 'door', ...DOOR, label: '郵局門口' }] });
+          putUp('table');
+          g.emote('kid', '?');
+          await g.narr('現在，要等到時刻表上的時間，才可以問。');
+        } else {
+          await g.find({ prompt: '點郵筒，看看今天的信。', spots: [{ id: 'box', ...BOX, label: '紅色郵筒' }] });
+          putUp('nopost');
+          // 信一封一封冒出來
+          for (let n = 0; n < 6; n++) {
+            g.prop('m' + n, g.A.icons.envelope, { x: 186 + (n % 3) * 64, y: 40 + Math.floor(n / 3) * 58 + (n % 2) * 14, w: 50, cls: 'pop' });
+            g.fx('pop');
+            await g.wait(160);
+          }
+          g.emote('aka', 'sweat');
+          await g.say('aka', '糟糕，又來了一大袋信！');
+        }
+
+        // 5. 說出理由
         if (g.young) await g.say('aka', '「因為」後面的那句話，就叫做理由。');
         const r = await g.choose({
           key: 'reason', prompt: `你覺得「${ch.label}」。為什麼？選一個最像你的理由。`,
@@ -351,11 +380,13 @@ window.ISLANDS.why = {
           other: { l: '我有別的理由……', ph: '因為……' }
         });
         g.mem.reason = r.l;
+        for (let n = 0; n < 6; n++) g.unprop('m' + n);
         g.note(`阿卡想貼「請不要再問為什麼」。我選了「${ch.label}」，${r.l}。`);
         await g.sticker('reason');
 
-        await g.say('aka', `你說「${r.l}」。嗯……我想到一件事，想問問你。`);
+        // 6. 理由馬上被考：故事先演這個理由會碰到的情況，再換孩子回答
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
+        if (!f.act) await g.say('aka', `你說「${r.l}」。嗯……我想到一件事，想問問你。`);
         if (f.act === 'oldletter') {
           await g.narr('阿卡翻出一封一百年前的信：');
           await g.show(g.A.paper(['星星為什麼會亮？'], { kind: 'old', size: 22 }), '星星為什麼會亮？');
@@ -377,8 +408,8 @@ window.ISLANDS.why = {
           g.emote('kuai', 'sweat');
           await g.say('aka', f.ask);
           const q3 = await g.choose({ who: 'aka', prompt: '快快的三個問題，你最想知道哪一個？', opts: x.kuaiQs });
+          g.hop('kuai');
           await g.say('kuai', `「${q3.l.replace(/？$/, '')}」！我也超想知道這個！小橡也是！`);
-          await g.say('aka', '你只挑了一個，沒挑另外兩個。');
           await g.say('aka', '原來有些問題，你比較想知道。');
         }
         if (f.act === 'crab') {
@@ -391,28 +422,24 @@ window.ISLANDS.why = {
           g.emote('kid', 'sweat');
           await g.say('kid', '為什麼會痛？', { note: '皺著眉頭' });
         }
-        // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         // 有 q：阿卡先說 ask，再問 q；沒有 q：ask 直接當題目（用阿卡的聲音），不先說一次再念一次
         if (f.ans) {
-          if (f.q && f.act !== 'kuaiTen') await g.say('aka', f.ask);
+          if (f.q) await g.say('aka', f.ask);
           const q = f.q || f.ask;
           const a = await g.choose({ who: 'aka', prompt: q, opts: f.ans.map((l, n) => ({ v: l, l, icon: x.em((f.ai || [])[n]) })), other: { l: '我有別的想法……', ph: '我覺得……' } });
           g.note(`阿卡問我：「${q}」我說：${a.l}。`);
           await g.say('aka', `「${a.l}」。嗯，我懂了。`);
         } else if (f.act !== 'kuaiTen') await g.say('aka', f.ask);
-        if (!g.young && f.old) await g.say('aka', `再多想一步：${f.old}這個不用回答我，放在心裡想就好。`);
         g.unprop('crab');
-        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-        await g.say('aka', `我們回到剛剛的公告。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
-        // 7–9 歲：下一題就會問「還是這樣覺得嗎」，這裡只說可以改
-        await g.say('aka', g.young ? '想改，或不改，都可以喔。'
-          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+
+        // 7. 回到門口那張紙：守住，或改
+        if (f.act !== 'kuaiTen') await g.say('aka', `我們回到剛剛的公告。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
         const st = await g.choose({
           key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`,
           opts: [{ v: 'stay', l: `對，我還是覺得「${ch.label}」`, icon: x.em('👍') }, { v: 'change', l: '我想改一下我的想法', icon: x.em('🔄') }]
         });
-        g.pose('kid', {});
         if (st.v === 'stay') {
+          g.pose('kid', {});
           const w = await g.choose({ prompt: '你為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
           await g.say('aka', '守住了，而且說出了理由。我記下來了。');
           g.note(`被阿卡追問之後，我守住原本的想法：${w.l}。`);
@@ -424,6 +451,8 @@ window.ISLANDS.why = {
             opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${o.label}」，換一個理由` : `改成「${o.label.replace(/^改成/, '')}」` }))
           });
           const ch2 = x.think.choices.find(o => o.id === nc.v);
+          // 改了想法，門口那張紙馬上跟著換
+          if (ch2.id !== ch.id) putUp(ch2.id);
           const nr = await g.choose({
             prompt: `你覺得「${ch2.label}」。為什麼？`,
             opts: ch2.reasons.filter(o => o.id !== r.v).map(o => ({ v: o.id, l: o.label, icon: x.em(o.ic) })),
@@ -431,6 +460,7 @@ window.ISLANDS.why = {
           });
           g.mem.choice = ch2.id;
           const w = await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
+          g.pose('kid', {});
           await g.say('aka', '改了，也說出為什麼改。這也很不簡單。我記下來了。');
           g.note(`被阿卡追問之後，我改成「${ch2.label}」，${nr.l.startsWith('因為') ? nr.l : '因為' + nr.l}。會改是${w.l}。`);
           await g.sticker('change');
