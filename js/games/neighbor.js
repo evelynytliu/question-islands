@@ -22,11 +22,12 @@
   const pick = (arr, n) => arr[n % arr.length];
 
   // 主持人說話：換頭像、換字、念出來
-  const talker = (b, K, hw) => (t, who = hw) => {
+  // spoken：念出來的話可以比對話框多（例如把卡片上的事也念出來），對話框裡就不用再寫一次
+  const talker = (b, K, hw) => (t, who = hw, spoken) => {
     const pt = b.querySelector('.bhost .pt');
     if (pt && !pt.classList.contains('pt-' + who)) pt.outerHTML = K.portrait(who);
     const p = K.$('bh'); if (p) { p.textContent = t; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
-    K.speak(t, who);
+    K.speak(spoken || t, who);
   };
   const later = (R, K, fn, ms) => setTimeout(() => { if (!R.dead) fn(); }, K.reduce ? 60 : ms);
 
@@ -36,6 +37,7 @@
      回傳：[{ t, who, tries }] */
   G['neighbor-eyes'] = (R, x, g, K) => {
     const hw = x.host || 'neighbor-beaver';
+    const ASK = '誰會這樣想？';
     const log = [];
     const queue = [];
     x.events.forEach(ev => {
@@ -54,13 +56,14 @@
     const event = t => { const e = K.$('nev'); e.innerHTML = `<small>發生了一件事</small><p>${K.esc(t)}</p>${sb(K, t, true)}`; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); };
     const bubble = (t, who) => `<div class="neighbor-think in${who ? ' known' : ''}">${who ? `<span class="neighbor-face">${K.portrait(who)}</span>` : '<span class="neighbor-face q">？</span>'}<p>${who ? `<b>${K.esc(K.name(who))}心裡想：</b>` : '<b>有人心裡想：</b>'}「${K.esc(t)}」</p>${sb(K, t, true)}</div>`;
     const whoBtns = whos => {
-      K.$('nwho').innerHTML = `<p class="neighbor-ask">誰會這樣想？</p><div class="neighbor-whorow">${whos.map(w => `<div class="gcell"><button type="button" class="neighbor-whob" data-who="${w}"><span class="neighbor-face">${K.portrait(w)}</span><b>${K.esc(K.name(w))}</b><i class="neighbor-specs" aria-hidden="true">${A.neighborGlasses ? A.neighborGlasses() : ''}</i></button>${sb(K, K.name(w) + '會這樣想')}</div>`).join('')}</div>`;
+      K.$('nwho').innerHTML = `<p class="neighbor-ask">${ASK}</p><div class="neighbor-whorow">${whos.map(w => `<div class="gcell row"><button type="button" class="neighbor-whob" data-who="${w}"><span class="neighbor-face">${K.portrait(w)}</span><b>${K.esc(K.name(w))}</b><i class="neighbor-specs" aria-hidden="true">${A.neighborGlasses ? A.neighborGlasses() : ''}</i></button>${sb(K, K.name(w) + '會這樣想')}</div>`).join('')}</div>`;
     };
     const whosOf = ev => [...new Set(ev.thoughts.map(t => t.who))];
+    const think = t => `有人心裡想：「${t}」`;
     const demo = () => {
       const ev = x.events[0], th = ev.thoughts.find(t => t.demo) || ev.thoughts[0];
       event(ev.t);
-      talk(x.demoSay[0]);
+      talk(x.demoSay[0], hw, `${x.demoSay[0]}發生了一件事：${ev.t}`);
       later(R, K, () => {
         K.$('nth').innerHTML = bubble(th.t);
         whoBtns(whosOf(ev));
@@ -69,7 +72,7 @@
           const w = b.querySelector(`.neighbor-whob[data-who="${th.who}"]`); w && w.classList.add('on');
           K.$('nth').innerHTML = bubble(th.t, th.who);
           K.fx('pop');
-          talk(x.demoSay[1]);
+          talk(x.demoSay[1], hw, think(th.t) + x.demoSay[1]);
           K.$('nrow').innerHTML = `<button type="button" class="btn coral big" id="ngo">${K.esc(x.go || '換我試試 →')}</button>`;
         }, 1800);
       }, 1600);
@@ -86,24 +89,29 @@
       }
       cur = queue[q];
       const ev = cur.ev;
-      if (K.$('nev').dataset.t !== ev.t) { event(ev.t); K.$('nev').dataset.t = ev.t; }
+      const fresh = K.$('nev').dataset.t !== ev.t;
+      if (fresh) { event(ev.t); K.$('nev').dataset.t = ev.t; }
+      // 對話框只說「下一句」；發生的事、心裡的話在卡片上，念的時候一起念，問句只有按鈕上面那一句
+
       if (cur.same) {
         busy = true;
         K.$('nwho').innerHTML = '';
         K.$('nth').innerHTML = ev.thoughts.map(t => bubble(t.t, t.who)).join('');
-        talk(q === 0 ? x.demoSay[2] : '最後一件事。戴上兩副眼鏡，一起看看……');
+        const t0 = q === 0 ? x.demoSay[2] : '最後一件事。戴上兩副眼鏡，一起看看……';
+        talk(t0, hw, fresh && q > 0 ? `最後一件事：${ev.t}戴上兩副眼鏡，一起看看……` : t0);
         later(R, K, () => {
           K.fx('sparkle');
           talk(ev.sameSay);
           log.push({ t: ev.t, who: 'same', tries: 1 });
           const lg = K.$('nel' + q); lg.classList.add('on'); lg.textContent = '✓';
           K.$('nrow').innerHTML = `<button type="button" class="btn coral big" id="nnext">${q < queue.length - 1 ? '下一句 →' : '好了 →'}</button>`;
-        }, 2600);
+        }, fresh ? 5200 : 2600);   // 有新的事要念，等念完再說下一句
         return;
       }
       K.$('nth').innerHTML = bubble(cur.th.t);
       whoBtns(whosOf(ev));
-      talk(q === 0 ? x.demoSay[2] : '下一句。誰會這樣想？');
+      const t1 = q === 0 ? x.demoSay[2] : fresh ? '下一件事。' : '下一句。';
+      talk(t1, hw, (q > 0 && fresh ? `下一件事：${ev.t}` : t1) + think(cur.th.t) + ASK);
     };
     return K.pend(R, done => {
       demo();
@@ -119,7 +127,8 @@
           b.querySelectorAll('.neighbor-whob').forEach(z => { z.disabled = true; if (z !== w) z.classList.add('fade'); });
           w.classList.add('on');
           K.$('nth').innerHTML = bubble(cur.th.t, cur.th.who);
-          talk(cur.th.t, cur.th.who);
+          // 心裡的話已經在泡泡裡，對話框不再寫一次
+          talk(`對，是${K.name(cur.th.who)}想的！`);
           log.push({ t: cur.th.t, who: cur.th.who, tries });
           const lg = K.$('nel' + q); lg.classList.add('on'); lg.textContent = '✓';
           later(R, K, () => { K.$('nrow').innerHTML = `<button type="button" class="btn coral big" id="nnext">${q < queue.length - 1 ? '下一句 →' : '好了 →'}</button>`; }, 900);
@@ -178,7 +187,7 @@
       const d = x.demo;
       card(d.t);
       later(R, K, () => run(d.means, () => {
-        talk(d.say);
+        talk(d.say, hw, `${d.say}「${d.means}」`);
         K.$('nrow').innerHTML = `<button type="button" class="btn coral big" id="ngo">${K.esc(x.go || '換我試試 →')}</button>`;
       }), 1400);
     };
@@ -189,13 +198,16 @@
         K.$('nmach').innerHTML = `<div class="neighbor-strip">${outs.map(o => `<div class="neighbor-slip"><small>${K.esc(o.t)}</small><p>「${K.esc(o.means)}」</p></div>`).join('')}</div>`;
         K.$('nguess').innerHTML = '';
         K.$('nrow').innerHTML = '<button type="button" class="btn coral big" id="fin">好 →</button>';
-        talk(x.allDone); K.fx('sparkle');
+        talk(x.allDone, hw, x.allDone + outs.map(o => `「${o.means}」`).join(''));
+        K.fx('sparkle');
         return;
       }
       const h = x.habits[n];
       card(h.t, h.who, h.village);
       K.$('nguess').innerHTML = `<p class="neighbor-ask">${K.esc(x.guessAsk)}</p>` + optsOf(h).map(o => `<div class="gcell row"><button type="button" class="opt" data-i="${o.i}"><span><b>${K.esc(o.l)}</b></span></button>${sb(K, o.l)}</div>`).join('');
-      talk(`${n === 0 ? '換你。' : '下一個。'}${h.village}的${K.name(h.who)}會「${h.t}」。${x.guessAsk}`);
+      // 習慣在卡片上、問句在選項上面：對話框只說「換你／下一個」，念的時候整句念
+      const lead = n === 0 ? '換你。' : '下一個。';
+      talk(lead, hw, `${lead}${h.village}的${K.name(h.who)}會「${h.t}」。${x.guessAsk}`);
     };
     let after = null;
     return K.pend(R, done => {
@@ -277,7 +289,8 @@
         if (e.target.closest('#ngo')) {
           K.fx('tap'); playing = true;
           b.querySelectorAll('.neighbor-hot').forEach(z => { if (!got.has(z.dataset.k)) z.disabled = false; z.classList.remove('demo'); });
-          talk(`換你。還有 ${x.diffs.length - got.size} 個不一樣，點左邊或右邊都可以。`);
+          // 手機上兩張圖是上下排的，不說「左邊、右邊」
+          talk(`換你。還有 ${x.diffs.length - got.size} 個不一樣，點哪一張圖都可以。`);
           hintRow();
           if (got.size >= x.diffs.length) finish();
           return;
@@ -353,7 +366,9 @@
       }
       lock(false);
       card(deck[n].t);
-      talk(n === 0 ? `${x.turn}第一張：${deck[n].t}` : (n === deck.length - 1 ? '最後一張：' : '下一張：') + deck[n].t);
+      // 卡片上已經寫了，對話框不再寫一次；念的時候把卡片一起念
+      const lead = n === 0 ? x.turn : n === deck.length - 1 ? '最後一張。' : '下一張。';
+      talk(lead, hw, `${lead}${n === 0 ? '第一張：' : ''}${deck[n].t}`);
     };
     return K.pend(R, done => {
       demo();
