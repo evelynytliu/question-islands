@@ -64,10 +64,10 @@ window.ISLANDS.fork = {
   },
   // 聽完追問：立場＋因為，7–9 歲只有前兩個
   stances: [
-    { v: 'stay', l: '不改，因為我的「因為」還說得通' },
+    { v: 'stay', l: '還是這樣想，因為我的「因為」還說得通' },
     { v: 'change', l: '我想改，因為我想到新的事了' },
-    { v: 'stay', l: '我還是這樣想，因為爺爺說的是別的情況', old: true },
-    { v: 'change', l: '我想改一下，因為我本來就沒有很確定', old: true }
+    { v: 'stay', l: '還是這樣想，因為爺爺說的是別的情況', old: true },
+    { v: 'change', l: '我想改，因為我本來就沒有很確定', old: true }
   ],
 
   // 第二關：石頭塔倒了，是誰的責任？
@@ -340,7 +340,7 @@ window.ISLANDS.fork = {
         const r = await g.choose({
           key: 'reason', prompt: '為什麼這樣選？選一個「因為……」。',
           opts: age(ch.reasons).map(o => ({ v: o.id, l: o.label })),
-          other: { l: '我有別的理由……', ph: '因為……' }
+          other: { l: '我想說別的「因為」……', ph: '因為……' }
         });
         g.note(`快快要自己先跑上山頂，要我幫他選路。我選「${ch.label}」：${r.l}。`);
         await g.sticker('reason');
@@ -371,7 +371,7 @@ window.ISLANDS.fork = {
           const nr = await g.choose({
             prompt: '新的「因為」是什麼？',
             opts: age(final.reasons).map(o => ({ v: o.id, l: o.label })),
-            other: { l: '我有別的理由……', ph: '因為……' }
+            other: { l: '我想說別的「因為」……', ph: '因為……' }
           });
           await g.say('fork-sign', '改了，也說出了為什麼。換條路走，也是一種選擇。');
           g.note(`被路牌爺爺追問以後，我改成「${final.label}」：${nr.l}。`);
@@ -494,7 +494,7 @@ window.ISLANDS.fork = {
         const rs = await g.choose({
           prompt: '你的想法要改嗎？',
           opts: age([{ v: 'keep', l: '不改，因為我的想法還說得通' }, { v: 'edit', l: '改一改，因為我想到不一樣的例子' },
-            { v: 'add', l: '規則要多加一句，因為還要看是不是故意的', old: true }])
+            { v: 'add', l: '要多加一句，因為還要看是不是故意的', old: true }])
         });
         let ruleText = rule.l;
         if (rs.v === 'edit') {
@@ -700,7 +700,7 @@ window.ISLANDS.fork = {
         g.enter('fork-sign', { x: 450, foot: 258 });
         await g.say('fork-sign', '有人送過我一張卡片。給你看。');
         await g.game('philo', x.philo);
-        const p = await g.choose({ who: 'fork-sign', prompt: `${x.philo.name}說：人是自己一次一次選出來的。你同意嗎？`, opts: x.philo.opts });
+        const p = await g.choose({ who: 'fork-sign', prompt: `${x.philo.name}說：人要自己一次一次選，慢慢變成自己。你同意他嗎？`, opts: x.philo.opts });
         const chg = await g.choose({ prompt: '從第一個岔路口到現在，你的想法有沒有改變？', opts: ['沒有變', '變了一點', '變很多'] });
         let where = '';
         if (!g.young && chg.v !== '沒有變') where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });

@@ -106,7 +106,7 @@
         if (e.target.closest('#fknext')) {
           K.fx('tap'); n++;
           if (n < x.cards.length) { show(); K.hostSay(x.next || '下一張。', hw); return; }
-          K.$('fkcard').innerHTML = `<p class="fk-done">${K.esc(x.allDone)}</p>`;
+          K.$('fkcard').innerHTML = ''; K.$('fkcard').hidden = true; // 爺爺已經說了「分完了」，中間不再重複一次
           K.$('fkrow').innerHTML = '<button type="button" class="btn coral big" id="fin">完成 →</button>';
           K.hostSay(x.allDone, hw); K.fx('sparkle');
           return;
@@ -120,7 +120,7 @@
         cnt[side]++; K.$('fkc-' + side).textContent = cnt[side];
         bin.classList.remove('gulp'); void bin.offsetWidth; bin.classList.add('gulp');
         b.querySelectorAll('.fk-bin').forEach(z => { z.disabled = true; });
-        const lg = K.$('fks' + n); lg.classList.add('on', side); lg.textContent = side === 'can' ? '能' : '不';
+        const lg = K.$('fks' + n); lg.classList.add('on', side); lg.textContent = side === 'can' ? '✋' : '☁';
         log.push({ t: c.t, side: x.sides[side] });
         K.hostSay(c[side], hw);
         setTimeout(() => { if (!R.dead && K.$('fkrow')) K.$('fkrow').innerHTML = `<button type="button" class="btn coral big" id="fknext">${n < x.cards.length - 1 ? '下一張 →' : '分完了 →'}</button>`; }, K.reduce ? 0 : 500);
@@ -148,11 +148,11 @@
     const show = () => {
       const r = x.rounds[n];
       busy = false; got = null;
-      K.$('fkq').innerHTML = `<p>${K.esc(r.q)}</p>${sb(K, r.q, 1)}`;
+      K.$('fkq').innerHTML = `<small>快快要決定</small><p>${K.esc(r.q)}</p>${sb(K, '快快要決定：' + r.q, 1)}`; K.$('fkq').hidden = false;
       K.$('fkdie').innerHTML = A.forkDie(0);
       K.$('fkfaces').innerHTML = ['a', 'b'].map(s => `<div class="fk-face" data-s="${s}"><small>${s === 'a' ? '丟到 1、2、3' : '丟到 4、5、6'}</small><b>${K.esc(r[s])}</b></div>`).join('');
       K.$('fkdp').innerHTML = '<button type="button" class="btn mustard big" id="fkroll">丟骰子！</button>';
-      setTimeout(() => { if (!R.dead && K.$('fkq')) K.speak(r.q, 'narr'); }, 250);
+      setTimeout(() => { if (!R.dead && K.$('fkq')) K.speak('快快要決定：' + r.q, 'narr'); }, 250);
     };
     const roll = () => {
       busy = true;
@@ -183,7 +183,7 @@
         if (e.target.closest('#fknext')) {
           K.fx('tap'); n++;
           if (n < x.rounds.length) { show(); K.hostSay(x.next || '再一件！', hw); return; }
-          K.$('fkq').innerHTML = `<p>${K.esc(x.allDone)}</p>`;
+          K.$('fkq').hidden = true; // 快快已經說了「三件事都丟完了」，不再重複一次
           K.$('fkfaces').innerHTML = ''; K.$('fkdp').innerHTML = '<button type="button" class="btn coral big" id="fin">好 →</button>';
           K.hostSay(x.allDone, hw);
           return;
@@ -196,7 +196,7 @@
         K.fx('ok'); o.classList.add('chosen');
         b.querySelectorAll('.fk-opt').forEach(z => { if (z !== o) z.classList.add('fade'); });
         log.push({ q: r.q, got: r[got], obey });
-        const lg = K.$('fkd' + n); lg.classList.add('on'); lg.textContent = obey ? '骰' : '我';
+        const lg = K.$('fkd' + n); lg.classList.add('on'); lg.textContent = obey ? '🎲' : '🐿️';
         K.hostSay((obey ? r.obey : r.own)[got], hw);
         setTimeout(() => { if (!R.dead && K.$('fkdp')) K.$('fkdp').insertAdjacentHTML('beforeend', `<div class="row center"><button type="button" class="btn coral big" id="fknext">${n < x.rounds.length - 1 ? '下一件 →' : '丟完了 →'}</button></div>`); }, K.reduce ? 0 : 600);
       };
