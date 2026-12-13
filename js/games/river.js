@@ -62,11 +62,12 @@
       K.$('rvopts').innerHTML = optsOf(s).map(z => `<div class="gcell row"><button type="button" class="btn ${z.k === 'push' ? 'coral' : z.k === 'flow' ? 'sea' : 'mustard'} big rv-opt" data-k="${z.k}">${em(z.e)}${K.esc(z.l)}</button>${sb(K, z.l)}</div>`).join('');
     };
     // 對話框只放問題（每一段都同一句）；這一段的水怎麼樣，只寫在卡片上，念的時候一起念
-    const intro = () => {
+    // 再試一次（同一段）不再念：這一段剛剛聽過了，問題寫在對話框
+    const intro = retry => {
       draw();
       const first = n === 0 && !log.length, bh = K.$('bh');
       if (bh) bh.textContent = first ? x.intro : x.ask;
-      K.speak((first ? x.intro.replace(x.ask, '') : '') + segs[n].desc + x.ask, hw);
+      if (!retry) K.speak((first ? x.intro.replace(x.ask, '') : '') + segs[n].desc + x.ask, hw);
     };
     const finish = () => {
       K.$('rvmap').innerHTML = map(); K.$('rvpow').innerHTML = pow();
@@ -78,7 +79,7 @@
       intro();
       b.onclick = e => {
         if (e.target.closest('#fin')) { K.fx('tap'); K.unboard(); done({ log, rests }); return; }
-        if (e.target.closest('#rvgo')) { K.fx('tap'); if (n >= segs.length) finish(); else intro(); return; }
+        if (e.target.closest('#rvgo')) { K.fx('tap'); if (n >= segs.length) finish(); else intro(!log[log.length - 1].pass); return; }
         const o = e.target.closest('.rv-opt'); if (!o || busy) return;
         const s = segs[n], z = optsOf(s).find(q => q.k === o.dataset.k), r = z.o;
         busy = true;
@@ -87,7 +88,8 @@
         K.fx(r.pass ? 'ok' : 'wrong');
         let say = r.say;
         if (r.pass) stays = 0; else { stays++; if (stays >= 2) say += x.hintLine; }
-        if (power === 0) { rests++; power = 3; say += x.restLine; }
+        // 最後一段划上去了就到了，不用再休息
+        if (power === 0 && !(r.pass && n === segs.length - 1)) { rests++; power = 3; say += x.restLine; }
         K.hostSay(say, hw);
         b.querySelectorAll('.rv-opt').forEach(q => { q.disabled = true; q.classList.toggle('chosen', q === o); });
         setTimeout(() => {
