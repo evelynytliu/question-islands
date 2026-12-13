@@ -49,16 +49,29 @@ window.ISLANDS.promise = {
   },
   // 結結阿姨追問理由（10–13 歲多問一句 more）
   // 結結阿姨追問理由：先問 ask，孩子用 ans 回答；10–13 歲再聽 more（不用回答，放在心裡想）
+  // fit 跟 ans 一個對一個：keep＝這個回答撐住原本的想法（不再問要不要改）、shake＝跟原本的想法衝突（先說出 clash 那句，再問要不要改）、open＝看不出來（照原本的流程）
+  // other 的 fit / clash 照孩子原本的選擇分開寫
   followups: {
-    said: { ask: '如果星期六那天，你發高燒了呢？還要去海邊放風箏嗎？', ans: ['不用去了，可是要先跟慢慢說', '還是要去，因為答應了', '要問慢慢怎麼想'], more: '「一定要做到」，是不管發生什麼事都要嗎？' },
-    wait: { ask: '如果你先跑去跟慢慢說一聲呢？他還會一直等嗎？', ans: ['他就不會一直等了', '他還是會有一點難過', '要看慢慢怎麼想'], more: '讓人難過的，是「沒有去」，還是「沒有說」？' },
-    trust: { ask: '有沒有人答應過你一件事，後來沒做到？那時候，你還相信他嗎？', ans: ['還是相信他', '有一點不太相信了', '要看他有沒有說對不起'], more: '一次沒做到，就不能再相信了嗎？' },
-    once: { ask: '如果慢慢的風箏，也是一年只能放一次呢？', ans: ['那我會陪慢慢', '我還是想坐熱氣球', '那我會很難選'], more: '要怎麼比，才知道哪一件事比較難得？' },
-    later: { ask: '「改天再放」，是你決定的，還是慢慢決定的？', ans: ['是我決定的', '應該讓慢慢決定', '要兩個人一起決定'], more: '一個約定，可以只有一個人說改就改嗎？' },
-    small: { ask: '小事和大事，是誰說了算？對慢慢來說呢？', ans: ['對我來說是小事', '對慢慢來說，可能是大事', '要問慢慢才知道'], more: '如果慢慢為了這個風箏，準備了好幾天呢？' },
-    both: { ask: '如果慢慢說：「不行，我只想今天放。」你會怎麼辦？', ans: ['那我就陪他放風箏', '我會再跟他商量看看', '我還是會去坐熱氣球'], more: '商量的時候，兩個人想的不一樣，要怎麼辦？' },
-    maybe: { ask: '如果兩件事，只能做一件呢？', ans: ['先陪慢慢', '先坐熱氣球', '那我會很難選'], more: '你選的時候，是看什麼來選的？' },
-    other: { ask: '如果你是慢慢，抱著風箏等到兩點，你會希望小問怎麼做？', ans: ['希望他來陪我', '希望他先來跟我說一聲', '希望他玩得開心就好'], more: '你的理由，對慢慢來說，也說得通嗎？' }
+    said: { ask: '如果星期六那天，你發高燒了呢？還要去海邊放風箏嗎？', ans: ['不用去了，可是要先跟慢慢說', '還是要去，因為答應了', '要問慢慢怎麼想'], more: '「一定要做到」，是不管發生什麼事都要嗎？',
+      fit: ['shake', 'keep', 'open'], clash: ['你說，發燒就不用去了。可是你原本說：答應了，就要做到。'] },
+    wait: { ask: '如果你先跑去跟慢慢說一聲呢？他還會一直等嗎？', ans: ['他就不會一直等了', '他還是會有一點難過', '要看慢慢怎麼想'], more: '讓人難過的，是「沒有去」，還是「沒有說」？',
+      fit: ['shake', 'keep', 'open'], clash: ['你說，先說一聲，他就不會一直等了。可是你原本的理由，是慢慢會一直等。'] },
+    trust: { ask: '有沒有人答應過你一件事，後來沒做到？那時候，你還相信他嗎？', ans: ['還是相信他', '有一點不太相信了', '要看他有沒有說對不起'], more: '一次沒做到，就不能再相信了嗎？',
+      fit: ['shake', 'keep', 'open'], clash: ['你說，你還是相信那個人。可是你原本擔心的，是慢慢以後不相信你。'] },
+    once: { ask: '如果慢慢的風箏，也是一年只能放一次呢？', ans: ['那我會陪慢慢', '我還是想坐熱氣球', '那我會很難選'], more: '要怎麼比，才知道哪一件事比較難得？',
+      fit: ['shake', 'keep', 'open'], clash: ['你說，那你會陪慢慢。可是你原本選的，是去坐熱氣球。'] },
+    later: { ask: '「改天再放」，是你決定的，還是慢慢決定的？', ans: ['是我決定的', '應該讓慢慢決定', '要兩個人一起決定'], more: '一個約定，可以只有一個人說改就改嗎？',
+      fit: ['open', 'shake', 'shake'], clash: [null, '你說，應該讓慢慢決定。可是你原本覺得，風箏改天也可以放。', '你說，要兩個人一起決定。可是你原本覺得，風箏改天也可以放。'] },
+    small: { ask: '小事和大事，是誰說了算？對慢慢來說呢？', ans: ['對我來說是小事', '對慢慢來說，可能是大事', '要問慢慢才知道'], more: '如果慢慢為了這個風箏，準備了好幾天呢？',
+      fit: ['keep', 'shake', 'shake'], clash: [null, '你說，對慢慢來說可能是大事。可是你原本覺得，放風箏只是小事。', '你說，要問慢慢才知道。可是你原本覺得，放風箏只是小事。'] },
+    both: { ask: '如果慢慢說：「不行，我只想今天放。」你會怎麼辦？', ans: ['那我就陪他放風箏', '我會再跟他商量看看', '我還是會去坐熱氣球'], more: '商量的時候，兩個人想的不一樣，要怎麼辦？',
+      fit: ['keep', 'keep', 'shake'], clash: [null, null, '你說，你還是會去坐熱氣球。可是你原本說，要改也要兩個人說好。'] },
+    maybe: { ask: '如果兩件事，只能做一件呢？', ans: ['先陪慢慢', '先坐熱氣球', '那我會很難選'], more: '你選的時候，是看什麼來選的？',
+      fit: ['shake', 'shake', 'open'], clash: ['你說，只能做一件就先陪慢慢。可是你原本想的，是兩件事都做得到。', '你說，只能做一件就先坐熱氣球。可是你原本想的，是兩件事都做得到。'] },
+    other: { ask: '如果你是慢慢，抱著風箏等到兩點，你會希望小問怎麼做？', ans: ['希望他來陪我', '希望他先來跟我說一聲', '希望他玩得開心就好'], more: '你的理由，對慢慢來說，也說得通嗎？',
+      // 自己寫的理由看不出內容，只照原本的選擇判斷
+      fit: { keep: ['keep', 'open', 'open'], go: ['shake', 'open', 'keep'], ask: ['open', 'keep', 'open'] },
+      clash: { go: ['你說，你會希望小問來陪你。可是你原本選的，是去坐熱氣球。'] } }
   },
   // 回到剛剛的選擇：立場＋因為，7–9 歲只有前兩個，要短（{c} 換成孩子剛剛選的）
   stances: [
@@ -67,6 +80,8 @@ window.ISLANDS.promise = {
     { v: 'stay', l: '不改，因為她問的是不一樣的情況', old: true },
     { v: 'change', l: '我想改，因為我本來就沒有很確定', old: true }
   ],
+  // 追問的回答撐住原本的想法（fit: keep）時，結結阿姨說這句就結束，不再問要不要改
+  keepLine: '你想了新的情況，還是說得通。你原本的想法，站得住喔。',
 
   // 第二關：快快忘了自己的約定，你想怎麼跟他說？
   remind: {
@@ -362,19 +377,40 @@ window.ISLANDS.promise = {
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         const fa = await g.choose({ who: 'promise-octo', prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`結結阿姨問我：「${f.ask}」我說：${fa.l}。`);
-        await g.say('promise-octo', `「${fa.l}」。嗯，我懂了。`);
-        if (!g.young && f.more) await g.say('promise-octo', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
-        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-        await g.say('promise-octo', `我們回到兩點鐘。你剛剛選了「${ch.label}」。`);
-        await g.say('promise-octo', `你的理由是：「${why}」。`);
-        await g.say('promise-octo', g.young ? '想完剛剛的問題，你可以不改，也可以改喔。'
-          : '想了剛剛的問題以後，你可以不改，也可以改。只要說得出為什麼。');
-        const sts = x.stances.filter(o => !o.old || !g.young);
-        const st = await g.choose({
-          key: 'stance', prompt: `你剛剛選「${ch.label}」。你想改嗎？`,
-          opts: sts.map((o, i) => ({ v: o.v + i, l: o.l.replace('{c}', ch.label), icon: o.v === 'stay' ? chIcon : '' }))
-        });
-        if (/^stay/.test(st.v)) {
+        // 照回答走：keep＝回答撐住原本的想法，就不再問要不要改；shake＝先把衝突說出來再問；open／自己寫的＝照原本的流程
+        const fi = f.ans.indexOf(fa.v);
+        const pickFor = t => (Array.isArray(t) ? t : (t || {})[ch.id]) || [];
+        const fit = fi < 0 ? 'open' : (pickFor(f.fit)[fi] || 'open');
+        const clash = fit === 'shake' ? pickFor(f.clash)[fi] : '';
+        let st = null;
+        if (fit === 'keep') {
+          await g.say('promise-octo', x.keepLine);
+          g.note(`被結結阿姨追問之後，我守住原本的想法：小問應該「${ch.label}」，${why}。`);
+          await g.sticker('hold');
+        } else if (clash) {
+          await g.say('promise-octo', clash);
+          await g.say('promise-octo', g.young ? '想完剛剛的問題，你可以不改，也可以改喔。'
+            : '想了剛剛的問題以後，你可以不改，也可以改。只要說得出為什麼。');
+          st = await g.choose({
+            key: 'stance', prompt: '想到這裡，你要改一改嗎？',
+            opts: x.stances.filter(o => !o.old || !g.young).map((o, i) => ({ v: o.v + i, l: o.l.replace('{c}', ch.label), icon: o.v === 'stay' ? chIcon : '' }))
+          });
+        } else {
+          await g.say('promise-octo', `「${fa.l}」。嗯，我懂了。`);
+          if (!g.young && f.more) await g.say('promise-octo', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
+          // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
+          await g.say('promise-octo', `我們回到兩點鐘。你剛剛選了「${ch.label}」。`);
+          await g.say('promise-octo', `你的理由是：「${why}」。`);
+          await g.say('promise-octo', g.young ? '想完剛剛的問題，你可以不改，也可以改喔。'
+            : '想了剛剛的問題以後，你可以不改，也可以改。只要說得出為什麼。');
+          st = await g.choose({
+            key: 'stance', prompt: `你剛剛選「${ch.label}」。你想改嗎？`,
+            opts: x.stances.filter(o => !o.old || !g.young).map((o, i) => ({ v: o.v + i, l: o.l.replace('{c}', ch.label), icon: o.v === 'stay' ? chIcon : '' }))
+          });
+        }
+        if (!st) {
+          // keep：已經守住了，不再問
+        } else if (/^stay/.test(st.v)) {
           await g.say('promise-octo', '你守住了，也說出了為什麼。我幫你記下來。');
           g.note(`被結結阿姨追問之後，我還是覺得小問應該「${ch.label}」，${st.l.replace(/^[^，]*，/, '')}。`);
           await g.sticker('hold');
