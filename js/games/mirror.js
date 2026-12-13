@@ -169,7 +169,8 @@
           // 章上寫「你說：…」，看得出是孩子自己的答案，不是標準答案
           K.$('mrch').insertAdjacentHTML('beforeend', `<li id="mrc${n}"><i>${n + 1}</i><span>${K.esc(x.steps[n].t)}</span><b class="mk ${k}">你說：${K.esc(z.short || z.l)}</b></li>`);
           K.$('mrbtns').querySelectorAll('button').forEach(q => { q.disabled = true; });
-          K.hostSay(pick(x.quips[k], n), hw);
+          // 每次回答後的一句回應可以不要（台詞精簡）：沒有 quips 就只看畫面上的章
+          const qk = x.quips && x.quips[k]; if (qk && qk.length) K.hostSay(pick(qk, n), hw);
           setTimeout(() => {
             if (R.dead || !K.$('mrch')) return;
             n++;
@@ -218,7 +219,7 @@
           if (v === 'a' || v === 'b') c.classList.add('chosen');
           K.$('mrg').innerHTML = glass(fogAfter(n, x.pairs.length));
           const lg = K.$('mrl' + n); lg.classList.add('on', v); lg.textContent = '✓'; // 答過了就打勾（不要用 1、2，會跟題號搞混）
-          K.hostSay(pick(x.quips[v === 'a' || v === 'b' ? 'pick' : v], n), hw);
+          const qv = x.quips && x.quips[v === 'a' || v === 'b' ? 'pick' : v]; if (qv && qv.length) K.hostSay(pick(qv, n), hw);
           setTimeout(() => {
             if (R.dead || !K.$('mrpair')) return;
             n++;
@@ -295,7 +296,8 @@
         const view = x.views.find(z => z.id === selV), mo = x.moments.find(z => z.id === selM);
         got.push({ who: K.name(view.who), t: view.t, moment: mo.t });
         const left = x.views.length - got.length;
-        if (left > 0) K.hostSay(left === 1 && x.okOne ? x.okOne : pick(x.oks, got.length - 1), hw);
+        const ok = left === 1 && x.okOne ? x.okOne : x.oks && x.oks.length ? pick(x.oks, got.length - 1) : '';
+        if (left > 0 && ok) K.hostSay(ok, hw);
         else {
           K.hostSay(x.end, hw);
           setTimeout(() => {
