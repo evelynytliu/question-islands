@@ -374,6 +374,12 @@ if (PREVIEW && I[PREVIEW]) SEAS.forEach(s => s.isles.forEach(z => {
   const v = I[PREVIEW].isle || {};
   Object.assign(z, { st: 'open', no: I[PREVIEW].no || z.no, s: v.shape || z.s, t: v.tone || z.t || 'green', lm: v.landmark || z.lm });
 }));
+// 錄好語音的島才對孩子開放；其他島在正式網址顯示「建造中」。
+// 本機、file://、嵌在別的頁面裡（試玩預覽）照樣全部能玩；正式網址加 ?preview=<島> 或 ?preview=all 也能試玩。本機加 ?live 可以看孩子看到的樣子。
+const VOICED = ['why'];
+const DEV = !/[?&]live\b/.test(location.search) && (location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname) || CLOUD.framed);
+if (!DEV && PREVIEW !== 'all') SEAS.forEach(s => s.isles.forEach(z => { if (z.st === 'open' && !VOICED.includes(z.id) && z.id !== PREVIEW) z.st = 'build'; }));
+const isleOpen = id => SEAS.some(s => s.isles.some(z => z.id === id && z.st === 'open'));
 const islandDone = id => S.badges.includes(I[id].badge.id);
 
 // 開放的島（照地圖順序）；「下一站」= 玩到一半的島，不然是第一座還沒點亮的島
@@ -385,7 +391,7 @@ function nextStop() {
 
 function isleHTML(x, stop) {
   if (!x.st) return `<div class="isle locked">${A.island(x.s, 'locked')}<span class="tag">${x.n}</span></div>`;
-  if (x.st === 'build' || !I[x.id]) return `<button type="button" class="isle" data-act="building" data-val="${x.n}" aria-label="${x.n}，還在蓋">${A.island(x.s, x.t, x.lm)}<span class="tag">${x.n}</span><span class="soon">還在蓋</span></button>`;
+  if (x.st === 'build' || !I[x.id]) return `<button type="button" class="isle" data-act="building" data-val="${x.n}" aria-label="${x.n}，還在建造中">${A.island(x.s, x.t, x.lm)}<span class="tag">${x.n}</span><span class="soon">建造中</span></button>`;
   const lit = islandDone(x.id), p = prog(x.id), lv = I[x.id].levels.filter(l => l.main);
   const n = lv.filter(l => p.done.includes(l.id)).length;
   return `<button type="button" class="isle open${lit ? ' lit' : ''}" data-act="sail" data-val="${x.id}" aria-label="${x.n}，主線 ${n} / ${lv.length} 關${lit ? '，燈塔已點亮' : ''}">
@@ -1679,7 +1685,7 @@ async function loadPlays() {
 /* ---------- 點擊 ---------- */
 const ACT = {
   settings, letter: letterModal, pause: pauseMenu,
-  building(v) { fx('wrong'); toast(`${v}還在蓋。先去已經蓋好的島看看吧！`); },
+  building(v) { fx('wrong'); toast(`${v}還在建造中。先去已經蓋好的島看看吧！`); },
   sail(id) {
     const isle = document.querySelector(`.isle[data-val="${id}"]`), boat = isle && isle.querySelector('.boat');
     fx('whoosh');
@@ -1711,6 +1717,8 @@ function route() {
   const h = location.hash.slice(1) || 'map';
   const parts = h.split('/');
   document.body.dataset.screen = parts[0];
+  const rid = parts[0] === 'play' || parts[0] === 'isle' ? parts[1] : parts[0];
+  if (I[rid] && !isleOpen(rid)) { location.replace('#map'); toast('這座島還在建造中。先去已經蓋好的島看看吧！'); return; }
   if (parts[0] === 'play' && I[parts[1]]) playScreen(parts[1], parts[2]);
   else if (parts[0] === 'isle' && I[parts[1]]) isleMap(parts[1]);
   else if (I[parts[0]]) { location.replace('#isle/' + parts[0]); return; }
