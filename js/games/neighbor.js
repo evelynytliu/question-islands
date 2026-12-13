@@ -198,7 +198,7 @@
         K.$('nmach').innerHTML = `<div class="neighbor-strip">${outs.map(o => `<div class="neighbor-slip"><small>${K.esc(o.t)}</small><p>「${K.esc(o.means)}」</p></div>`).join('')}</div>`;
         K.$('nguess').innerHTML = '';
         K.$('nrow').innerHTML = '<button type="button" class="btn coral big" id="fin">好 →</button>';
-        talk(x.allDone, hw, x.allDone + outs.map(o => `「${o.means}」`).join(''));
+        talk(x.allDone);
         K.fx('sparkle');
         return;
       }
@@ -226,13 +226,16 @@
         log.push({ t: h.t, hit });
         outs.push({ t: h.t, means: h.means });
         run(h.means, () => {
-          talk(hit ? pick(x.oks, n) : pick(x.misses, n));
+          const fb = hit ? pick(x.oks, n) : pick(x.misses, n);
+          talk(fb, hw, `「${h.means}」${fb}`);
           const lg = K.$('ntl' + n); lg.classList.add('on'); lg.textContent = '✓';
-          K.$('nrow').innerHTML = `<button type="button" class="btn ghost" id="nhear">聽聽${K.esc(K.name(h.who))}怎麼說 ▸</button>`;
+          // 「聽聽他怎麼說」可以不聽：翻譯出來的話已經在畫面上，想多知道再點
+          const nextBtn = `<button type="button" class="btn coral big" id="nnext">${n < x.habits.length - 1 ? '下一個 →' : '好了 →'}</button>`;
+          K.$('nrow').innerHTML = `<button type="button" class="btn ghost" id="nhear">聽聽${K.esc(K.name(h.who))}怎麼說 ▸</button>${nextBtn}`;
           after = () => {
             K.$('nguess').innerHTML = '';
             talk(h.say, h.who);
-            K.$('nrow').innerHTML = `<button type="button" class="btn coral big" id="nnext">${n < x.habits.length - 1 ? '下一個 →' : '好了 →'}</button>`;
+            K.$('nrow').innerHTML = nextBtn;
           };
         });
       };
@@ -317,8 +320,8 @@
   };
 
   /* ---------- 可以，還是不行？習慣卡放進「只是不一樣」或「會傷害人」（10–13 歲多一個「還不確定」） ----------
-     data: { host, intro, demo: { at, say }, go, turn, bins: { ok: { l, sub }, stop, ask }, cards: [{ t, ok: ['ok'|'stop'|'ask'], hint, demo }], oks, allDone }
-     ok 是可以放的格子（有的卡不只一個）。放到別的格子，阿橋會給一個提示，再放一次。
+     data: { host, intro, demo: { at, say }, go, turn, bins: { ok: { l, sub }, stop, ask }, cards: [{ t, ok: ['ok'|'stop'|'ask'], hint, demo }], allDone }
+     ok 是可以放的格子（有的卡不只一個）。放對了只有動畫和音效；放到別的格子，阿橋會給一個提示，再放一次。
      回傳：[{ t, bin, tries }] */
   G['neighbor-fence'] = (R, x, g, K) => {
     const hw = x.host || 'neighbor-beaver';
@@ -383,8 +386,7 @@
           busy = true; K.fx('ok'); lock(true); drop(k);
           log.push({ t: c.t, bin: x.bins[k].l, tries });
           const lg = K.$('nfl' + n); lg.classList.add('on', 'b-' + k); lg.textContent = '✓';
-          talk(tries > 1 ? '嗯，你想了第二次，放好了。' : pick(x.oks, n));
-          later(R, K, next, 1300);
+          later(R, K, next, 1100);
         } else {
           K.fx('wrong');
           const cd = K.$('nfc'); cd.classList.remove('shake'); void cd.offsetWidth; cd.classList.add('shake');

@@ -25,9 +25,8 @@ const fitOf = (f, fa, cid) => {
   const pick = o => Array.isArray(o) ? o : (o || {})[cid] || [];
   return { fit: pick(f.fit)[i] || 'open', line: pick(f.shake)[i] };
 };
-// 追問完、想法還站得住：固定的句子，每個年齡一句
-const KEEP_SAY = g => g.young ? '你想得很清楚。這樣看來，你原本的想法還站得住。'
-  : '你回答了這個「如果」，原本的想法也更清楚了。這樣看來，它還站得住。';
+// 追問完、想法還站得住：固定的一句，兩個年齡都一樣
+const KEEP_SAY = '你想得很清楚。這樣看來，你原本的想法還站得住。';
 
 window.ISLANDS.neighbor = {
   id: 'neighbor',
@@ -71,22 +70,22 @@ window.ISLANDS.neighbor = {
       ] }
     ]
   },
-  // 阿橋追問理由：阿橋先說情境 ctx → 題目只問一句 q，孩子先回答 ans → 10–13 歲再聽一句 more（不用回答）→ 阿橋把話接回剛剛的選擇 → 才問要不要改
+  // 阿橋追問理由：阿橋先說情境 ctx → 題目只問一句 q，孩子先回答 ans → 才問要不要改
   // 一個畫面只問一個問題：問句只放在 q（題目框），ctx 裡不放問句
   // fit 跟 ans 一個對一個（keep / shake / open，見 fitOf）；shake 的答案在 shake 裡寫一整句固定的話，說出它跟原本的想法哪裡衝突
   followups: {
-    loud: { ctx: '在運動場，大家大聲加油。在圖書館，大家小小聲。', q: '大聲，一定是錯的嗎？', more: '大聲對不對，是不是要看在哪裡？', ans: ['不一定，要看在哪裡', '大聲就是不好', '吃飯的時候，大聲不好'], fit: ['shake', 'keep', 'keep'], shake: ['你說，大聲不一定錯，要看在哪裡。可是你原本說，波波錯了，因為他太大聲。'] },
-    lick: { ctx: '小貓吃完飯，把碗舔得乾乾淨淨。', q: '你會覺得小貓沒禮貌嗎？', more: '「好不好看」，是誰決定的？', ans: ['不會，小貓本來就這樣', '會，舔碗就是不好看', '小貓跟人不一樣'], fit: ['open', 'keep', 'keep'] },
-    guest: { ctx: '可是，波波不知道悄悄村的規矩呀。沒有人跟他說過。', q: '不知道規矩，也算做錯嗎？', more: '規矩，應該由主人先說，還是客人先問？', ans: ['不知道，就不算錯', '還是算錯，可是可以原諒', '主人應該先跟他說'], fit: ['shake', 'keep', 'open'], shake: ['你說，不知道規矩，就不算錯。可是你原本說，波波錯了。'] },
-    waste: { ctx: '如果細細已經吃飽了，還硬吃最後一口。結果，肚子痛了。', q: '吃飽了還硬吃，比較好嗎？', more: '吃不下還硬吃，和剩下一口，哪一個比較好？', ans: ['不好，肚子痛更糟', '還是要吃完，不要浪費', '下次少盛一點，就不會剩'], fit: ['shake', 'keep', 'keep'], shake: ['你說，硬吃到肚子痛，更糟。可是你原本說，細細錯了，因為她剩下一口。'] },
-    sad: { ctx: '',q: '你怎麼知道，波波的媽媽難過了？', more: '我們常常幫別人猜心情。猜的，一定對嗎？', ans: ['是我猜的', '還沒有人問過她', '去問她，就知道了'], fit: ['shake', 'shake', 'open'], shake: ['你說，媽媽難過是你猜的。可是你原本說，細細錯了，因為波波的媽媽會難過。', '你說，還沒有人問過波波的媽媽。可是你原本說，細細錯了，因為媽媽會難過。'] },
-    quiet: { man: '……我……吃飯……也不說話。……因為……我在吃。', ctx: '慢慢吃飯，也不說話。', q: '慢慢不說話，是不開心嗎？', more: '不說話，一定代表不開心嗎？', ans: ['不是，他只是在專心吃', '可能有一點不開心', '要問他才知道'], fit: ['shake', 'keep', 'open'], shake: ['你說，慢慢不說話，是在專心吃。可是你原本說，細細錯了，因為她不說話，好像不開心。'] },
-    diff: { ctx: '如果有一個村子，把剩菜倒進河裡。大家都喝那條河的水。', q: '這也只是「不一樣」嗎？', more: '是不是每一種不一樣，都沒關係？', ans: ['不只是不一樣，小河會被弄髒', '這也只是不一樣', '要先問他們為什麼這樣做'], fit: ['open', 'keep', 'open'] },
-    mean: { ctx: '如果你不小心，踩到別人的腳。', q: '不是故意的，要不要說對不起？', more: '「不是故意的」和「要說對不起」，可以同時都對嗎？', ans: ['要說對不起', '不是故意的，就不用說', '說一聲，對方會比較舒服'], fit: ['open', 'keep', 'open'] },
-    nohurt: { ctx: '細細覺得波波好吵，耳朵有一點不舒服。', q: '這算不算傷害到她？', more: '「不舒服」和「被傷害」，一樣嗎？', ans: ['算一點點', '不算，只是不習慣', '要問細細才知道'], fit: ['shake', 'keep', 'open'], shake: ['你說，細細有一點被傷害到。可是你原本說，兩個都沒錯，因為沒有傷害到誰。'] },
-    ask: { ctx: '如果問了以後，還是覺得別人的方法好奇怪。', q: '還是覺得奇怪，怎麼辦？', more: '覺得奇怪，就代表它錯了嗎？', ans: ['奇怪也沒關係，那是他家的方法', '那就是他們錯了', '再多問一點，看懂為什麼'], fit: ['keep', 'open', 'keep'] },
-    follow: { ctx: '如果別人家的規矩，你真的做不到。例如你吃蝦子會過敏，規矩卻說一定要吃完。', q: '這樣，還要照規矩嗎？', more: '照別人的規矩，有沒有不能照的時候？', ans: ['不用照，身體比較重要', '還是要照，那是規矩', '先跟主人說，請他幫忙'], fit: ['shake', 'keep', 'keep'], shake: ['你說，身體比較重要，不用照規矩。可是你原本說，到別人家，就要照別人家的方法。'] },
-    other: { ctx: '有一位客人來你家。他吃飯的方法，你從來沒看過。', q: '你會覺得他錯了嗎？', more: '「沒看過」和「錯」，是一樣的嗎？', ans: ['不會，只是不一樣', '會，那樣好奇怪', '我會先問他為什麼'], fit: { hulu: ['shake', 'keep', 'open'], qiao: ['shake', 'keep', 'open'], none: ['keep', 'shake', 'open'], both: ['open', 'open', 'keep'] },
+    loud: { ctx: '在運動場，大家大聲加油。在圖書館，大家小小聲。', q: '大聲，一定是錯的嗎？', ans: ['不一定，要看在哪裡', '大聲就是不好', '吃飯的時候，大聲不好'], fit: ['shake', 'keep', 'keep'], shake: ['你說，大聲不一定錯，要看在哪裡。可是你原本說，波波錯了，因為他太大聲。'] },
+    lick: { ctx: '小貓吃完飯，把碗舔得乾乾淨淨。', q: '你會覺得小貓沒禮貌嗎？', ans: ['不會，小貓本來就這樣', '會，舔碗就是不好看', '小貓跟人不一樣'], fit: ['open', 'keep', 'keep'] },
+    guest: { ctx: '可是，波波不知道悄悄村的規矩呀。沒有人跟他說過。', q: '不知道規矩，也算做錯嗎？', ans: ['不知道，就不算錯', '還是算錯，可是可以原諒', '主人應該先跟他說'], fit: ['shake', 'keep', 'open'], shake: ['你說，不知道規矩，就不算錯。可是你原本說，波波錯了。'] },
+    waste: { ctx: '如果細細已經吃飽了，還硬吃最後一口。結果，肚子痛了。', q: '吃飽了還硬吃，比較好嗎？', ans: ['不好，肚子痛更糟', '還是要吃完，不要浪費', '下次少盛一點，就不會剩'], fit: ['shake', 'keep', 'keep'], shake: ['你說，硬吃到肚子痛，更糟。可是你原本說，細細錯了，因為她剩下一口。'] },
+    sad: { ctx: '',q: '你怎麼知道，波波的媽媽難過了？', ans: ['是我猜的', '還沒有人問過她', '去問她，就知道了'], fit: ['shake', 'shake', 'open'], shake: ['你說，媽媽難過是你猜的。可是你原本說，細細錯了，因為波波的媽媽會難過。', '你說，還沒有人問過波波的媽媽。可是你原本說，細細錯了，因為媽媽會難過。'] },
+    quiet: { man: '……我……吃飯……也不說話。……因為……我在吃。', ctx: '慢慢吃飯，也不說話。', q: '慢慢不說話，是不開心嗎？', ans: ['不是，他只是在專心吃', '可能有一點不開心', '要問他才知道'], fit: ['shake', 'keep', 'open'], shake: ['你說，慢慢不說話，是在專心吃。可是你原本說，細細錯了，因為她不說話，好像不開心。'] },
+    diff: { ctx: '如果有一個村子，把剩菜倒進河裡。大家都喝那條河的水。', q: '這也只是「不一樣」嗎？', ans: ['不只是不一樣，小河會被弄髒', '這也只是不一樣', '要先問他們為什麼這樣做'], fit: ['open', 'keep', 'open'] },
+    mean: { ctx: '如果你不小心，踩到別人的腳。', q: '不是故意的，要不要說對不起？', ans: ['要說對不起', '不是故意的，就不用說', '說一聲，對方會比較舒服'], fit: ['open', 'keep', 'open'] },
+    nohurt: { ctx: '細細覺得波波好吵，耳朵有一點不舒服。', q: '這算不算傷害到她？', ans: ['算一點點', '不算，只是不習慣', '要問細細才知道'], fit: ['shake', 'keep', 'open'], shake: ['你說，細細有一點被傷害到。可是你原本說，兩個都沒錯，因為沒有傷害到誰。'] },
+    ask: { ctx: '如果問了以後，還是覺得別人的方法好奇怪。', q: '還是覺得奇怪，怎麼辦？', ans: ['奇怪也沒關係，那是他家的方法', '那就是他們錯了', '再多問一點，看懂為什麼'], fit: ['keep', 'open', 'keep'] },
+    follow: { ctx: '如果別人家的規矩，你真的做不到。例如你吃蝦子會過敏，規矩卻說一定要吃完。', q: '這樣，還要照規矩嗎？', ans: ['不用照，身體比較重要', '還是要照，那是規矩', '先跟主人說，請他幫忙'], fit: ['shake', 'keep', 'keep'], shake: ['你說，身體比較重要，不用照規矩。可是你原本說，到別人家，就要照別人家的方法。'] },
+    other: { ctx: '有一位客人來你家。他吃飯的方法，你從來沒看過。', q: '你會覺得他錯了嗎？', ans: ['不會，只是不一樣', '會，那樣好奇怪', '我會先問他為什麼'], fit: { hulu: ['shake', 'keep', 'open'], qiao: ['shake', 'keep', 'open'], none: ['keep', 'shake', 'open'], both: ['open', 'open', 'keep'] },
       shake: { hulu: ['你說，那位客人沒有錯，只是不一樣。可是你原本說，波波錯了。'], qiao: ['你說，那位客人沒有錯，只是不一樣。可是你原本說，細細錯了。'], none: [, '你說，你會覺得那位客人錯了。可是你原本說，波波和細細都沒錯，只是不一樣。'] } }
   },
   stayWhy: [{ l: '因為阿橋說的，跟我想的不一樣', e: '🔀' }, { l: '因為我的理由，還是有道理', e: '👍' }, { l: '說不出來，可是我還是這樣想', e: '🤔' }],
@@ -111,16 +110,12 @@ window.ISLANDS.neighbor = {
         { who: CR, t: '他都還沒來過我家，就說我錯了。', hint: '快快說的是哪一村錯了？那一村住著誰？' },
         { who: 'kuai', t: '我只是想幫波波嘛！', hint: '是誰說了這句話？他說完，心裡在想什麼？' }
       ] },
-      { t: '慢慢吃一碗飯，吃了一個小時。', old: true, thoughts: [
-        { who: 'kuai', t: '慢慢太慢了吧！菜都涼了！', hint: '是誰最急、最快？' },
-        { who: 'man', t: '……每一口……都好好吃。……為什麼……要快？', hint: '是誰說話慢慢的、吃飯也慢慢的？' }
-      ] },
       { t: '橋的兩頭，各掛了一塊「不准過來」的牌子。', same: true, thoughts: [
         { who: HP, t: '我好想去找細細玩……可是她一定還在生氣。' },
         { who: CR, t: '我好想去找波波玩……可是他一定還在生氣。' }
       ], sameSay: '咦？兩副眼鏡看到的，一模一樣！兩個人都想念對方。也都以為，對方還在生氣。' }
     ],
-    allDone: '同一件事，換一副眼鏡，看起來就不一樣了。',
+    allDone: '全部猜完了！',
     after: [
       { v: 'know', l: '有用，可以知道別人在想什麼', e: '👀' },
       { v: 'fight', l: '有用，比較不會吵架', e: '🤝' },
@@ -132,27 +127,21 @@ window.ISLANDS.neighbor = {
   // 第二關：習慣翻譯機
   translate: {
     host: BV,
-    intro: '這是我做的「習慣翻譯機」。放進一個習慣，它會說出：這個習慣想說什麼。',
-    demo: { t: '阿橋每天早上，敲三下橋', means: '早安！橋很穩，可以走了。', say: '我先示範。我每天早上，都在橋上敲三下：叩、叩、叩。放進翻譯機……翻譯出來了！' },
+    intro: '這是「習慣翻譯機」。習慣，就是大家每天都這樣做的事。放進一個習慣，它會說出這個習慣想說什麼。',
+    demo: { t: '阿橋每天早上，敲三下橋', means: '早安！橋很穩，可以走了。', say: '我先示範。我每天早上，都在橋上敲三下。翻譯出來了！' },
     go: '換我試試 →',
     guessAsk: '你猜，翻譯出來會是什麼？',
     habits: [
       { t: '把麵吸得呼嚕呼嚕響', who: HP, village: '呼嚕村', opts: ['我在趕時間', '好好吃！謝謝你煮的麵', '我在跟大家比賽'], a: 1,
         means: '好好吃！謝謝你煮的麵！', say: '在我們村，吸得越大聲，就是越好吃。煮麵的人聽到，就會笑。' },
-      { t: '把盤子吃得亮晶晶', who: HP, village: '呼嚕村', opts: ['全部都好吃，謝謝你', '我還好餓', '我怕被罵'], a: 0,
-        means: '每一口都好吃，謝謝你！', say: '吃得乾乾淨淨，是在說：每一口，我都喜歡。' },
       { t: '吃飯的時候，安安靜靜', who: CR, village: '悄悄村', opts: ['我不開心', '我在好好吃，謝謝你煮的飯', '我不喜歡你'], a: 1,
         means: '我在好好吃每一口，謝謝你！', say: '在我們村，安安靜靜，才能好好吃每一口。這是在謝謝煮飯的人。' },
       { t: '在盤子裡留下一口', who: CR, village: '悄悄村', opts: ['我吃飽了，謝謝你', '我不喜歡吃', '我要留給小狗'], a: 0,
-        means: '我吃飽了，你給的好多，謝謝你！', say: '留一口，是在說：你給好多，我吃飽了。如果吃光光，主人會怕客人沒吃飽。' },
-      { t: '先吃甜點，再吃飯', who: HP, village: '呼嚕村', old: true, opts: ['今天很開心，先甜一下', '我不想吃飯', '甜點會跑掉'], a: 0,
-        means: '今天能一起吃飯，好開心！先甜一下！', say: '一坐下來就先吃甜的，是在說：能跟你一起吃飯，好開心。' },
-      { t: '甜點留到最後才吃', who: CR, village: '悄悄村', old: true, opts: ['最好的，留到最後', '我忘記了', '甜點不好吃'], a: 0,
-        means: '最好的，留到最後，慢慢說再見。', say: '最後吃甜的，是在說：最好的留到最後。吃完甜點，就是快樂地說再見。' }
+        means: '我吃飽了，你給的好多，謝謝你！', say: '留一口，是在說：你給好多，我吃飽了。如果吃光光，主人會怕客人沒吃飽。' }
     ],
     oks: ['你猜中了。', '嗯，你想的跟他一樣。'],
     misses: ['原來是這樣。猜不中也沒關係，所以才要問嘛。', '喔！跟你猜的不一樣。還好我們有問。'],
-    allDone: '全部翻譯好了！把翻譯出來的紙條排在一起看看……'
+    allDone: '全部翻譯好了！'
   },
   sameHeart: [
     { v: 'thanks', l: '都在謝謝煮飯的人', e: '🙏' },
@@ -162,15 +151,6 @@ window.ISLANDS.neighbor = {
 
   // 第二關：算不算沒禮貌？
   rude: {
-    cases: [
-      '到別人家吃飯，吃得呼嚕呼嚕響',
-      '別人跟你說話，你轉頭就走',
-      '在盤子裡留下一口',
-      '笑別人吃飯的樣子很奇怪',
-      '不知道別人家的規矩，不小心做錯了',
-      '吃飯的時候，一句話都不說'
-    ],
-    youngCases: [0, 2, 3],
     rules: [
       // counter：阿橋的追問。ctx 是情境（先說），q 是題目框裡唯一的問句
       { id: 'hurt', label: '讓別人不舒服，就算沒禮貌', counter: { ctx: '細細覺得波波好吵，不舒服。可是波波其實是在說「好好吃」。', q: '波波算沒禮貌嗎？' }, ans: ['不算，他是在說好好吃', '還是算，因為細細不舒服', '要看他知不知道細細不舒服'] },
@@ -196,7 +176,7 @@ window.ISLANDS.neighbor = {
   spot: {
     host: BV,
     intro: '這是呼嚕村和悄悄村的晚餐桌。有好多地方不一樣。找到了，就點一下。',
-    demoSay: '我先找一個。你看甜點：呼嚕村一坐下，就先吃甜點。悄悄村吃完飯，才吃甜點。找到的地方，會圈起來。',
+    demoSay: '我先找一個。你看甜點：呼嚕村一坐下，就先吃甜點。悄悄村吃完飯，才吃甜點。',
     go: '換我找找 →',
     diffs: [
       { k: 'sweet', l: '甜點', say: '呼嚕村先吃甜點，悄悄村最後才吃。', demo: true },
@@ -206,17 +186,12 @@ window.ISLANDS.neighbor = {
       { k: 'tool', l: '吃飯的工具', say: '呼嚕村用長長的木叉子；悄悄村用小小的湯匙。', old: true }
     ],
     found: ['找到了！', '又一個！', '好眼力。', '這個也不一樣！'],
-    allDone: '全部找到了！兩張桌子，有這麼多不一樣。'
+    allDone: '全部找到了！'
   },
   spotAfter: [
     { v: 'none', l: '沒有錯的，只是不一樣', e: '🙆' },
     { v: 'odd', l: '有一個怪怪的，我從沒看過', e: '🤨' },
     { v: 'ask', l: '我還不知道，因為我要先問問看他們為什麼這樣', old: true }
-  ],
-  tryOne: [
-    { v: 'pot', l: '一起吃一大鍋，好熱鬧', e: '🍲' },
-    { v: 'quiet', l: '安安靜靜地吃', e: '🤫' },
-    { v: 'sweet', l: '先吃甜點', e: '🍰' }
   ],
 
   // 第三關：橋上的晚餐
@@ -277,12 +252,9 @@ window.ISLANDS.neighbor = {
       { t: '盤子裡，故意留下一口', ok: ['ok', 'ask'], hint: '留一口，有讓誰受傷、生病、被笑嗎？如果沒有，它可能只是跟你不一樣。' },
       { t: '吃最慢的人，大家一起笑他', ok: ['stop'], hint: '如果被笑的是慢慢，他心裡會怎麼樣？' },
       { t: '先吃甜點，再吃飯', ok: ['ok', 'ask'], hint: '先吃甜的，有讓誰受傷嗎？' },
-      { t: '吃飯前，要先唱一首長長的歌', ok: ['ok', 'ask'], old: true, hint: '唱歌，有讓誰受傷嗎？等一下下，菜還是熱的。' },
       { t: '小孩肚子痛，吃飯的時候也不准說', ok: ['stop'], old: true, hint: '如果你是那個肚子痛的小孩呢？' },
-      { t: '客人一定要把主人夾的菜全部吃完', ok: ['ask', 'stop'], old: true, hint: '如果那位客人，吃這道菜會過敏呢？' },
-      { t: '一家人吃飯的時候，都不說話', ok: ['ok', 'ask'], old: true, hint: '不說話，有讓誰受傷嗎？還是你想先問問他們？' }
+      { t: '客人一定要把主人夾的菜全部吃完', ok: ['ask', 'stop'], old: true, hint: '如果那位客人，吃這道菜會過敏呢？' }
     ],
-    oks: ['放好了。', '嗯，有想過。', '好。', '叮！'],
     allDone: '全部放好了！'
   },
   respect: [
@@ -372,25 +344,20 @@ window.ISLANDS.neighbor = {
         g.scene('neighbor-bridge', 0);
         g.enter('kid', { x: 90, from: 'left' });
         g.enter('kuai', { x: 190, from: 'left' });
-        await g.narr('歡迎來到鄰居島。一條小河，把島分成兩半。');
-        await g.narr('這邊是呼嚕村，那邊是悄悄村。');
-        g.enter(BV, { x: 300, foot: 236, from: 'right' });
-        await g.say(BV, '我是阿橋，這座橋是我蓋的。兩個村子的人，每天都走我的橋。');
-        await g.narr('今天晚上，呼嚕村的小河馬波波，去朋友家吃飯。');
-        await g.narr('朋友是悄悄村的小白鶴，細細。');
+        await g.narr('一條小河，把鄰居島分成兩半。這邊是呼嚕村，那邊是悄悄村。');
+        await g.narr('今天晚上，呼嚕村的波波，去悄悄村的細細家吃飯。');
 
         g.clearCast();
         g.scene('neighbor-qiao', 2);
         g.enter(HP, { x: 200, from: 'left' });
         g.enter(CR, { x: 420, from: 'right', flip: true });
-        await g.narr('細細家吃飯，安安靜靜的。只聽到湯匙「叮」一聲。');
         g.pose(HP, { slurp: true }); g.fx('gulp');
         g.scribble('slurp', '呼嚕——呼嚕嚕——！', 110, 64, -6);
         await g.say(HP, '呼嚕——呼嚕嚕——！', { note: '吸麵' });
         g.unprop('slurp');
         g.pose(HP, {});
         g.prop('plate1', g.A.neighborPlate('clean'), { x: 248, y: 198, w: 70, cls: 'pop' });
-        await g.narr('波波吸麵，吸得好大聲。吃完，還把盤子舔得亮晶晶。');
+        await g.narr('吃完，波波還把盤子舔得亮晶晶。');
         g.emote(CR, 'sweat');
         await g.say(CR, '波波……你怎麼這樣吃？好沒禮貌。', { note: '小小聲' });
         g.emote(HP, '?');
@@ -400,32 +367,29 @@ window.ISLANDS.neighbor = {
         g.scene('neighbor-hulu', 2);
         g.enter(HP, { x: 170, from: 'left' });
         g.enter(CR, { x: 420, from: 'right', flip: true });
-        await g.narr('第二天，換細細去波波家。波波的媽媽，煮了一大鍋麵。');
         g.prop('plate2', g.A.neighborPlate('bite'), { x: 300, y: 178, w: 70, cls: 'pop' });
-        await g.narr('細細安安靜靜地吃。最後，盤子裡留下一口。');
+        await g.narr('第二天，換細細去波波家。細細的盤子裡，留下一口。');
         g.emote(HP, '!'); g.hop(HP);
         await g.say(HP, '細細！你怎麼不吃完？我媽媽會以為，你不喜歡！', { note: '好著急' });
         g.pose(CR, { sad: true });
         await g.say(CR, '我……我是在說「我吃飽了」……', { note: '低下頭' });
-        await g.narr('兩個人都覺得：「是你錯了！」');
 
         g.clearCast();
         g.scene('neighbor-bridge', 1);
         g.prop('signL', g.A.neighborSign('悄悄村的人，不准過來！', '#D9826A'), { x: 172, y: 150, w: 100, cls: 'pop' });
         g.prop('signR', g.A.neighborSign('呼嚕村的人，不准過來！', '#7FA6B8'), { x: 340, y: 150, w: 100, cls: 'pop' });
         g.enter('kid', { x: 70, from: 'left' });
-        await g.narr('隔天早上，橋的兩頭，各多了一塊牌子。');
         let found = 0;
         await g.find({
           prompt: '橋上有東西。點點看！',
           spots: [
             { id: 'l', x: 166, y: 146, w: 112, h: 92, label: '左邊的牌子', on: async () => {
               found++; g.move('kid', 120);
-              await g.narr('左邊是呼嚕村的牌子。上面寫：「悄悄村的人，不准過來！」');
+              await g.narr('呼嚕村的牌子：「悄悄村的人，不准過來！」');
             } },
             { id: 'r', x: 334, y: 146, w: 112, h: 92, label: '右邊的牌子', on: async () => {
               found++;
-              await g.narr('右邊是悄悄村的牌子。上面寫：「呼嚕村的人，不准過來！」');
+              await g.narr('悄悄村的牌子：「呼嚕村的人，不准過來！」');
             } },
             { id: 'b', x: 250, y: 232, w: 100, h: 50, label: '橋的中間', on: async () => {
               found++;
@@ -440,11 +404,8 @@ window.ISLANDS.neighbor = {
 
         g.enter('kuai', { x: 200, from: 'left' });
         g.emote('kuai', '!'); g.hop('kuai');
-        await g.say('kuai', '我知道！是悄悄村錯了！吃東西，就是要吃乾淨！對吧，小橡？');
-        g.enter('man', { x: 470, from: 'right', flip: true });
-        await g.say('man', '……你怎麼知道……誰錯了？');
+        await g.say('kuai', '我知道！是悄悄村錯了！吃東西，就是要吃乾淨！');
         g.look(BV);
-        await g.say(BV, '小問，兩家你都去過了。你來幫我想想。');
         await g.say(BV, '這題沒有標準答案。你怎麼想，就怎麼說。', { note: '很認真' });
         const c = await g.choose({
           key: 'choice', prompt: x.think.prompt, big: true,
@@ -452,8 +413,6 @@ window.ISLANDS.neighbor = {
         });
         g.mem.choice = c.v;
         const ch = x.think.choices.find(o => o.id === c.v);
-        // 第一次出現「理由」：用孩子的話說清楚
-        await g.say(BV, '說出你「為什麼」這樣想，就是你的理由。');
         const r = await g.choose({
           key: 'reason', prompt: `你為什麼覺得「${ch.label}」？`,
           opts: opt(ag(g, ch.reasons)),
@@ -463,7 +422,6 @@ window.ISLANDS.neighbor = {
         g.note(`誰的吃法錯了？我選「${ch.label}」：${r.l}。`);
         await g.sticker('reason');
 
-        await g.say(BV, '嗯。我想問你一個「如果」。');
         const f = x.followups[r.v] || x.followups.other;
         if (f.man) await g.say('man', f.man);
         if (f.ctx) await g.say(BV, f.ctx);
@@ -474,8 +432,7 @@ window.ISLANDS.neighbor = {
         let st;
         if (fit.fit === 'keep') {
           // 回答撐住了原本的想法：肯定孩子，這一段就結束，不再問要不要改
-          await g.say(BV, `你說：「${fa.l}」。嗯，我懂了。`);
-          await g.say(BV, KEEP_SAY(g));
+          await g.say(BV, KEEP_SAY);
           g.note(`被阿橋追問之後，我守住原本的想法「${ch.label}」：${fa.l}。`);
           await g.sticker('hold');
         } else if (fit.fit === 'shake' && fit.line) {
@@ -487,12 +444,7 @@ window.ISLANDS.neighbor = {
             opts: [{ v: 'stay', l: `不改，我還是覺得「${ch.label}」`, icon: ic('👍') }, { v: 'change', l: '我想改一改', icon: ic('✏️') }]
           });
         } else {
-          await g.say(BV, `你說：「${fa.l}」。嗯，我懂了。`);
-          if (!g.young && f.more) await g.say(BV, `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
-          // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-          await g.say(BV, g.young ? `我們回到剛剛。你剛剛說：「${ch.label}」。`
-            : `我們回到剛剛的兩張餐桌。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
-          // 這裡不再問一次：問句只放在下一個畫面的題目框
+          // 題目框裡就有剛剛的選擇，不再另外接回去
           await g.say(BV, STAY_OR_CHANGE(g));
           st = await g.choose({
             key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`,
@@ -503,7 +455,6 @@ window.ISLANDS.neighbor = {
           // keep：上面已經收尾了
         } else if (st.v === 'stay') {
           const w = await g.choose({ prompt: '你為什麼還是這樣想？', opts: opt(x.stayWhy), other: { l: '我自己說……', ph: '因為……' } });
-          await g.say(BV, '你想了一下，守住了，也說出了理由。');
           g.note(`被阿橋追問之後，我守住原本的想法「${ch.label}」：${w.l}。`);
           await g.sticker('hold');
         } else {
@@ -516,11 +467,9 @@ window.ISLANDS.neighbor = {
             other: { l: '我有別的理由……', ph: '因為……' }
           });
           g.mem.reason = nr.l;
-          await g.say(BV, '你想了一下，改了，也說得出為什麼改。');
           g.note(`被阿橋追問之後，我改成「${nc.l}」：${nr.l}。`);
           await g.sticker('change');
         }
-        await g.say('kuai', '……那我先站在橋這邊。等你們想清楚，再告訴我。', { note: '抱著小橡' });
       }
     },
     {
@@ -530,12 +479,10 @@ window.ISLANDS.neighbor = {
         g.scene('neighbor-bridge', 1);
         g.enter('kid', { x: 100, from: 'left' });
         g.enter(BV, { x: 300, foot: 236, from: 'right', pose: { glasses: true } });
-        await g.say(BV, '小問，你看，我做了兩副眼鏡！');
-        await g.say(BV, '戴上誰的眼鏡，就能用誰的眼睛看。我們來玩「這是誰想的？」');
         const e = x.eyes;
         const log = await g.game('neighbor-eyes', Object.assign({}, e, { events: ag(g, e.events) }));
         const a = await g.choose({ who: BV, key: 'eyesAfter', prompt: '你覺得，借別人的眼睛看看，有用嗎？', opts: opt(ag(g, e.after)) });
-        if (a.v === 'me') await g.say(BV, '你說得對，我們都還是自己。眼鏡只能借一下下。借一下下，也很好。');
+        if (a.v === 'me') await g.say(BV, '你說得對，我們都還是自己。眼鏡只能借一下下。');
         else await g.say(BV, '我也這樣想。不過，眼鏡只能幫我們猜。最準的，是去問他本人。');
         const tries = log.filter(l => l.tries > 1).length;
         g.note(`換雙眼睛：我猜了 ${log.length} 句心裡的話是誰想的${tries ? `（有 ${tries} 句想了第二次）` : ''}。戴上別人的眼鏡：${a.l}。`);
@@ -552,18 +499,11 @@ window.ISLANDS.neighbor = {
         g.enter(BV, { x: 300, foot: 236, from: 'right' });
         await g.say(BV, '吵架之前，有一件事，還沒有人做。');
         await g.say('man', '……問。……問他們……為什麼……這樣吃。');
-        await g.say(BV, '對。我們去兩個村子問一問。我還帶了一台機器！');
-        // 第一次出現「習慣」：用孩子的話說清楚
-        await g.say(BV, '每個村子，都有自己的習慣。習慣，就是大家每天都這樣做的事。');
-        const first = await g.choose({ prompt: '你想先去哪一村問？', opts: [{ v: 'hulu', l: '先去呼嚕村，問波波', icon: g.A.icons['neighbor-hulu'] }, { v: 'qiao', l: '先去悄悄村，問細細', icon: g.A.icons['neighbor-qiao'] }] });
         const T = x.translate;
-        let habits = ag(g, T.habits);
-        if (first.v === 'qiao') habits = habits.filter(h => h.who === CR).concat(habits.filter(h => h.who !== CR));
-        const log = await g.game('neighbor-translate', Object.assign({}, T, { habits }));
+        const log = await g.game('neighbor-translate', Object.assign({}, T, { habits: ag(g, T.habits) }));
         // 紙條這時已經收起來了；題目要讓兩個選項（「都在謝謝」、「都不一樣」）都答得上
         const same = await g.choose({ who: BV, key: 'sameHeart', prompt: `剛剛那${num(log.length)}張紙條，你發現了什麼？`, opts: opt(ag(g, x.sameHeart)) });
         if (same.v === 'diff') await g.say(BV, '吃法，真的剛好相反。可是你再看一次紙條……每一張，都在說「謝謝」呢。');
-        else await g.say(BV, '你看出來了。吃法剛好相反，可是都在說：「謝謝煮飯的人」。');
         g.clearCast();
         g.scene('neighbor-bridge', 1);
         g.enter(HP, { x: 150, from: 'left' });
@@ -579,17 +519,9 @@ window.ISLANDS.neighbor = {
         g.scene('neighbor-bridge', 2);
         g.enter('kid', { x: 100, from: 'left' });
         g.enter(BV, { x: 300, foot: 236, from: 'right' });
-        await g.say(BV, '那「沒禮貌」，到底是什麼？我寫了幾張卡片。');
+        await g.say(BV, '那「沒禮貌」，到底是什麼？這題沒有標準答案。');
+        // 「算不算沒禮貌」的蓋章卡拿掉了：卡上的習慣（呼嚕、留一口、不說話）翻譯機剛剛都問過
         const E = x.rude;
-        const cases = g.young ? E.youngCases.map(i => E.cases[i]) : E.cases;
-        await g.say(BV, `這${num(cases.length)}張卡片，算不算沒禮貌？選一個章，蓋下去。沒有標準答案喔。`);
-        const marks = await g.game('stamp', {
-          cases, host: BV, labels: ['不算', '算', '看情況'],
-          intro: '算不算沒禮貌？選一個章，蓋下去！', fin: '交給阿橋 →',
-          quips: ['嗯哼。', '記下了。', '有意思……', '好，下一張。', '喔？', '最後一張！']
-        });
-        const maybe = marks.filter(m => m === '看情況').length;
-        await g.say(BV, maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。原來，要看是什麼情況。` : '蓋好了！我看看……嗯哼。');
         const rule = await g.choose({
           key: 'rule', who: BV, prompt: '那你覺得，怎樣才算沒禮貌？',
           opts: opt(ag(g, E.rules)),
@@ -603,8 +535,6 @@ window.ISLANDS.neighbor = {
         g.emote('kid', '?');
         const ra = await g.choose({ who: BV, prompt: ctr.q, opts: ru ? ru.ans : E.otherAns, other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`阿橋問我：「${ctr.ctx}${ctr.q}」我說：${ra.l}。`);
-        await g.say(BV, `你說：「${ra.l}」。嗯，我懂了。`);
-        await g.say(BV, `我們回到你的規則。你剛剛說：「${rule.l}」。`);
         await g.say(BV, STAY_OR_CHANGE(g));
         const rs = await g.choose({ key: 'ruleStance', prompt: `你還是覺得「${rule.l}」嗎？`, opts: opt(ag(g, E.ruleStance)) });
         let ruleText = rule.l;
@@ -617,8 +547,7 @@ window.ISLANDS.neighbor = {
           ruleText += t ? ` → 改成：${t}` : '（我用說的改了規則）';
         }
         if (rs.v === 'many') ruleText += '（禮貌可能要看在哪裡）';
-        await g.say(BV, '什麼叫禮貌……我蓋了一輩子的橋，還在想。', { note: '笑笑地把卡片收好' });
-        g.note(`算不算沒禮貌：我蓋了 ${marks.length} 個章。我覺得沒禮貌是：${ruleText}`);
+        g.note(`算不算沒禮貌：我覺得沒禮貌是：${ruleText}`);
         await g.sticker('stamp');
       }
     },
@@ -629,16 +558,13 @@ window.ISLANDS.neighbor = {
         g.scene('neighbor-bridge', 1);
         g.enter('kid', { x: 100, from: 'left' });
         g.enter(BV, { x: 300, foot: 236, from: 'right' });
-        await g.say(BV, '我把兩個村子的晚餐桌，畫成了兩張圖。');
         const S = x.spot;
         const log = await g.game('neighbor-spot', Object.assign({}, S, { diffs: ag(g, S.diffs) }));
         const a = await g.choose({ who: BV, key: 'spotAfter', prompt: `找到${num(log.length)}個不一樣！你覺得，有哪一個是錯的嗎？`, opts: opt(ag(g, x.spotAfter)) });
-        if (a.v === 'odd') await g.say(BV, '沒看過的東西，常常會覺得怪怪的。怪怪的，不一定就是錯的。我們可以先好奇。');
+        if (a.v === 'odd') await g.say(BV, '沒看過的東西，常常會覺得怪怪的。怪怪的，不一定就是錯的。');
         else if (a.v === 'ask') await g.say(BV, '先問為什麼，再決定。這樣想事情，很穩。');
         else await g.say(BV, '只是習慣不一樣。不一樣的地方，也可以很好玩。');
-        const t = await g.choose({ prompt: '你最想試試哪一個吃法？', opts: opt(x.tryOne) });
-        await g.say(BV, '下次來鄰居島，就試試看吧！');
-        g.note(`兩張餐桌找不同：我找到 ${log.length} 個不一樣（${log.join('、')}）。${a.l}。我最想試試：${t.l}。`);
+        g.note(`兩張餐桌找不同：我找到 ${log.length} 個不一樣（${log.join('、')}）。${a.l}。`);
         await g.sticker('neighbor-spot');
       }
     },
@@ -651,11 +577,9 @@ window.ISLANDS.neighbor = {
         g.enter(HP, { x: 175, from: 'left' });
         g.enter(BV, { x: 300, foot: 236, from: 'right' });
         g.enter(CR, { x: 450, from: 'right', flip: true });
-        await g.narr('波波和細細，一起把橋上的牌子拿下來了。');
         await g.say(BV, '兩個村子要和好了！大家要在我的橋上，一起吃晚餐！');
         g.emote(BV, 'sweat');
-        await g.say(BV, '可是……兩個村子的吃法，剛好相反。');
-        await g.say(BV, '這題沒有標準答案。');
+        await g.say(BV, '可是……兩個村子的吃法，剛好相反。這題沒有標準答案。');
         const f = await g.choose({ who: BV, key: 'feast', prompt: '你覺得，橋上的晚餐要怎麼吃？', opts: opt(ag(g, x.feast)), other: { l: '我有別的辦法……', ph: '我覺得……' } });
         g.mem.feast = f.l;
         await g.say(BV, (x.feast.find(o => o.v === f.v) || {}).say || '好主意。我們就這樣試試看！');
@@ -666,13 +590,10 @@ window.ISLANDS.neighbor = {
         g.enter('kuai', { x: 180, from: 'left' });
         g.enter(HP, { x: 330, foot: 236, from: 'right', pose: { happy: true } });
         g.enter(CR, { x: 470, from: 'right', flip: true });
-        await g.narr('晚上，橋上掛滿了燈。兩個村子的人，坐在同一張長桌子旁。');
         g.fx('gulp'); g.scribble('try', '呼……嚕？', 400, 70, 5);
-        await g.narr('細細試著吸了一口麵：「呼……嚕？」大家都笑了，她也笑了。');
+        await g.say(CR, '呼……嚕？', { note: '試著吸一口麵' });
         g.unprop('try');
         g.hop('kuai');
-        await g.say('kuai', '我也試試安安靜靜地吃！……………………', { note: '憋氣' });
-        await g.say('kuai', '噗哈！我做不到啦！小橡，你幫我安靜！');
 
         await g.narr('吃完了。呼嚕村的人，把剩菜嘩啦嘩啦倒進小河。');
         g.fx('whoosh');
@@ -684,7 +605,6 @@ window.ISLANDS.neighbor = {
         g.enter('kid', { x: 90, from: 'left' });
         g.enter(CR, { x: 440, from: 'right', flip: true, pose: { sad: true } });
         g.prop('fish', g.A.neighborFish(true), { x: 260, y: 236, w: 80, cls: 'pop' });
-        await g.narr('小河往下流，流到了悄悄村。');
         await g.say(CR, '我們村的人，每天都喝小河的水。最近，水好臭。小魚也肚子痛。');
         g.enter('kuai', { x: 190, from: 'left' });
         g.emote('kuai', '?');
@@ -692,7 +612,6 @@ window.ISLANDS.neighbor = {
         // 第一次出現「尊重」：快快用孩子的話說
         await g.say('kuai', '尊重，就是不笑它，也不叫它改！');
         g.enter('man', { x: 330, foot: 250, from: 'right' });
-        await g.say('man', '……我在想……尊重……是不是……什麼都要……說好。');
         const R = x.river;
         const rv = await g.choose({ key: 'river', prompt: '把剩菜倒進小河，你覺得也要尊重嗎？', opts: opt(ag(g, R.opts)), other: { l: '我自己說……', ph: '我覺得……' } });
         const ro = R.opts.find(o => o.v === rv.v);
@@ -702,8 +621,6 @@ window.ISLANDS.neighbor = {
           // 先讓孩子回答慢慢的問題，再接回剛剛的選擇，最後才問要不要改
           const ra = await g.choose({ who: 'man', prompt: ro.ask, opts: ro.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
           g.note(`慢慢問我：「${ro.ask}」我說：${ra.l}。`);
-          await g.say('man', `……你說：「${ra.l}」。……嗯，我懂了。`);
-          await g.say('man', `……我們……回到剛剛的小河。……你剛剛說：「${rv.l}」。`);
           // 這裡不再問一次：問句只放在下一個畫面的題目框，而且跟上一句用同樣的說法
           await g.say('man', g.young ? '……想了……剛剛的問題……可以不改……也可以改。……兩個……都可以。'
             : '……想了……剛剛的問題……可以守住……也可以改。……只要……說得出為什麼。');
@@ -720,7 +637,6 @@ window.ISLANDS.neighbor = {
         g.enter('kid', { x: 80, from: 'left' });
         g.enter(HP, { x: 330, foot: 236, from: 'right', pose: { sad: true } });
         g.enter(BV, { x: 470, from: 'right', flip: true });
-        await g.narr('小問回到橋上。波波聽說了小河的事，低著頭。');
         await g.say(HP, '我們……我們不知道，會這樣。', { note: '好小聲' });
         const tl = await g.choose({ key: 'tell', prompt: '你想怎麼跟呼嚕村的人說？', opts: opt(R.tell), other: { l: '我自己說……', ph: '我想說……' } });
         await g.say(BV, (R.tell.find(o => o.v === tl.v) || {}).say || '嗯，你想好了要怎麼說。說事情，不罵人，他們就聽得進去。');
@@ -729,20 +645,15 @@ window.ISLANDS.neighbor = {
         g.pose(HP, { happy: true }); g.emote(HP, 'heart');
         if (id.v === 'basin') g.prop('basin', g.A.neighborBasin(), { x: 190, y: 200, w: 96, cls: 'pop' });
         await g.say(HP, '好！我們還是請魚吃飯，可是不倒進河裡了！');
-        await g.say(BV, tl.v === 'wrong' ? '你一開始說得很急。後來，你陪波波一起想辦法了。' : '你沒有笑波波，也沒有罵他。你還幫他想辦法。');
 
         let hush = null;
         if (!g.young) {
           g.enter(CR, { x: 200, from: 'left' });
-          await g.narr('晚餐的時候，細細一直摸著肚子，可是一句話都沒說。');
           await g.say(CR, '其實，我剛剛肚子好痛。可是我們村的規矩是：吃飯的時候，小孩不可以開口。', { note: '小小聲' });
-          await g.say(BV, '這個規矩，沒有弄髒誰的水。它只管悄悄村自己的人。');
-          await g.say(BV, '這題很難，大人也常常想不清楚，沒有標準答案。');
+          await g.say(BV, '這個規矩，沒有弄髒誰的水，只管悄悄村自己的人。這題沒有標準答案。');
           hush = await g.choose({ key: 'hush', prompt: '你覺得，別的村子的人，可以對這個規矩說些什麼嗎？', opts: opt(x.hush), other: { l: '我自己說……', ph: '我覺得……' } });
           const hs = x.hush.find(o => o.v === hush.v);
           await g.say(BV, hs ? hs.say : '嗯，你有自己的想法。');
-          g.enter('man', { x: 400, foot: 250, from: 'right' });
-          await g.say('man', '……安靜……很好。……可是……痛的時候……要能說。');
           await g.say(CR, '下次肚子痛，我會小小聲地說。小小聲，也算安靜吧？', { note: '笑了' });
         }
         g.note(`我跟呼嚕村說：${tl.l}。吃不完的菜，我的辦法是：${id.l}。${hush ? `悄悄村「小孩不可以開口」的規矩：${hush.l}。` : ''}`);
@@ -756,8 +667,6 @@ window.ISLANDS.neighbor = {
         g.scene('neighbor-bridge', 2);
         g.enter('kid', { x: 100, from: 'left' });
         g.enter(BV, { x: 300, foot: 236, from: 'right' });
-        await g.say(BV, '大家都在問我：什麼習慣可以尊重？什麼習慣要說「不行」？');
-        await g.say(BV, '我們來分分看。');
         const F = x.fence;
         const data = Object.assign({}, F, { cards: ag(g, F.cards), bins: g.young ? { ok: F.bins.ok, stop: F.bins.stop } : F.bins });
         const log = await g.game('neighbor-fence', data);
@@ -777,7 +686,6 @@ window.ISLANDS.neighbor = {
         g.scene('neighbor-feast', 3);
         g.enter('kid', { x: 80, from: 'left' });
         g.enter('kuai', { x: 240, from: 'right' });
-        await g.narr('晚餐結束了。橋上的燈，一盞一盞亮著。快快還有話想說。');
         g.emote('kuai', '!');
         await g.say('kuai', b.kuai1);
         await g.choose({ prompt: b.guessAsk, opts: b.guesses, other: { l: '我自己猜……' } });
@@ -802,7 +710,6 @@ window.ISLANDS.neighbor = {
         g.clearCast();
         g.scene('neighbor-bridge', 3);
         g.enter(BV, { x: 440, foot: 236, from: 'right', flip: true });
-        await g.say(BV, '教我蓋橋的老師傅，送過我一張卡片。給你看。');
         await g.game('philo', x.philo);
         // 卡片背面和這一題，用同一句問句
         const p = await g.choose({ who: BV, prompt: x.philo.back, opts: opt(x.philo.opts) });
@@ -810,14 +717,10 @@ window.ISLANDS.neighbor = {
         const chg = await g.choose({ prompt: '從那時候到現在，你的想法有變嗎？', opts: ['沒有變', '變了一點', '變很多'] });
         let where = '';
         if (!g.young && chg.v !== '沒有變') where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });
-        await g.say(BV, '沒變，或變了，都很好。');
         g.note(`哲學家卡片「${x.philo.name}」：${p.l}。我的想法${chg.l}${where ? `：${where}` : ''}。`);
 
         g.enter(HP, { x: 150, from: 'left', pose: { happy: true } });
         g.enter(CR, { x: 280, from: 'left' });
-        await g.narr('阿橋在橋的正中間，放了一個「問題信箱」。兩個村子的人，都可以來投。');
-        await g.say(HP, '我投的問題，會寫得很大聲！', { note: '笑' });
-        await g.say(CR, '我的，會寫得很小聲。', { note: '也笑了' });
         await g.narr('留下一個你自己想問的問題。');
         const q = await g.game('blocks', x.myq);
         g.question(q);
