@@ -307,9 +307,10 @@ window.ISLANDS.fork = {
         await g.narr('走沒多遠，就遇到第一個岔路口。路口站著一位路牌爺爺。');
         g.hop('fork-sign');
         await g.say('fork-sign', '歡迎歡迎。我只會做一件事：指路。');
-        g.scribble('l', '← 搖搖橋', 30, 120, -4);
+        // 路名寫在天空那一層，比所有角色的頭都高；手機上字會相對變大，放低會被小問擋住
+        g.scribble('l', '← 搖搖橋', 20, 14, -4);
         await g.say('fork-sign', '左邊是搖搖橋。走得快，可是橋會晃。');
-        g.scribble('r', '花花路 →', 450, 130, 4);
+        g.scribble('r', '花花路 →', 350, 20, 4);
         await g.say('fork-sign', '右邊是花花路。比較遠，可是很平，路邊都是花。');
         g.emote('kuai', 'sweat');
         await g.say('kuai', '我知道！……呃，我不知道。左邊好快，右邊好香……');
@@ -396,7 +397,7 @@ window.ISLANDS.fork = {
       desc: '小遊戲：每天一件小事，選一個你會做的。你常常選的，會開出最多花。',
       async run(g, x) {
         g.scene('fork-garden', 0);
-        g.enter('kid', { x: 96, from: 'left' });
+        g.enter('kid', { x: 250, from: 'left' });
         g.enter('fork-sign', { x: 470, foot: 256 });
         await g.say('fork-sign', '這是腳印花園。在岔路島，你走過的路，會開出花來。');
         await g.say('fork-sign', '你常常走的那條路，花就開得特別多。我們來玩六天……不，先玩幾天看看。');
