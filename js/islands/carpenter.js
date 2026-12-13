@@ -8,6 +8,11 @@ window.ISLANDS = window.ISLANDS || {};
 (() => {
 const BV = 'carpenter-beaver', MG = 'carpenter-magpie';
 const ag = (g, a) => a.filter(o => !(o && o.old) || !g.young);
+// 選項旁邊的小圖示（emoji）：唸的時候不會唸到它
+const em = e => `<span class="ic carpenter-emo" aria-hidden="true">${e}</span>`;
+const op = o => ({ v: o.v, l: o.l, icon: o.e ? em(o.e) : undefined });
+// 一句一句說，長的話拆成好幾個泡泡
+const says = async (g, who, list, o) => { let first = true; for (const t of [].concat(list || [])) { await g.say(who, t, first ? o : undefined); first = false; } };
 
 window.ISLANDS.carpenter = {
   id: 'carpenter',
@@ -46,21 +51,22 @@ window.ISLANDS.carpenter = {
       ] }
     ]
   },
-  // 刨刨師傅追問理由（10–13 歲多問一句 more）
+  // 刨刨師傅追問理由（pre 是問之前先說的話；10–13 歲多問一句 more）
   followups: {
-    need: { ask: '如果冬天過了，船槳已經夠了呢？那時候，我要做什麼？', ans: ['再做好玩的小東西', '繼續做船槳，留著明年用', '先休息一下'], more: '一樣東西有沒有用，會不會跟著季節變？' },
-    useful: { ask: '那快快的小橡呢？小橡不能吃，也不能用。小橡就不重要嗎？', kuai: '小橡很重要！……咦？', ans: ['小橡很重要', '小橡不重要', '對快快來說很重要'], more: '「有用」和「重要」，是一樣的意思嗎？' },
+    need: { ask: '冬天過了，船槳也夠了。那我要做什麼？', ans: ['再做好玩的小東西', '繼續做船槳，留著明年用', '先休息一下'], more: '一樣東西有沒有用，會不會跟著季節變？' },
+    useful: { pre: ['快快一直帶著一顆橡實，叫「小橡」。', '小橡不能吃，也不能用。'], ask: '那小橡就不重要嗎？', kuai: '小橡很重要！……咦？', ans: ['小橡很重要', '小橡不重要', '對快快來說很重要'], more: '「有用」和「重要」，是一樣的意思嗎？' },
     skill: { ask: '可是，如果我做船槳，做到一點都不開心了呢？', ans: ['那就換做喜歡的東西', '還是要做，因為大家需要', '船槳和喜歡的，各做一點'], more: '大家需要的，和我想做的，要先顧哪一個？' },
     like: { ask: '如果有一天，大家都不喜歡了呢？', ans: ['那就不用做了', '刨刨師傅自己喜歡，還是可以做', '換做大家喜歡的東西'], more: '沒有人喜歡的東西，就變得不重要了嗎？' },
-    love: { ask: '可是，如果每個人都只做自己最想做的事，冬天的船槳，誰來做？', ans: ['喜歡做船槳的人來做', '大家輪流做', '可能就沒有人做了'], more: '想做的事和需要做的事，要怎麼排？' },
+    love: { pre: ['如果每個人，都只做自己想做的事……'], ask: '那冬天的船槳，誰來做？', ans: ['喜歡做船槳的人來做', '大家輪流做', '可能就沒有人做了'], more: '想做的事和需要做的事，要怎麼排？' },
     maybe: { ask: '「可能很重要」……你想得到，它哪裡重要嗎？', ans: ['它讓大家開心', '它讓人想起重要的事', '我還說不出來'], more: '一樣東西，一定要有用，才算重要嗎？' },
-    happy: { ask: '兩種都做，我晚上就要做到很晚。很累很累的時候，要先放下哪一種？', ans: ['先放下沒用的小東西', '先放下船槳', '兩個都放下，先睡覺'], more: '真的能讓每個人都開心嗎？' },
-    first: { ask: '如果船槳做完，已經沒有剩下的時間了呢？', ans: ['那就不做喜歡的了', '每天留一點點時間給喜歡的', '請別人幫忙做船槳'], more: '喜歡的事，一定要等「有空」才能做嗎？' },
+    happy: { pre: ['兩種都做，我就要做到很晚。'], ask: '很累的時候，要先放下哪一種？', ans: ['先放下沒用的小東西', '先放下船槳', '兩個都放下，先睡覺'], more: '真的能讓每個人都開心嗎？' },
+    first: { ask: '如果做完船槳，就沒有時間了呢？', ans: ['那就不做喜歡的了', '每天留一點點時間給喜歡的', '請別人幫忙做船槳'], more: '喜歡的事，一定要等「有空」才能做嗎？' },
     other: { ask: '我來想一個例外……如果明天就有大風暴，大家今天就需要船槳呢？', ans: ['那今天先做船槳', '還是做我想做的', '大家一起趕快做'], more: '很急的事，和很重要的事，是一樣的嗎？' }
   },
   // 第一關：問刨刨師傅要怎麼做時，用比較口語的說法
   doLabel: { oar: '改做船槳', keep: '繼續做沒用的小東西', both: '兩種都做' },
-  stayWhy: ['因為刨刨師傅說的情況，跟我想的不一樣', '因為就算這樣，我還是覺得我的理由有道理', '我說不太出來，可是我還是這樣覺得'],
+  stayWhy: ['因為我還是覺得，我想得對', '因為刨刨師傅說的事，不太會發生', '我說不出來，可是我還是這樣想'],
+  // 改想法之後「是什麼讓你想改」只問 10–13 歲（7–9 歲少答一題）
   changeWhy: ['因為刨刨師傅的問題，讓我想到別的情況', '因為我本來就沒有很確定', '因為我想到了別人的心情'],
 
 
@@ -68,33 +74,36 @@ window.ISLANDS.carpenter = {
   useful: {
     cases: ['一把椅子', '一首歌', '路邊的一顆石頭', '刨刨師傅的木頭小鳥', '一場大雨', '發呆五分鐘'],
     youngCases: [0, 1, 2, 3],
+    // counter 是阿算的反問，一句一個泡泡
     rules: [
-      { id: 'work', label: '能拿來做事，就算有用', counter: '一首歌，不能拿來做事。可是快快心情不好的時候，聽一首歌就好多了。歌沒有用嗎？' },
-      { id: 'happy', label: '能讓人開心，就算有用', counter: '生病吃的藥，苦苦的，一點都不開心。藥沒有用嗎？' },
+      { id: 'work', label: '能拿來做事，就算有用', counter: ['一首歌，不能拿來做事。', '可是快快難過的時候，聽一首歌，就好多了。', '那歌沒有用嗎？'] },
+      { id: 'happy', label: '能讓人開心，就算有用', counter: ['生病吃的藥，苦苦的。', '吃藥，一點都不開心。', '那藥沒有用嗎？'] },
       { id: 'money', label: '能換到錢，就算有用', counter: '快快的小橡，一塊錢都換不到，可是快快每天都帶著它。小橡沒有用嗎？', old: true }
     ],
     otherCounter: '如果一樣東西，對你有用，對我沒用呢？那它算有用，還是沒用？',
     stoneAsk: [
-      { v: 'yes', l: '有用，因為螞蟻需要它' },
-      { v: 'no', l: '沒用，因為它對我們沒有用' },
-      { v: 'who', l: '要看對誰，因為螞蟻和我們需要的不一樣' },
+      { v: 'yes', l: '有用，因為螞蟻需要它', e: '🐜' },
+      { v: 'no', l: '沒用，因為它對我們沒有用', e: '🚫' },
+      { v: 'who', l: '要看對誰，因為螞蟻和我們需要的不一樣', e: '🤔' },
       { v: 'when', l: '要看什麼時候，因為下雨天它才是屋頂', old: true }
     ],
     ruleStance: [
-      { v: 'keep', l: '守住規則，因為它還是說得通' },
-      { v: 'edit', l: '改一改規則，因為我想到例外了' },
-      { v: 'who', l: '在規則後面加一句：要看對誰' }
-    ]
+      { v: 'keep', l: '不改，因為這句話還是對的', e: '👍' },
+      { v: 'edit', l: '改一改，因為我想到不一樣的例子', e: '✏️' },
+      { v: 'who', l: '加一句：「要看對誰」', e: '➕' }
+    ],
+    // 7–9 歲改句子：用點的，不用打字
+    newRules: ['有人需要它，就算有用', '能做事或讓人開心，就算有用', '不管對誰有用，都算有用']
   },
 
   // 小遊戲：換個用法
   reuse: {
     host: BV,
-    intro: '一樣東西沒用了，換個用法想想看，說不定就有用了。',
+    intro: '東西壞了先別丟。想想看，還能拿來做什麼！',
     demoTip: '刨刨師傅先做一次給你看。',
-    demo: { k: 'bucket', name: '破了洞的水桶', use: '花盆', say: ['我先示範一次。這個水桶破了一個洞，裝不了水。', '可是拿來種花，剛剛好！多的水，會從洞裡流出去。'] },
+    demo: { k: 'bucket', name: '破了洞的水桶', use: '花盆', say: ['我先做一次。這個水桶破了洞，裝不了水。', '可是拿來種花，剛剛好！多的水，會從洞流出去。'] },
     go: '換我試試 →',
-    turn: '換你了。這題沒有標準答案，哪個用法你最喜歡，就選哪個。第一個：',
+    turn: '換你了。沒有標準答案，選你最喜歡的。第一個：',
     ask: '你想把它變成什麼？',
     items: [
       { k: 'oar', name: '斷掉的船槳', uses: ['鞦韆的座位', '門口的招牌'], more: ['書架的一層'],
@@ -112,33 +121,35 @@ window.ISLANDS.carpenter = {
     quips: ['好主意。', '真的耶。', '我怎麼沒想到？'],
     allDone: '阿算的「沒用堆」，變成寶物堆了！',
     allDoneCard: '沒用堆，變成寶物堆了！',
+    afterAsk: '你覺得，東西為什麼會「沒用」？',
     after: [
-      { v: 'thing', l: '是東西的問題，因為壞掉就是壞掉了' },
-      { v: 'us', l: '是我們還沒想到用法，因為換個用法就有用了' },
-      { v: 'both', l: '兩種都有可能，因為有些東西真的修不好' }
+      { v: 'thing', l: '因為它壞掉了，壞掉就是壞掉了', e: '💔' },
+      { v: 'us', l: '因為我們還沒想到，可以怎麼用', e: '💡' },
+      { v: 'both', l: '兩種都有，因為有些真的修不好', e: '🤔' }
     ]
   },
 
   // 小遊戲：有用機（想像一座只留下有用東西的島）
   machine: {
     host: MG,
-    intro: '島上有這些東西。點一下，就收進有用機；再點一下，就放回島上。',
+    intro: '點一下，收進機器。再點一下，放回島上。',
     demo: 'flower',
-    demoSay: '我先示範：路邊的花，不能吃，也不能用，收進去！……咦，蜜蜂繞了三圈，找不到地方停。',
-    turn: '換你。你覺得哪些沒有用，就點它。想放回來，再點一次。好了，就按「這樣就好」。',
+    demoSay: '我先收走路邊的花。……咦，蜜蜂沒地方停了。',
+    turn: '換你。哪個沒用，就點它。好了，按「這樣就好」。',
     things: [
       { k: 'flower', name: '路邊的花', gone: '蜜蜂繞了三圈，找不到地方停。', back: '花回來了，蜜蜂也回來了。' },
       { k: 'joke', name: '快快的笑話', gone: '快快講完笑話，沒有人笑。他自己也笑不出來。', back: '快快又在講笑話了。大家笑得東倒西歪。' },
-      { k: 'candle', name: '生日蠟燭', gone: '生日蛋糕上沒有蠟燭，大家不知道什麼時候要許願。', back: '蠟燭點起來了。快許願！' },
+      { k: 'candle', name: '生日蠟燭', gone: '蛋糕上沒有蠟燭，大家不知道什麼時候許願。', back: '蠟燭點起來了。快許願！' },
       { k: 'bird', name: '木頭小鳥', gone: '……咦？我的口袋，突然變得空空的。', back: '……口袋又暖暖的了。' },
       { k: 'rainbow', name: '雨後的彩虹', gone: '雨停了，天空灰灰的。大家抬頭看了一下，又低下頭。', back: '彩虹回來了。有人停下來，指給旁邊的人看。', old: true },
       { k: 'story', name: '睡前故事', gone: '晚上，小問躺在床上，眼睛一直睜著，睡不著。', back: '「從前從前……」小問一下就睡著了。', old: true }
     ],
     fin: '這樣就好 →',
+    askQ: '只剩下有用東西的島，你想住嗎？',
     ask: [
-      { v: 'yes', l: '想住，因為東西都很好用' },
-      { v: 'no', l: '不想住，因為會變得很無聊' },
-      { v: 'some', l: '要看情況，因為有些沒用的東西我也不需要' }
+      { v: 'yes', l: '想住，因為東西都很好用', e: '😊' },
+      { v: 'no', l: '不想住，因為會變得很無聊', e: '😕' },
+      { v: 'some', l: '一半一半，因為有些沒用的東西，我也不要', e: '🤔' }
     ]
   },
 
@@ -146,52 +157,55 @@ window.ISLANDS.carpenter = {
   steel: {
     find: [
       { v: 'prepare', l: '冬天要先準備，因為去年真的有船回不了家' },
-      { v: 'rescue', l: '有用的東西可以救急，因為槳斷了就回不了家' },
+      { v: 'rescue', l: '船槳很重要，因為槳斷了就回不了家' },
       { v: 'care', l: '她要替全島的人想，因為大家都靠市集過冬', old: true }
     ],
     agree: [
-      { v: 'yes', l: '同意，因為能救急的東西最重要' },
-      { v: 'no', l: '不同意，因為沒用的東西也讓大家開心' },
-      { v: 'half', l: '同意一半，因為要看是什麼時候' }
+      { v: 'yes', l: '同意，因為能幫忙的東西最重要', e: '👍' },
+      { v: 'no', l: '不同意，因為沒用的東西也讓大家開心', e: '👎' },
+      { v: 'half', l: '同意一半，因為要看是什麼時候', e: '🤔' }
     ]
   },
 
-  // 第三關：刨刨的選擇（看第一關選了什麼）
+  // 第三關：刨刨的選擇（看第一關選了什麼）。say 是小問心裡想的話，q 是題目
   endings: {
     oar: {
-      q: '船槳很有用，可是大家好像沒那麼開心了。你覺得，刨刨做的事，變得更重要了嗎？',
+      say: ['船槳很有用。', '可是，大家好像沒那麼開心了。'],
+      q: '你覺得，刨刨做的事，變得更重要了嗎？',
       opts: [{ v: 'more', l: '更重要了，因為冬天大家需要船槳' }, { v: 'less', l: '沒有更重要，因為大家開心也很重要' }, { v: 'idk', l: '我還說不出來，因為兩邊都有道理' }]
     },
     keep: {
-      q: '可是，如果那天晚上沒有風暴，盒子就一直只是在唱歌。你覺得，它還重要嗎？',
-      opts: [{ v: 'yes', l: '重要，因為它唱歌，大家聽了很開心' }, { v: 'no', l: '不重要，因為它沒有派上用場' }, { v: 'who', l: '要看對誰，因為有的人很喜歡它' }]
+      say: ['盒子救了全島的船。', '可是，如果那天晚上沒有風暴呢？'],
+      q: '如果盒子只會唱歌，它還重要嗎？',
+      opts: [{ v: 'yes', l: '重要，因為它唱歌，大家聽了很開心' }, { v: 'no', l: '不重要，因為它沒有幫上忙' }, { v: 'who', l: '要看對誰，因為有的人很喜歡它' }]
     },
     both: {
-      q: '一天的時間只有這麼多。你覺得，有用的事和喜歡的事，要怎麼分？',
+      say: ['刨刨師傅累壞了。', '一天的時間，只有這麼多。'],
+      q: '有用的事和喜歡的事，你覺得要怎麼分？',
       opts: [{ v: 'useful', l: '先做有用的，因為大家在等' }, { v: 'like', l: '先做喜歡的，因為做了才有力氣' }, { v: 'half', l: '一半一半，因為兩個都要' }]
     }
   },
   ifyou: [
-    { v: 'only', l: '只讓有用的攤位擺，因為冬天要先準備' },
-    { v: 'all', l: '什麼攤位都可以擺，因為大家需要的東西不一樣' },
-    { v: 'corner', l: '留一個角落給沒用的東西，因為兩種都需要' }
+    { v: 'only', l: '只能賣有用的，因為冬天要先準備', e: '🛶' },
+    { v: 'all', l: '什麼都可以賣，因為大家要的不一樣', e: '🎪' },
+    { v: 'corner', l: '留一個角落給沒用的，因為兩種都需要', e: '🧸' }
   ],
   kinds: [
-    { v: 'thanks', l: '謝謝妳說出來', say: '……謝謝。說出來，好像輕鬆多了。' },
-    { v: 'me', l: '我也有一個捨不得丟的東西', say: '真的嗎？原來不是只有我……' },
-    { v: 'same', l: '原來妳也覺得它很重要', say: '……嗯。我一直不敢承認。', old: true }
+    { v: 'thanks', l: '謝謝妳說出來', say: '……謝謝。說出來，好像輕鬆多了。', e: '🙏' },
+    { v: 'me', l: '我也有一個捨不得丟的東西', say: '真的嗎？原來不是只有我……', e: '🎁' },
+    { v: 'same', l: '原來妳也覺得它很重要', say: '……嗯。我一直不敢承認。', old: true, e: '💛' }
   ],
 
-  // 第四關：四拍討論
+  // 第四關：四拍討論（陣列是好幾個泡泡）
   fourbeat: {
-    kuai1: '我知道！沒有用的東西，就是不重要！像松果，可以吃，才重要！',
+    kuai1: ['我知道！沒有用的東西，就不重要！', '像松果可以吃，才重要！'],
     man0: '……那……小橡呢？',
     kuaiHug: '小橡……不能吃。',
     guessAsk: '猜猜看，快快為什麼一直帶著小橡？',
     guesses: ['因為小橡是他的好朋友', '因為他捨不得'],
-    kuai2: '……小橡，是我第一次自己找到的橡實。吃掉了，那一天就不見了。',
-    man1: '……有用的東西……很重要。……可是……重要的東西……不一定……有用。',
-    agreeAsk: '你同意誰的哪一部分？可以兩邊都點。',
+    kuai2: ['……小橡，是我第一次自己找到的橡實。', '吃掉了，就沒有東西讓我想起那一天了。'],
+    man1: ['……有用的東西……很重要。', '……可是……重要的東西……不一定……有用。'],
+    agreeAsk: '你同意誰說的？可以兩個都點。',
     agrees: [
       { who: '快快', t: '有用的東西很重要' },
       { who: '慢慢', t: '重要的東西，不一定有用' },
@@ -203,10 +217,10 @@ window.ISLANDS.carpenter = {
   philo: {
     name: '莊子',
     host: BV,
-    front: '兩千多年前，中國有一位哲學家叫莊子。他說，大家都知道有用的東西有什麼用，卻很少人知道「沒有用」的用處。他講過一棵大樹：木頭彎彎曲曲，做不成桌子，也做不成船，所以沒有人砍它。它就一直長，長得又高又大，讓很多人在樹下乘涼。',
+    front: '兩千多年前，中國有一位哲學家，叫莊子。他講過一棵大樹。這棵樹的木頭彎彎曲曲，做不成桌子，也做不成船。所以，沒有人砍它。它一直長，長得又高又大。很多人都在樹下乘涼。莊子說：「沒有用」，也有它的用處。',
     older: '他還說過：你覺得一樣東西沒用，也許是因為你只想到一種用法。',
     back: '你同意他嗎？',
-    opts: [{ v: 'yes', l: '同意，因為沒用的東西也有它的好' }, { v: 'no', l: '不同意，因為有用的東西還是比較重要' }, { v: 'part', l: '同意一部分，因為要看是什麼東西' }]
+    opts: [{ v: 'yes', l: '同意，因為沒用的東西也有它的好', e: '👍' }, { v: 'no', l: '不同意，因為有用的東西還是比較重要', e: '👎' }, { v: 'part', l: '同意一部分，因為要看是什麼東西', e: '🤔' }]
   },
 
   // 6. 帶回家的問題
@@ -244,9 +258,9 @@ window.ISLANDS.carpenter = {
       '我自己': ['為什麼有時候我會覺得自己沒用？', '如果我沒有幫上忙，我還重要嗎？', '我怎麼知道別人需要我？', '只是陪在旁邊，算不算有用？']
     },
     letters: [
-      '我把你的問題送到木匠島。刨刨師傅想了好幾天，請我回你一個問題：你有沒有一樣東西，沒什麼用，可是你怎麼樣都捨不得丟？',
-      '阿算讀了你的問題，拿尺量了三次，還是量不出答案。她想問你：今天你做的事裡面，哪一件最「沒用」，卻讓你最開心？',
-      '快快抱著小橡，看了你的問題好久。他想問你：如果有一天，你覺得自己沒有幫上忙，你還是重要的人嗎？'
+      '我把你的問題送到木匠島了。刨刨師傅想了好幾天。他想問你：你有沒有一樣東西，沒什麼用，可是好捨不得丟？',
+      '阿算讀了你的問題。她拿尺量了三次，還是量不出答案。她想問你：今天你做的事，哪一件最「沒用」，卻最開心？',
+      '快快抱著小橡，看了你的問題好久。他想問你：如果你沒有幫上忙，你還是重要的人嗎？'
     ]
   },
 
@@ -255,19 +269,21 @@ window.ISLANDS.carpenter = {
   levels: [
     {
       id: 'market', main: true, no: 1, name: '沒用的攤位', mins: 5, pos: [160, 420], stickers: ['carpenter-look', 'reason', 'hold', 'change'],
-      desc: '有用市集裡，最多人排隊的攤位，賣的全是「沒用」的東西。冬天快到了，刨刨師傅要你幫他想一想。',
+      desc: '最多人排隊的攤位，賣的全是「沒用」的東西。刨刨師傅想請你幫忙。',
       async run(g, x) {
         g.scene('carpenter-market', 0);
-        await g.narr('歡迎來到木匠島。每個月的第一天，島上都有「有用市集」。');
+        await g.narr('歡迎來到木匠島！');
+        await g.narr('島上每個月都有一個市集，叫「有用市集」。');
         g.enter(MG, { x: 330, from: 'right' });
         await g.say(MG, '一、二、三！船槳，有用！水桶，有用！', { note: '拿著尺，一攤一攤量' });
-        await g.say(MG, '我是阿算，市集的管理員。這裡的規矩是：只賣有用的東西。');
+        await g.say(MG, '我是阿算，我管這個市集。這裡只能賣有用的東西。');
+        await g.say(MG, '有用，就是可以拿來做事。像船槳，可以划船。');
         g.enter('kid', { x: 90, from: 'left' });
         g.enter('kuai', { x: 200, from: 'left' });
         g.emote('kuai', '!');
-        await g.say('kuai', '我知道！排隊最多人的攤位，一定是最有用的！');
+        await g.say('kuai', '我知道！排最多人的攤位，一定最有用！');
         g.gulls();
-        await g.narr('可是，排最多人的，是右邊那一攤：河狸刨刨師傅的攤位。');
+        await g.narr('可是排最多人的，是河狸刨刨師傅的攤位。');
         g.emote(MG, 'sweat');
         await g.say(MG, '就是那一攤……刨刨做的東西，全都沒有用。', { note: '嘆一口氣' });
         g.leave(MG); g.leave('kuai');
@@ -280,13 +296,13 @@ window.ISLANDS.carpenter = {
             { id: 'chair', x: 342, y: 136, w: 62, h: 60, label: '小小的椅子', on: async () => {
               found++; g.emote('kid', '!');
               await g.show(g.A.carpenterChair(), '一把小小的椅子。');
-              await g.narr('一把小小的椅子，只有一顆草莓那麼高。人坐不下。');
-              await g.say(BV, '是做給瓢蟲坐的。……不過，瓢蟲還沒來坐過。');
+              await g.narr('它只有一顆草莓那麼高。人坐不下。');
+              await g.say(BV, '這是給瓢蟲坐的。可是，瓢蟲還沒來坐過。');
             } },
             { id: 'box', x: 412, y: 132, w: 64, h: 62, label: '有洞的木盒子', on: async () => {
               found++; g.fx('whoosh');
               await g.show(g.A.carpenterBox(), '一個有洞的木盒子。');
-              await g.narr('一個木頭盒子，上面有三個洞。風一吹，它就「嗚嗚」地唱歌。');
+              await g.narr('盒子上有三個洞。風一吹，它就「嗚嗚」地唱歌。');
               await g.say(BV, '它只會唱歌。風大，就唱大聲一點。');
             } },
             { id: 'bird', x: 486, y: 136, w: 64, h: 60, label: '木頭小鳥', on: async () => {
@@ -299,15 +315,17 @@ window.ISLANDS.carpenter = {
         });
         g.pose(BV, {});
         g.emote('kid', '?');
-        await g.say('kid', '這些東西，好像都沒有什麼用。可是，大家都好喜歡。為什麼呢？');
+        await g.say('kid', '這些東西，好像都沒什麼用。');
+        await g.say('kid', '可是大家都好喜歡。為什麼呢？');
         g.note(`我在刨刨師傅的攤位上看了 ${found} 樣東西：給瓢蟲坐的小椅子、會唱歌的盒子、不會飛的木頭小鳥。`);
         await g.sticker('carpenter-look');
 
         g.enter(MG, { x: 470, from: 'right' });
-        await g.say(MG, '刨刨，冬天快到了。島上的船槳不夠，大家出海會有危險。');
-        await g.say(MG, '你是島上最會做木工的。別再做沒用的東西了，改做船槳吧！');
+        await g.say(MG, '刨刨，冬天快到了。船槳不夠，出海會危險。');
+        await g.say(MG, '你最會做木頭東西了。改做船槳吧！');
         g.emote(BV, 'dots');
-        await g.say(BV, '……小問，你幫我想想。這題沒有標準答案，你覺得怎樣，就怎樣說。');
+        await g.say(BV, '……小問，你幫我想想。');
+        await g.say(BV, '這題沒有標準答案。你怎麼想，就怎麼選。');
         const c = await g.choose({
           key: 'choice', prompt: x.think.prompt, big: true,
           opts: x.think.choices.map(o => ({ v: o.id, l: o.label, sub: o.sub, icon: g.A.icons[o.icon] }))
@@ -315,7 +333,7 @@ window.ISLANDS.carpenter = {
         g.mem.choice = c.v;
         const ch = x.think.choices.find(o => o.id === c.v);
         const r = await g.choose({
-          key: 'reason', prompt: '為什麼？選一個最像你想法的。',
+          key: 'reason', prompt: '為什麼這樣選？選一個最像你想的。',
           opts: ag(g, ch.reasons).map(o => ({ v: o.id, l: o.label })),
           other: g.young ? null : { l: '我有別的理由……', ph: '因為……' }
         });
@@ -323,10 +341,16 @@ window.ISLANDS.carpenter = {
         g.note(`刨刨師傅要怎麼做？我選「${ch.label}」：${r.l}。`);
         await g.sticker('reason');
 
-        await g.say(BV, '你說得出理由。我想問你一個問題。');
+        // 「理由」第一次出現，用孩子的話講清楚
+        if (g.young) {
+          await g.say(BV, '你說出了「為什麼」。這就叫「理由」。');
+          await g.say(BV, '我想再問你一個問題。');
+        } else await g.say(BV, '你說得出理由。我想問你一個問題。');
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
+        if (f.kuai) g.enter('kuai', { x: 380, from: 'right' });
+        await says(g, BV, f.pre);
         await g.say(BV, f.ask);
-        if (f.kuai) { g.enter('kuai', { x: 380, from: 'right' }); g.emote('kuai', '!'); await g.say('kuai', f.kuai, { note: '抱緊小橡' }); }
+        if (f.kuai) { g.emote('kuai', '!'); await g.say('kuai', f.kuai, { note: '抱緊小橡' }); }
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         const fa = await g.choose({ who: BV, prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`刨刨師傅問我：「${f.ask}」我說：${fa.l}。`);
@@ -334,23 +358,24 @@ window.ISLANDS.carpenter = {
         if (f.kuai) g.leave('kuai');
         if (!g.young && f.more) await g.say(BV, `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
         // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-        const why = r.v === '__other' ? r.l : r.l.replace(/^[^，]*，/, '');
-        await g.say(BV, `我們回到剛剛的事：我要不要改做船槳。你剛剛選了「${ch.label}」，理由是「${why}」。`);
-        await g.say(BV, g.young ? '想了剛剛那個問題以後，你還是這樣覺得嗎？還是想改一改？兩個都可以喔。'
+        await g.say(BV, '我們回到剛剛的事：我要不要改做船槳？');
+        await g.say(BV, r.v === '__other' ? `你剛剛選了「${ch.label}」，因為「${r.l}」。` : `你剛剛說：「${r.l}」。`);
+        await g.say(BV, g.young ? '你可以不改，也可以改。兩個都可以喔。'
           : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+        const dl = x.doLabel[ch.id];
         const st = await g.choose({
-          key: 'stance', who: BV, prompt: `你還是覺得，刨刨師傅要「${x.doLabel[ch.id]}」嗎？`,
-          opts: [{ v: 'stay', l: `對，我還是覺得要「${x.doLabel[ch.id]}」` }, { v: 'change', l: '我想改一下我的想法' }]
+          key: 'stance', who: BV, prompt: `你還是覺得，刨刨師傅要「${dl}」嗎？`,
+          opts: [{ v: 'stay', l: `不改，還是要「${dl}」`, icon: em('👍') }, { v: 'change', l: '我想改一改', icon: em('🔄') }]
         });
         if (st.v === 'stay') {
-          const w = await g.choose({ prompt: '你為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
-          await g.say(BV, '你想了一下，還是站在這裡，也說得出為什麼。我記住了。');
+          const w = await g.choose({ prompt: '你為什麼不改？', opts: x.stayWhy, other: { l: '我自己說……' } });
+          await g.say(BV, '你想過了，還是不改，也說得出為什麼。我記住了。');
           g.note(`被刨刨師傅追問之後，我守住原本的想法「${ch.label}」：${w.l}。`);
           await g.sticker('hold');
         } else {
           // 先選想法，再選理由；選項不超過三個
           const nc = await g.choose({
-            prompt: '你想改成什麼想法？',
+            prompt: '你想改成哪一個？',
             opts: x.think.choices.map(o => ({ v: o.id, l: o.id === ch.id ? `還是「${x.doLabel[o.id]}」，換一個理由` : `改成「${x.doLabel[o.id]}」` }))
           });
           const ch2 = x.think.choices.find(o => o.id === nc.v);
@@ -360,9 +385,10 @@ window.ISLANDS.carpenter = {
             other: { l: '我有別的理由……', ph: '因為……' }
           });
           g.mem.choice = ch2.id; g.mem.reason = nr.l;
-          const w = await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
-          await g.say(BV, '你改了，也說得出為什麼改。這也很不簡單。我記住了。');
-          g.note(`被刨刨師傅追問之後，我改成「${ch2.label}」：${nr.l}。會改是${w.l}。`);
+          // 7–9 歲少答一題：不再問「是什麼讓你想改」
+          const w = g.young ? null : await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
+          await g.say(BV, '你改了想法，也說得出為什麼。這很不簡單喔！');
+          g.note(`被刨刨師傅追問之後，我改成「${ch2.label}」：${nr.l}。${w ? `會改是${w.l}。` : ''}`);
           await g.sticker('change');
         }
         await g.say(BV, '謝謝你。今天晚上，我就照你說的試試看。');
@@ -371,39 +397,42 @@ window.ISLANDS.carpenter = {
     },
     {
       id: 'reuse', bonus: true, name: '換個用法', mins: 3, pos: [316, 404], needs: ['market'], stickers: ['carpenter-newuse'],
-      desc: '小遊戲：阿算的「沒用堆」，冬天要拿去當柴燒。先別急，幫每樣東西想一個新用法！',
+      desc: '小遊戲：阿算要把壞掉的東西燒掉。先別急，幫它們想一個新用法！',
       async run(g, x) {
         g.scene('carpenter-shop', 0);
         g.enter('kid', { x: 90, from: 'left' });
         g.enter(BV, { x: 230, from: 'left' });
         g.enter(MG, { x: 480, from: 'right' });
-        await g.say(MG, '這些是「沒用堆」：破掉的、斷掉的、只剩一隻的。冬天就拿去當柴燒。', { note: '推來一車東西' });
+        await g.say(MG, '這是「沒用堆」。有破的、斷的、只剩一隻的。', { note: '推來一車東西' });
+        await g.say(MG, '冬天一到，就拿去燒掉。');
         await g.say(BV, '等一等。……我們先看看。');
         const R = x.reuse;
         const items = ag(g, R.items).map(it => Object.assign({}, it, { uses: g.young ? it.uses : it.uses.concat(it.more || []) }));
         const log = await g.game('carpenter-reuse', Object.assign({}, R, { items, own: g.young ? null : R.own }));
         g.emote(MG, 'sweat');
         await g.say(MG, '……這些，好像不用燒了。', { note: '把尺收起來' });
-        const a = await g.choose({ who: BV, prompt: '你覺得，一樣東西「沒用」，是東西的問題，還是我們還沒想到用法？', opts: R.after.map(o => ({ v: o.v, l: o.l })) });
+        const a = await g.choose({ who: BV, prompt: R.afterAsk, opts: R.after.map(op) });
         await g.say(BV, '我做了四十年木工，也常常想這一題。');
-        g.note(`換個用法：${log.map(l => `${l.name}變成${l.use}`).join('、')}。一樣東西沒用，我覺得：${a.l}。`);
+        g.note(`換個用法：${log.map(l => `${l.name}變成${l.use}`).join('、')}。東西為什麼會沒用？我覺得：${a.l}。`);
         await g.sticker('carpenter-newuse');
       }
     },
     {
       id: 'scale', main: true, no: 2, name: '算不算有用？', mins: 4, pos: [252, 322], needs: ['market'], stickers: ['stamp', 'carpenter-forwho'],
-      desc: '阿算想把東西一樣一樣蓋章：有用、沒用，還是看情況？然後，掀開路邊的一顆石頭。',
+      desc: '什麼東西有用？什麼東西沒用？還有，路邊的石頭下面，藏著什麼？',
       async run(g, x) {
         const U = x.useful;
         g.scene('carpenter-market', 1);
         g.enter('kid', { x: 100, from: 'left' });
         g.enter(MG, { x: 470, from: 'right' });
-        await g.say(MG, '我想了一整晚：到底什麼東西有用，什麼東西沒用？我們來蓋章吧！');
-        await g.say(MG, '我先示範一張。');
+        await g.say(MG, '我想了一整晚：什麼有用？什麼沒用？');
+        await g.say(MG, '我們來蓋章吧！我先做一張給你看。');
         await g.show(g.A.paper(['一把鋸子', '可以鋸木頭', '→ 蓋「有用」'], { kind: 'notice', title: '示範' }), '一把鋸子，可以鋸木頭，蓋「有用」。');
         const cases = g.young ? U.youngCases.map(i => U.cases[i]) : U.cases;
-        await g.say(MG, `換你。這裡有${'零一二三四五六七八'[cases.length]}張卡，每一張選一個章：有用、沒用，還是看情況。`);
-        await g.say(MG, '這題沒有標準答案。你覺得是哪一個，就蓋哪一個。');
+        await g.say(MG, `換你。這裡有${'零一二三四五六七八'[cases.length]}張卡。`);
+        await g.say(MG, '每張選一個章：有用、沒用、看情況。');
+        await g.say(MG, '「看情況」，就是有時候有用，有時候沒用。');
+        await g.say(MG, '這題沒有標準答案。你覺得是哪個，就蓋哪個。');
         const marks = await g.game('stamp', {
           cases, host: MG, labels: ['有用', '沒用', '看情況'],
           intro: '有用、沒用，還是看情況？選一個章，蓋下去！', fin: '交給阿算 →',
@@ -417,24 +446,33 @@ window.ISLANDS.carpenter = {
           other: g.young ? null : { l: '我自己訂一條規則……', ph: '有用就是……' }
         });
         g.emote(MG, '!');
-        await g.say(MG, rule.v === '__other' ? U.otherCounter : U.rules.find(o => o.id === rule.v).counter);
+        await says(g, MG, rule.v === '__other' ? U.otherCounter : U.rules.find(o => o.id === rule.v).counter);
 
         g.enter(BV, { x: 290, from: 'right' });
         await g.say(BV, '我想給你們看一樣東西。');
         await g.narr('刨刨師傅走到路邊，輕輕掀起一顆石頭。');
         await g.show(g.A.carpenterStone(true), '石頭下面，是螞蟻的家。');
-        await g.narr('石頭下面，是一群螞蟻的家。下雨的時候，石頭就是牠們的屋頂。');
-        await g.say(BV, '這顆石頭，阿算覺得擋路。可是對螞蟻來說，它是屋頂。');
-        const sa = await g.choose({ key: 'stone', who: BV, prompt: '你覺得，這顆石頭有用嗎？', opts: ag(g, U.stoneAsk).map(o => ({ v: o.v, l: o.l })) });
-        await g.say(BV, sa.v === 'who' || sa.v === 'when' ? '原來，「有沒有用」，還要問一句：對誰？什麼時候？' : '你說得出為什麼，就好。我做了四十年木工，還在想這一題。');
-        const rs = await g.choose({ key: 'ruleStance', prompt: `你剛剛的規則是「${rule.l}」。你想怎麼辦？`, opts: U.ruleStance.map(o => ({ v: o.v, l: o.l })) });
+        await g.narr('石頭下面，是螞蟻的家。');
+        await g.say(BV, '阿算覺得，這顆石頭擋路。');
+        await g.say(BV, '可是下雨的時候，它是螞蟻的屋頂。');
+        const sa = await g.choose({ key: 'stone', who: BV, prompt: '你覺得，這顆石頭有用嗎？', opts: ag(g, U.stoneAsk).map(op) });
+        if (sa.v === 'who' || sa.v === 'when') await g.say(BV, sa.v === 'when' ? '原來，有沒有用，還要問：什麼時候？' : '原來，有沒有用，還要問：對誰有用？');
+        else { await g.say(BV, '你說得出為什麼，這樣就很好。'); await g.say(BV, '我做了四十年木工，也還在想這一題。'); }
+        await g.say(BV, `你剛剛說：「${rule.l}」。`);
+        const rs = await g.choose({ key: 'ruleStance', prompt: '看了石頭，你想改改這句話嗎？', opts: U.ruleStance.map(op) });
         let ruleText = rule.l;
         if (rs.v === 'edit') {
-          const t = await g.write({ prompt: '把規則改一改：有用就是……', ph: '有用就是……', sayOut: true });
-          ruleText += t ? ` → 改成：${t}` : '（我用說的改了規則）';
+          if (g.young) {
+            // 7–9 歲：點一句新的，想自己說也可以，按「回去選」就能略過打字
+            const nr = await g.choose({ prompt: '你想改成哪一句？', opts: U.newRules, other: { l: '我想自己說……', ph: '有用就是……' } });
+            ruleText += ` → 改成：${nr.l}`;
+          } else {
+            const t = await g.write({ prompt: '把規則改一改：有用就是……', ph: '有用就是……', sayOut: true });
+            ruleText += t ? ` → 改成：${t}` : '（我用說的改了規則）';
+          }
         }
         if (rs.v === 'who') ruleText += '，可是要看對誰';
-        await g.say(MG, '我的尺，量得出多長、多重……可是量不出「對誰有用」。', { note: '看著尺發呆' });
+        await g.say(MG, '我的尺，量得出多長、多重。可是，量不出「對誰有用」。', { note: '看著尺發呆' });
         g.note(`算不算有用：我蓋了 ${marks.length} 個章（${cases.map((c, i) => `${c}：${marks[i]}`).join('、')}）。我覺得有用是：${ruleText}。石頭有沒有用？${sa.l}。`);
         await g.sticker('stamp');
         await g.sticker('carpenter-forwho');
@@ -442,20 +480,21 @@ window.ISLANDS.carpenter = {
     },
     {
       id: 'machine', bonus: true, name: '有用機', mins: 3, pos: [334, 232], needs: ['scale'], stickers: ['carpenter-imagine'],
-      desc: '小遊戲：阿算發明了一台「有用機」，可以把沒用的東西從島上收走。想像看看，島會變成什麼樣子？',
+      desc: '小遊戲：阿算的「有用機」，會把沒用的東西收走。島會變成什麼樣子？',
       async run(g, x) {
         g.scene('carpenter-market', 1);
         g.enter('kid', { x: 100, from: 'left' });
         g.enter(MG, { x: 470, from: 'right' });
         g.emote(MG, '!');
-        await g.say(MG, '我發明了一台機器，叫「有用機」！把沒用的東西放進去，它就會從島上消失。');
+        await g.say(MG, '我發明了一台機器，叫「有用機」！');
+        await g.say(MG, '沒用的東西放進去，就會從島上消失。');
         g.emote('kid', '?');
         await g.say('kid', '消失？那島會變成什麼樣子？');
         await g.say(MG, '我們來想像看看！這只是想像，不是真的喔。');
         const M = x.machine;
         const res = await g.game('carpenter-machine', Object.assign({}, M, { things: ag(g, M.things) }));
         await g.say(MG, res.removed.length ? `你收走了 ${res.removed.length} 樣。島上變得好安靜。` : '你一樣都沒有收走！連我收走的花，都放回來了。');
-        const a = await g.choose({ who: MG, prompt: '你覺得，一座只留下「有用東西」的島，你想住嗎？', opts: M.ask.map(o => ({ v: o.v, l: o.l })) });
+        const a = await g.choose({ who: MG, prompt: M.askQ, opts: M.ask.map(op) });
         await g.say(MG, '……其實，我也不確定，我想不想住。', { note: '摸摸口袋' });
         g.note(`有用機（想像）：我收走了 ${res.removed.length ? res.removed.join('、') : '什麼都沒有'}，留下了 ${res.kept.join('、') || '什麼都沒有'}。只有有用東西的島，我覺得：${a.l}。`);
         await g.sticker('carpenter-imagine');
@@ -463,7 +502,7 @@ window.ISLANDS.carpenter = {
     },
     {
       id: 'steel', bonus: true, old: true, name: '阿算的道理', mins: 3, pos: [70, 300], needs: ['scale'], stickers: ['steel'],
-      desc: '挑戰：大家都說刨刨好。阿算說，先聽她說完。她的話裡，有沒有道理？',
+      desc: '挑戰：大家都說刨刨好。阿算說：先聽我說完。她說的話，哪裡對？',
       async run(g, x) {
         const T = x.steel;
         g.scene('carpenter-dock', 2);
@@ -471,15 +510,17 @@ window.ISLANDS.carpenter = {
         g.enter(BV, { x: 230, from: 'left' });
         g.enter(MG, { x: 470, from: 'right' });
         await g.say(MG, '大家都說刨刨的東西好。可是，你們先聽我說完。', { note: '有點急' });
-        await g.say(MG, '去年冬天，有三艘船的槳斷了，回不了家。大家在海上，等了一整夜。');
-        await g.say(MG, '所以我才說，要先做有用的東西。沒用的東西……就沒那麼重要。');
-        await g.say(BV, '我們先不要急著說同不同意。先找找看，阿算的話裡，哪裡有道理。');
-        await g.say(BV, '我先找一個：阿算是在擔心大家。這是她話裡的好意。');
-        const f = await g.choose({ prompt: '換你。你覺得，阿算的話裡，哪裡有道理？', opts: ag(g, T.find).map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我找到別的道理……', ph: '她說得有道理的地方是……' } });
+        await g.say(MG, '去年冬天，有三艘船的槳斷了。');
+        await g.say(MG, '船回不了家。大家在海上，等了一整夜。');
+        await g.say(MG, '所以，要先做有用的東西。沒用的東西……就沒那麼重要。');
+        await g.say(BV, '先別急著說同不同意。');
+        await g.say(BV, '我們先找找看：阿算說的話，哪裡說得對？');
+        await g.say(BV, '我先找一個：阿算是在擔心大家。');
+        const f = await g.choose({ prompt: '換你。你覺得，阿算說的哪裡對？', opts: ag(g, T.find).map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我找到別的道理……', ph: '她說得有道理的地方是……' } });
         g.emote(MG, 'heart');
         await g.say(MG, '……你聽懂我在擔心什麼。');
-        const a = await g.choose({ who: MG, prompt: '那你覺得，「沒用的東西就沒那麼重要」，你同意嗎？', opts: T.agree.map(o => ({ v: o.v, l: o.l })) });
-        if (a.v === 'no') await g.say(MG, '你不同意我，可是你先聽懂了我。這樣，我比較聽得進去。');
+        const a = await g.choose({ who: MG, prompt: '阿算說：沒用的東西，沒那麼重要。你同意嗎？', opts: T.agree.map(op) });
+        if (a.v === 'no') { await g.say(MG, '你不同意我，可是你先聽懂了我。'); await g.say(MG, '這樣，我比較聽得進去。'); }
         else await g.say(MG, '謝謝你，先聽我說完。');
         g.note(`阿算的道理：我先找到她話裡的道理——${f.l}。再說我的想法：${a.l}。`);
         await g.sticker('steel');
@@ -487,27 +528,30 @@ window.ISLANDS.carpenter = {
     },
     {
       id: 'night', main: true, no: 3, name: '刨刨的選擇', mins: 5, pos: [118, 214], needs: ['scale'], stickers: ['shoes', 'carpenter-kindword'],
-      desc: '刨刨師傅照你說的做了。後來發生了什麼事？還有，阿算有一件一直沒說的事。',
+      desc: '刨刨師傅照你說的做了。後來呢？還有，阿算有一個秘密。',
       async run(g, x) {
         const which = x.endings[g.mem.choice] ? g.mem.choice : 'both';
         const e = x.endings[which];
         if (which === 'oar') {
           g.scene('carpenter-shop', 3);
           g.enter(BV, { x: 300, pose: { hold: 'oar' } });
-          await g.narr('刨刨師傅照你說的，改做船槳。一支、兩支、三支……做了五十支。');
+          await g.narr('刨刨師傅照你說的，改做船槳。');
+          await g.narr('一支、兩支、三支……做了五十支。');
           g.clearCast();
           g.scene('carpenter-dock', 0);
           g.enter('kid', { x: 90, from: 'left' });
-          await g.narr('下個月，島上每一艘船都有新的船槳。大家出海，都很放心。');
-          await g.narr('可是市集裡，刨刨的攤位上只有船槳。小朋友走過去，看一眼，就走了。');
+          await g.narr('下個月，每艘船都有新船槳了。大家出海，都很放心。');
+          await g.narr('可是，刨刨的攤位上只剩船槳。小朋友看一眼，就走了。');
           g.scene('carpenter-shop', 3); g.clearCast();
           g.enter(MG, { x: 400, from: 'right' });
           await g.narr('那天晚上，阿算睡不著。');
-          await g.say(MG, '好安靜……以前刨刨的窗台上，那個盒子每天晚上都會「嗚嗚」地唱歌。', { note: '小聲' });
+          await g.say(MG, '好安靜……', { note: '小聲' });
+          await g.say(MG, '以前，刨刨窗台上的盒子，每天晚上都會唱歌。');
         } else if (which === 'keep') {
           g.scene('carpenter-shop', 0);
           g.enter(BV, { x: 300, pose: { hold: 'box' } });
-          await g.narr('刨刨師傅照你說的，繼續做沒用的小東西。阿算氣得把尺折彎了一點點。');
+          await g.narr('刨刨師傅照你說的，繼續做小東西。');
+          await g.narr('阿算氣得把尺折彎了一點點。');
           g.clearCast();
           g.scene('carpenter-storm', 3);
           await g.narr('有一天晚上，大家都睡著了。風，越來越大。');
@@ -515,14 +559,15 @@ window.ISLANDS.carpenter = {
           await g.narr('窗台上的盒子，唱得越來越大聲：「嗚——嗚——！」');
           g.enter(MG, { x: 200, from: 'left' });
           g.emote(MG, '!');
-          await g.say(MG, '這是……風暴要來了！大家快起來，把船綁好！', { note: '大聲' });
+          await g.say(MG, '風暴要來了！大家快起來，把船綁好！', { note: '大聲' });
           g.unprop('woo');
           await g.narr('那天晚上，全島的船，一艘都沒有被吹走。');
           g.emote(MG, 'heart');
         } else {
           g.scene('carpenter-shop', 3);
           g.enter(BV, { x: 330, pose: { tired: true } });
-          await g.narr('刨刨師傅照你說的，兩種都做。白天做船槳，晚上做小東西。');
+          await g.narr('刨刨師傅照你說的，兩種都做。');
+          await g.narr('白天做船槳，晚上做小東西。');
           g.scribble('zz', 'Zzz……', 380, 60, -6);
           await g.narr('做到第七天，他坐在工作檯前，睡著了。');
           g.enter('kuai', { x: 140, from: 'left' });
@@ -534,18 +579,18 @@ window.ISLANDS.carpenter = {
         }
         g.enter('kid', { x: 90, from: 'left' });
         g.emote('kid', '?');
-        await g.say('kid', e.q, { note: '心裡冒出一個問題' });
+        await says(g, 'kid', e.say, { note: '心裡冒出一個問題' });
         await g.narr('這題沒有標準答案。你覺得呢？');
         const a = await g.choose({ prompt: e.q, opts: e.opts.map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我自己說……' } });
         g.note(`結局（${{ oar: '改做船槳', keep: '繼續做沒用的小東西', both: '兩種都做' }[which]}）：${e.q} 我覺得：${a.l}。`);
 
         g.clearCast();
         g.scene('carpenter-market', 2);
-        await g.narr('我們來換個位子想。如果你是阿算。');
-        await g.narr('你是市集的管理員。冬天快到了，你最怕的，是大家會冷、船會回不了家。');
+        await g.narr('我們來玩一個遊戲：假裝你是阿算。');
+        await g.narr('你管這個市集。冬天快到了，你最怕船回不了家。');
         g.enter('kid', { x: 100, from: 'left' });
         g.enter(MG, { x: 470, from: 'right' });
-        const ify = await g.choose({ prompt: '你是阿算。你會怎麼管市集？', opts: x.ifyou.map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我自己說……' } });
+        const ify = await g.choose({ prompt: '你是阿算。你會怎麼管市集？', opts: x.ifyou.map(op), other: g.young ? null : { l: '我自己說……' } });
         g.note(`如果我是阿算，我會：${ify.l}。`);
         await g.sticker('shoes');
 
@@ -558,10 +603,12 @@ window.ISLANDS.carpenter = {
         await g.say(MG, '其實……我有一件事，一直沒說。', { note: '低著頭' });
         g.pose(MG, { hold: 'bird' });
         await g.narr('阿算從翅膀底下，拿出一隻舊舊的木頭小鳥。');
-        await g.say(MG, '這是我小時候，刨刨送我的。它什麼都不會，可是我每天都帶著。');
+        await g.say(MG, '這是我小時候，刨刨送我的。');
+        await g.say(MG, '它什麼都不會，可是我每天都帶著。');
         g.pose(MG, { sorry: true });
-        await g.say(MG, '我一直說，沒用的東西不重要。其實……我自己最捨不得它。', { note: '很小聲' });
-        const k = await g.choose({ prompt: '阿算說了一件不好意思的事。你想跟她說什麼？', opts: ag(g, x.kinds).map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我自己說……' } });
+        await g.say(MG, '我一直說，沒用的東西不重要。', { note: '很小聲' });
+        await g.say(MG, '其實……我自己最捨不得它。');
+        const k = await g.choose({ prompt: '阿算說出了她的秘密。你想跟她說什麼？', opts: ag(g, x.kinds).map(op), other: g.young ? null : { l: '我自己說……' } });
         g.pose(MG, { hold: 'bird' }); g.emote(MG, 'heart');
         await g.say(MG, (x.kinds.find(o => o.v === k.v) || {}).say || '……謝謝你。說出來，好像輕鬆多了。');
         g.enter(BV, { x: 280, from: 'left' });
@@ -572,22 +619,22 @@ window.ISLANDS.carpenter = {
     },
     {
       id: 'light', main: true, no: 4, name: '點亮燈塔', mins: 5, pos: [212, 112], needs: ['night'], stickers: ['listen', 'question', 'carpenter-badge'], final: true,
-      desc: '大樹下，快快和慢慢的最後一場討論、一張哲學家卡片，還有你自己的問題。',
+      desc: '大樹下的最後一場討論、一張哲學家卡片，還有你自己的問題。',
       async run(g, x) {
         const b = x.fourbeat;
         g.scene('carpenter-hill', 2);
         g.enter('kid', { x: 90, from: 'left' });
         g.enter('kuai', { x: 240, from: 'right' });
-        await g.narr('市集結束了。大家坐在山坡上的歪歪大樹下休息。');
+        await g.narr('市集結束了。大家坐在山坡的大樹下休息。');
         g.emote('kuai', '!');
-        await g.say('kuai', b.kuai1);
+        await says(g, 'kuai', b.kuai1);
         g.enter('man', { x: 460, from: 'right', flip: true });
         await g.say('man', b.man0);
         g.emote('kuai', 'sweat');
         await g.say('kuai', b.kuaiHug, { note: '抱緊小橡' });
         await g.choose({ prompt: b.guessAsk, opts: b.guesses, other: g.young ? null : { l: '我自己猜……' } });
-        await g.say('kuai', b.kuai2, { note: '很小聲' });
-        await g.say('man', b.man1);
+        await says(g, 'kuai', b.kuai2, { note: '很小聲' });
+        await says(g, 'man', b.man1);
         const ag2 = await g.choose({
           multi: true, prompt: b.agreeAsk,
           opts: ag(g, b.agrees).map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: '兩個我都不同意', only: true }]),
@@ -606,16 +653,18 @@ window.ISLANDS.carpenter = {
         g.scene('carpenter-hill', 2);
         g.enter(BV, { x: 460, from: 'right', pose: { hold: 'bird' } });
         g.enter('kid', { x: 120, from: 'left' });
-        await g.say(BV, '這棵歪歪的大樹，我小時候就在這裡了。我給你看一張卡片。');
+        await g.say(BV, '這棵歪歪的大樹，我小時候就在了。');
+        await g.say(BV, '我給你看一張卡片。');
         await g.game('philo', x.philo);
-        const p = await g.choose({ who: BV, prompt: '莊子說，「沒有用」也有它的用處。你同意他嗎？', opts: x.philo.opts.map(o => ({ v: o.v, l: o.l })) });
-        const chg = await g.choose({ prompt: '從來到木匠島到現在，你的想法有沒有改變？', opts: ['沒有變', '變了一點', '變很多'] });
+        const p = await g.choose({ who: BV, prompt: '莊子說，「沒有用」也有它的用處。你同意嗎？', opts: x.philo.opts.map(op) });
+        const chg = await g.choose({ prompt: '來到木匠島以後，你的想法有變嗎？', opts: ['沒有變', '變了一點', '變很多'] });
         let where = '';
         if (!g.young && chg.l !== '沒有變') where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });
-        await g.say(BV, '守住，或改一下，兩個都算完成。');
+        await g.say(BV, '沒變也好，變了也好，都很棒。');
         g.note(`哲學家卡片「${x.philo.name}」：${p.l}。我的想法${chg.l}${where ? `：${where}` : ''}。`);
 
-        await g.say(BV, '最後，留下一個你自己想問的問題。我會把它刻在一塊小木牌上。');
+        await g.say(BV, '最後，想一個你自己的問題。');
+        await g.say(BV, '我會把它刻在一塊小木牌上。');
         const q = await g.game('blocks', x.myq);
         g.question(q);
         g.emote(BV, 'note');

@@ -80,3 +80,7 @@
   .g-carpenter-reuse .carpenter-card.in,.g-carpenter-reuse .carpenter-new,.g-carpenter-reuse .carpenter-shelfit,.g-carpenter-machine .carpenter-mach.chomp{animation:none}
   .g-carpenter-machine .carpenter-isle{transition:none}
 }
+
+/* 選項旁邊的小圖示（emoji），7–9 歲只用聽和看也能選 */
+.opt .ic.carpenter-emo{width:40px;height:40px;display:grid;place-items:center;font-size:30px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+@media (max-width:640px){.opt .ic.carpenter-emo{width:32px;height:32px;font-size:24px}}
