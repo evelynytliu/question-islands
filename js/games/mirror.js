@@ -96,7 +96,7 @@
     let n = 0, busy = false;
     const b = K.board(R, `${K.host(hw, x.intro)}
       <div class="mr-swap"><div class="mr-crab" id="mrcrab"></div>
-        <ol class="mr-changes" id="mrch" aria-label="換掉的東西"></ol></div>
+        <ol class="mr-changes" id="mrch" aria-label="你答過的改變"></ol></div>
       <p class="mr-step" id="mrstep" aria-live="polite"></p>
       <div class="mr-btns" id="mrbtns" role="group" aria-label="還是阿殼嗎？">${x.btns.map(z => `<div class="gcell row"><button type="button" class="btn big mr-${z.k}" data-k="${z.k}">${K.esc(z.l)}</button>${sb(K, z.l)}</div>`).join('')}</div>`, 'g-mirror g-mswap');
     K.hostSay(x.intro, hw);
@@ -109,8 +109,10 @@
       const s = x.steps[n];
       busy = false;
       draw(s.art, s.art.big); K.fx('whoosh');
-      K.$('mrch').insertAdjacentHTML('beforeend', `<li id="mrc${n}"><i>${n + 1}</i><span>${K.esc(s.t)}</span><b class="mk"></b></li>`);
-      K.$('mrstep').innerHTML = `<small>第 ${n + 1} 次改變（共 ${x.steps.length} 次）</small>${K.esc(s.t)}<br><b>${K.esc(x.ask)}</b>`;
+      // 問題只放在對話框，而且每一次都是同一句（第一次的開場白最後一句就是它）
+      const bh = K.$('bh'); if (n > 0 && bh) bh.textContent = x.ask;
+      // 現在這一次的改變只放在卡片裡；清單只列已經回答過的
+      K.$('mrstep').innerHTML = `<small>第 ${n + 1} 次改變（共 ${x.steps.length} 次）</small>${K.esc(s.t)}`;
       setTimeout(() => { if (!R.dead) K.speak(s.t + x.ask, 'narr'); }, 250);
       K.$('mrbtns').querySelectorAll('button').forEach(z => { z.disabled = false; });
     };
@@ -118,11 +120,12 @@
       setTimeout(() => { if (!R.dead && K.$('mrch')) show(); }, K.reduce ? 0 : 700);
       b.onclick = e => {
         const btn = e.target.closest('[data-k]');
-        if (btn && !busy && n < x.steps.length && K.$('mrc' + n)) {
+        if (btn && !busy && n < x.steps.length && K.$('mrstep').textContent) {
           busy = true; K.fx('stamp');
           const k = btn.dataset.k, z = x.btns.find(q => q.k === k);
           answers.push({ t: x.steps[n].t, k, l: z.l });
-          const mk = K.$('mrc' + n).querySelector('.mk'); mk.textContent = z.short || z.l; mk.className = 'mk ' + k;
+          // 章上寫「你說：…」，看得出是孩子自己的答案，不是標準答案
+          K.$('mrch').insertAdjacentHTML('beforeend', `<li id="mrc${n}"><i>${n + 1}</i><span>${K.esc(x.steps[n].t)}</span><b class="mk ${k}">你說：${K.esc(z.short || z.l)}</b></li>`);
           K.$('mrbtns').querySelectorAll('button').forEach(q => { q.disabled = true; });
           K.hostSay(pick(x.quips[k], n), hw);
           setTimeout(() => {
@@ -133,7 +136,7 @@
             K.$('mrstep').innerHTML = `<b>${K.esc(line ? x.lineAt.replace('{n}', line) : x.noLine)}</b>`;
             K.$('mrbtns').innerHTML = '<button type="button" class="btn coral big" id="fin">想好了 →</button>';
             K.hostSay(x.end, hw);
-          }, K.reduce ? 200 : 1500);
+          }, K.reduce ? 200 : 2000);
           return;
         }
         if (e.target.closest('#fin')) { K.fx('tap'); K.unboard(); done({ answers, line: answers.findIndex(a => a.k === 'not') + 1 }); }

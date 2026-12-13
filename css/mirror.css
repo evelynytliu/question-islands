@@ -144,3 +144,17 @@
 .opt .ic.mr-emo{width:44px;height:44px;display:grid;place-items:center;font:30px/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
 .g-mirror .mr-half .mr-emo{display:block;font:34px/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;margin-bottom:4px}
 @media (max-width:560px){ .opt .ic.mr-emo{width:34px;height:34px;font-size:24px} .g-mirror .mr-half .mr-emo{font-size:28px} }
+
+/* 阿殼換新殼：清單只列答過的、答案鈕一個一列、喇叭放在答案右邊 */
+.mr-changes:empty{display:none}
+.mr-swap{justify-content:center}
+.mr-changes .mk{font-size:13px;white-space:nowrap}
+.g-mswap .mr-step{font-size:21px}
+.g-mswap .mr-btns{flex-direction:column;flex-wrap:nowrap;align-items:stretch;width:100%;max-width:360px;margin:0 auto}
+.g-mswap .mr-btns .gcell.row{gap:10px}
+.g-mswap .mr-btns .gcell .btn{flex:1;min-width:0}
+@media (max-width:640px){
+  .g-mswap .mr-step{font-size:18px}
+  .g-mswap .mr-btns{gap:8px}
+  .g-mswap .mr-btns .btn.big{min-height:48px}
+}
