@@ -30,9 +30,9 @@
     const counts = { L: 0, R: 0 };
     const b = K.board(R, `${K.host(hw, x.intro)}
       <div class="sw-table">
-        <button type="button" class="sw-bin l" data-side="L"><b id="swlL"></b><small id="swsL"></small><span class="cnt" id="swcL">0</span></button>
+        <div class="sw-binc l"><button type="button" class="sw-bin l" data-side="L"><b id="swlL"></b><small id="swsL"></small><span class="cnt" id="swcL">0</span></button><span class="sw-say" id="swsayL"></span></div>
         <div class="sw-deck" id="swdeck" aria-live="polite"></div>
-        <button type="button" class="sw-bin r" data-side="R"><b id="swlR"></b><small id="swsR"></small><span class="cnt" id="swcR">0</span></button>
+        <div class="sw-binc r"><button type="button" class="sw-bin r" data-side="R"><b id="swlR"></b><small id="swsR"></small><span class="cnt" id="swcR">0</span></button><span class="sw-say" id="swsayR"></span></div>
       </div>
       <div class="sw-btns" id="swbtns"></div>
       <div class="log" id="swlog"></div>`, 'g-swipe');
@@ -42,8 +42,10 @@
         K.$('swl' + s).textContent = sides[s].l; K.$('sws' + s).textContent = sides[s].sub || '';
         counts[s] = 0; K.$('swc' + s).textContent = '0';
       });
-      // 每顆分類按鈕旁邊一顆喇叭（先聽再選）
-      K.$('swbtns').innerHTML = ['L', 'R'].map(s => `<div class="gcell row"><button type="button" class="btn ${s === 'L' ? 'sea' : 'coral'} big" data-side="${s}" id="swb${s}">${s === 'L' ? '<i class="swa">← </i>' : ''}${K.esc(sides[s].l)}${s === 'R' ? '<i class="swa"> →</i>' : ''}</button>${K.sayBtn(sides[s].l + (sides[s].sub ? '，' + sides[s].sub : ''))}</div>`).join('');
+      // 兩個籃子本身就是按鈕（點籃子＝放進去），喇叭在各自籃子旁邊（先聽再選）。
+      // 以前籃子下面還有一排一樣字的按鈕，同一件事出現兩次，孩子不知道要按哪個，所以拿掉。
+      ['L', 'R'].forEach(s => { K.$('swsay' + s).innerHTML = K.sayBtn(sides[s].l + (sides[s].sub ? '，' + sides[s].sub : '')); });
+      K.$('swbtns').innerHTML = '';
       K.$('swlog').innerHTML = deck.map((_, i) => `<span class="lg" id="swd${i}">${i + 1}</span>`).join('');
     };
     const keyOf = c => phase === 1 ? c.k : c.k2;
@@ -259,10 +261,12 @@
     const end = () => {
       hop = st.length - 1; mark();
       const final = msg();
-      showMsg(`傳到${st[st.length - 1].name}這裡：`, final);
+      // 最後那句話已經在下面「一開始 → 最後」比給孩子看了，上面的訊息框就收起來，不要同一句出現好幾次
+      K.$('rmsg').hidden = true;
+      // 下面兩顆喇叭唸的，跟原本訊息框唸的是同一句（「小螃蟹跟海星說：…」「傳到嘎嘎這裡：…」），不新增要錄的句子
       const grew = lvl > 0;
       const said = grew ? x.grewLine.replace('{a}', x.start).replace('{b}', x.ladder[Math.min(lvl, x.ladder.length - 1)]) : unsure ? x.sameUnsure : x.sameLine;
-      K.$('rpick').innerHTML = `<div class="rcompare"><div><small>一開始</small><p class="hand">「${K.esc(x.start)}」</p></div><span aria-hidden="true">→</span><div><small>最後</small><p class="hand">「${K.esc(final)}」</p></div></div>
+      K.$('rpick').innerHTML = `<div class="rcompare"><div><small>一開始</small><p class="hand">「${K.esc(x.start)}」</p>${K.sayBtn(`${x.from}跟${st[0].name}說：` + x.start)}</div><span aria-hidden="true">→</span><div><small>最後</small><p class="hand">「${K.esc(final)}」</p>${K.sayBtn(`傳到${st[st.length - 1].name}這裡：` + final)}</div></div>
         <div class="row center"><button type="button" class="btn coral big" id="fin">好 →</button></div>`;
       K.hostSay(said, hw);
       K.fx(grew ? 'pop' : 'sparkle');

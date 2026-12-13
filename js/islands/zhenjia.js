@@ -316,6 +316,8 @@ window.ISLANDS.zhenjia = {
   // 選項配小圖：字串選項加上 emoji（emoji 不會被念出來）
   em(e) { return e ? `<span class="ic emo" aria-hidden="true">${e}</span>` : ''; },
   ic(ls, ems) { return ls.map((l, i) => ({ v: l, l, icon: this.em(ems && ems[i]) })); },
+  // 把孩子自己說過的話，像紙條一樣留在場景上（只顯示，不念）
+  quote(t) { return `<div class="zj-quote">「${String(t).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c])}」</div>`; },
 
   /* ---------- 關卡 ----------
      pos 是島內地圖上的位置（400×520）。main 是主線，bonus 是小遊戲（不玩也能點亮燈塔）。 */
@@ -418,10 +420,13 @@ window.ISLANDS.zhenjia = {
         if (f.pre) await g.narr(f.pre);
         if (f.art === 'photo2') await g.show(g.A.photo(true), '還是一團黑影，但大很多。');
         if (f.art === 'newsmap') await g.show(g.A.newsmap(), '十個人，全都聽同一隻螃蟹說的。');
+        // 圖收起來以後，問題還在說這張圖（「這樣，算……」），所以回答時把小張的圖留在場景裡
+        if (f.art) g.prop('fart', f.art === 'photo2' ? g.A.photo(true) : g.A.newsmap(), { x: 228, y: 4, w: 150, cls: 'pop' });
         if (f.lead) await g.say('otter', f.lead);
         await g.say('otter', f.ask);
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         const fa = await g.choose({ who: 'otter', prompt: f.ask, opts: x.ic(f.ans, f.em), other: { l: '我有別的想法……', ph: '我覺得……' } });
+        g.unprop('fart');
         g.note(`海獺奶奶問我：「${f.ask}」我說：${fa.l}。`);
         await g.say('otter', `「${fa.l}」。嗯哼，我懂了。`);
         if (!g.young && f.old) await g.say('otter', `再多想一步：${f.old}這個不用回答我，放在心裡想就好。`);
@@ -481,12 +486,15 @@ window.ISLANDS.zhenjia = {
         if (g.young) {
           // 7–9 歲：先問像哪一種卡片，再挑卡片，每一步最多三個選項
           if (why) await g.say('otter', `你在第一關說：「${why}」。`);
+          // 下一題的「這句話」指的是上一句裡的理由；那句話換掉以後，把孩子自己說過的理由留在畫面上（只顯示，不念）
+          if (why) g.prop('why', x.quote(why), { x: 24, y: 10, w: 330, cls: 'pop' });
           const yn = await g.choose({
             who: 'otter',
             prompt: why ? '這句話，是靠去查就知道的事嗎？' : '決定燈籠節辦不辦，要靠去查就知道的事嗎？',
             opts: [{ v: 'card', l: '是，靠一張去查就知道的卡片', icon: x.em('🔍') }, { v: 'feel', l: '不是，靠的是我的感覺', icon: x.em('💭') }]
           });
           pk = yn.v === 'card' ? await g.choose({ who: 'otter', prompt: '是哪一張卡片？', opts: facts }) : { l: '我的感覺' };
+          g.unprop('why');
         } else {
           pk = await g.choose({
             who: 'otter',
@@ -602,6 +610,8 @@ window.ISLANDS.zhenjia = {
           await g.say('otter', rule.v === '__other' ? E.otherCounter : E.rules.find(o => o.id === rule.v).counter);
         }
         g.emote('kid', '?');
+        // 「你的想法要改嗎？」「你想改成哪一個？」說的是孩子剛訂的規則，把它留在畫面上
+        g.prop('rule', x.quote(rule.l), { x: 24, y: 10, w: 330, cls: 'pop' });
         const rs = await g.choose({
           key: 'ruleStance', prompt: g.young ? '聽完這個，你的想法要改嗎？' : '聽完這個例子，你覺得你的規則要改嗎？',
           opts: [{ v: 'keep', l: '不用改，我還是這樣想', icon: x.em('👍') }, { v: 'edit', l: '要改一改', icon: x.em('✏️') }, { v: 'many', l: '要好幾種證據一起看', icon: x.em('🧩') }]
@@ -615,6 +625,7 @@ window.ISLANDS.zhenjia = {
           const t = await g.write({ prompt: '把規則改一改：證據是……', ph: '證據是……，可是要……', sayOut: true });
           ruleText += t ? ` → 改成：${t}` : '（我用說的改了規則）';
         }
+        g.unprop('rule');
         if (rs.v === 'many') ruleText += '（要好幾種證據一起看才行）';
         await g.say('otter', '怎樣才算證據……我當了五十年村長，還在想呢。', { note: '笑笑地把卡片收好' });
         g.note(`算不算證據：我蓋了 ${marks.length} 個章。我覺得證據是：${ruleText}`);

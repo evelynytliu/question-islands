@@ -126,3 +126,29 @@
 /* 選項配的小圖（emoji），給還不太識字的孩子看圖認選項；emoji 不會被念出來 */
 .opt .ic.emo{display:grid;place-items:center;width:44px;height:44px;font-size:30px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 @media (max-width:640px){ .opt .ic.emo{width:34px;height:34px;font-size:24px} }
+
+/* 滑一滑：籃子就是按鈕，喇叭在籃子右邊；拿掉下面重複的那排按鈕 */
+.sw-binc{display:flex;align-items:center;gap:8px;min-width:0}
+.sw-binc .sw-bin{flex:1;min-width:0;border-style:solid;box-shadow:0 4px 0 var(--ink)}
+.sw-binc .sw-bin:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.sw-say{flex:none}
+@media (max-width:640px){
+  .sw-binc{gap:4px}
+  .sw-say .say-btn{width:44px;height:44px}
+  .sw-say .say-btn svg{width:22px;height:22px}
+  .sw-binc .sw-bin{padding:10px 6px}
+}
+.sw-binc{align-self:stretch}.sw-binc .sw-bin{align-self:stretch}.sw-say{align-self:center}
+@media (max-width:640px){ .g-swipe .sw-table{align-items:stretch} }
+/* 孩子自己在第一關說過的理由，留在場景上給下一題看（像一張貼在牆上的紙條） */
+.zj-quote{display:inline-block;max-width:100%;padding:.35em .7em;background:var(--paper2);border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);font-family:var(--hand);font-size:1.05em;line-height:1.35;color:var(--ink);transform:rotate(-1.5deg)}
+@media (max-width:640px){ .zj-quote{font-size:14px;border-width:1.5px;box-shadow:0 2px 0 var(--ink)} }
+/* 推理偵探 7–9：推理的步驟只是給孩子看的（不能按），長得像寫在紙上的筆記，不要跟下面的答案按鈕一樣 */
+.g-sleuth div.step{background:#EFE6D3;border-style:dashed;border-width:2px;box-shadow:none}
+/* 傳話接力最後的比一比：喇叭放在各自那句話下面 */
+.rcompare>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rcompare .say-btn{width:44px;height:44px}.rcompare .say-btn svg{width:22px;height:22px}
+.rmsg[hidden]{display:none}
+/* 滑一滑分完以後只剩「完成 →」一顆，照一般大按鈕的樣子放中間，不要撐滿整列 */
+.sw-btns #fin{flex:none;padding:0 28px}
+@media (max-width:640px){ .sw-btns #fin{flex:none;font-size:18px;padding:0 28px} }

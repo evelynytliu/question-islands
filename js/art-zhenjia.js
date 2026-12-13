@@ -111,15 +111,15 @@
   function newsmap() {
     const cs = ['#A9D8D3', '#E9C15F', '#F0B9A3', '#7FAE8A', '#C9AE86', '#A9D8D3', '#E9C15F', '#F0B9A3', '#7FAE8A', '#C9AE86'];
     const pts = Array.from({ length: 10 }, (_, i) => { const a = (-160 + i * 36) * Math.PI / 180; return [130 + Math.cos(a) * 92, 92 + Math.sin(a) * 62]; });
-    return `<svg viewBox="0 0 260 190" aria-hidden="true"><g transform="rotate(-2 130 95)">
-      <rect x="6" y="6" width="248" height="178" rx="4" fill="#FBF7EE"/><rect x="6" y="6" width="248" height="178" rx="4" fill="none" stroke="${INK}" stroke-width="1.3" transform="translate(-3 -3)"/>
+    return `<svg viewBox="0 0 260 210" aria-hidden="true"><g transform="rotate(-2 130 105)">
+      <rect x="6" y="6" width="248" height="198" rx="4" fill="#FBF7EE"/><rect x="6" y="6" width="248" height="198" rx="4" fill="none" stroke="${INK}" stroke-width="1.3" transform="translate(-3 -3)"/>
       <rect x="100" y="0" width="60" height="16" fill="rgba(233,193,95,.85)" transform="rotate(-3 130 8)"/>
       <text x="130" y="30" text-anchor="middle" font-family="LXGW WenKai TC,serif" font-size="15" font-weight="700" fill="${INK}">嘎嘎的消息圖</text>
       ${pts.map(([x, y]) => `<path d="M${x} ${y} L130 108" stroke="#B8533D" stroke-width="1.4" stroke-dasharray="3 3"/>`).join('')}
       ${pts.map(([x, y], i) => face(x, y + 10, cs[i])).join('')}
       <g transform="translate(108 96) scale(.75)">${A.crab().replace('<svg', '<svg width="60" height="44"')}</g>
       <circle cx="130" cy="113" r="26" fill="none" stroke="#B8533D" stroke-width="2.4"/>
-      <text x="130" y="170" text-anchor="middle" font-family="Iansui,sans-serif" font-size="14" fill="#B8533D">全部都是聽牠說的！</text>
+      <text x="130" y="196" text-anchor="middle" font-family="Iansui,sans-serif" font-size="14" fill="#B8533D">全部都是聽牠說的！</text>
     </g></svg>`;
   }
 
