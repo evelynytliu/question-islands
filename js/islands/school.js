@@ -57,7 +57,7 @@ window.ISLANDS.school = {
   // 咕咕老師的追問：ask 是問題前的說明（可以沒有），q 是問題（也是選項上面的題目），ans 三個短選項
   // fit 跟 ans 一個對一個：keep＝回答撐住原本的想法和理由；shake＝回答跟原本的想法或理由衝突；open＝看不出來
   followups: {
-    fun: { ask: '像寫字，同一個字，要一直寫。', q: '要學的東西不好玩，你還會想學嗎？',
+    fun: { ask: '學寫字，同一個字要一直寫，不好玩。', q: '不好玩的東西，你還會想學嗎？',
       ans: [{ l: '還是會學，我想會寫字', e: '✏️' }, { l: '不好玩，就不想學了', e: '😣' }, { l: '我會把它變好玩', e: '🎈' }],
       fit: ['open', 'shake', 'keep'] },
     can: { q: '有人幫你綁鞋帶，你還要自己學嗎？',
@@ -72,13 +72,13 @@ window.ISLANDS.school = {
     noexam: { ask: '快快上個月，學會了爬樹。', q: '沒有人考快快，他算學會爬樹了嗎？', kuai: '我學會了！我可以爬到第三根樹枝！',
       ans: [{ l: '算，他真的爬上去了', e: '🌳' }, { l: '不算，沒有人考他', e: '📝' }, { l: '他自己知道會了，就算', e: '💡' }],
       fit: ['shake', 'keep', 'shake'] },
-    tired: { ask: '休息很重要。', q: '一整個月都沒事做，你覺得會怎樣？',
+    tired: { ask: '休息很重要。', q: '如果一整個月都沒事做，會怎樣？',
       ans: [{ l: '好棒，可以一直玩', e: '🎮' }, { l: '會覺得好無聊', e: '🥱' }, { l: '玩久了，會想學新東西', e: '✨' }],
       fit: ['keep', 'shake', 'shake'] },
     playlearn: { q: '你玩的時候，學到了什麼？',
       ans: ['玩積木，學會怎麼疊高', '玩捉迷藏，學會怎麼躲', '玩球，學會怎麼丟得準'],
       fit: ['keep', 'keep', 'keep'] },
-    likefun: { ask: ['嘟嘟喜歡畫地圖。', '可是畫地圖，要先會量長短。'], q: '嘟嘟不喜歡量長短。他要學嗎？',
+    likefun: { ask: '嘟嘟喜歡畫地圖，可是要先會量長短。', q: '量長短他不喜歡。他要學嗎？',
       ans: [{ l: '要學，不然畫不準', e: '📏' }, { l: '不用，請別人幫他量', e: '🙋' }, { l: '先畫畫看，要用再學', e: '🗺️' }],
       fit: ['shake', 'keep', 'open'] },
     choose: { q: '沒學過的東西，你怎麼知道喜不喜歡？',
@@ -88,8 +88,9 @@ window.ISLANDS.school = {
       ans: ['我還是會自己起床去學', '那我就繼續睡覺', '要看那天想學什麼'],
       fit: { learn: ['keep', 'shake', 'open'], play: ['shake', 'keep', 'open'], like: ['open', 'open', 'keep'] } }
   },
-  // 守住原本的想法以後，再說為什麼
+  // 守住或改了想法以後，再說為什麼
   stayWhy: [{ l: '因為老師說的，跟我想的不一樣', e: '🔀' }, { l: '因為我的理由，還是說得通', e: '👍' }, { l: '說不出來，可是我還是這樣想', e: '💭' }],
+  changeWhy: [{ l: '因為老師的問題，讓我想到別的事', e: '💡' }, { l: '因為我本來就不太確定', e: '🤔' }, { l: '因為我想到別人的心情', e: '💛' }],
 
   // 小遊戲：站一站（立場光譜）
   line: {
@@ -97,16 +98,17 @@ window.ISLANDS.school = {
     intro: '我念一句話，你決定站哪裡。中間也可以站。',
     demo: { t: '下雨天，要帶傘。', at: 0, say: '我先站一次。我同意，因為羽毛淋濕會好重。' },
     go: '換我試試 →',
-    turn: '換你。這句話，你同意嗎？沒有對或錯，站到線上。',
+    turn: '換你。沒有對錯，你同意嗎？',
     nextL: '下一句。你同意嗎？',
     lastL: '最後一句。你同意嗎？',
     items: [
       { t: '不考試，就不用學了。', kuai: [0, '沒有考試，學了要給誰看？'], man: [-1, '……我學會游泳……沒有考試……可是……我好開心。'] },
       { t: '玩的時候，也在學東西。', kuai: [0, '我玩捉迷藏，學會了躲在最安靜的地方！'], man: [0, '……玩積木……就學會……怎麼不讓它倒。'] },
       { t: '學東西，一定很辛苦。', kuai: [-1, '學爬樹一點都不辛苦！……摔下來比較辛苦。'], man: ['mid', '……有時候辛苦……有時候……一下就會了。'] },
-      { t: '大人就不用再學了。', kuai: [0, '大人什麼都會啦！'], man: [-1, '……我阿媽……八十歲了……還在學打毛線。'], old: true }
+      { t: '大人就不用再學了。', kuai: [0, '大人什麼都會啦！'], man: [-1, '……我阿媽……八十歲了……還在學打毛線。'], old: true },
+      { t: '學校以外的地方，也能學東西。', kuai: [0, '我在海邊學會游泳，又不是在教室！'], man: [0, '……我爸爸……在廚房……教我煮湯。'], old: true }
     ],
-    allDone: '每一句都站好了。站的地方不一樣，沒有誰站錯。',
+    allDone: '站的地方不一樣，沒有誰站錯。',
     allDoneCard: '每一句都站好了！',
     after: [
       { v: 'ask', l: '問他：你為什麼站那裡？', e: '🙋' },
@@ -117,14 +119,14 @@ window.ISLANDS.school = {
 
   // 第二關：學這個做什麼？
   forwhat: {
-    cases: ['學騎腳踏車', '學寫字', '學九九乘法', '學一首歌', '學怎麼交朋友'],
+    cases: ['學騎腳踏車', '學寫字', '學九九乘法', '學一首歌', '學怎麼交朋友', '學做飯'],
     youngCases: [0, 1, 2, 3],
     rules: [
-      { id: 'fun', label: '還想學，因為學東西很好玩', e: '🎉', counter: ['九九乘法要背好久，一點都不好玩。', '可是很多人，還是想學會。為什麼呢？'] },
-      { id: 'help', label: '還想學，因為學會了能幫忙', e: '🤝', counter: ['學會一首歌，也幫不了誰。', '學歌，沒有用嗎？'] },
-      { id: 'self', label: '還想學，因為學會的那一刻，會很開心', counter: '可是嘟嘟挖隧道，挖了三個月，還沒有挖到海邊。他還沒有「學會」，為什麼還一直挖？', old: true }
+      { id: 'fun', label: '還想學，因為學東西很好玩', e: '🎉', counter: ['九九乘法要背好久，不好玩。', '可是很多人還是想學會，為什麼？'] },
+      { id: 'help', label: '還想學，因為學會了能幫忙', e: '🤝', counter: ['學會一首歌，幫不了誰。', '那學歌，沒有用嗎？'] },
+      { id: 'self', label: '還想學，因為學會的那一刻，會很開心', counter: '如果學了好久，都還沒學會呢？還要學嗎？', old: true }
     ],
-    otherCounter: '如果有一件事，你學了，卻一直學不會呢？那還要學嗎？',
+    otherCounter: '如果一直學不會呢？還要學嗎？',
     moleAsk: [
       { v: 'goal', l: '因為他想挖到海邊，看大海', e: '🌊' },
       { v: 'better', l: '因為他每天都挖得更直一點', e: '📏' },
@@ -147,14 +149,16 @@ window.ISLANDS.school = {
     nextL: '下一個！',
     lastL: '最後一個！',
     tryL: '試一次！',
-    grow: '沒關係，中間的格子變大了一點。',
+    grow: '格子變大了一點。',
     skills: [
       { k: 'stone', name: '打水漂', miss: ['噗通！石頭直接沉下去了。', '咚！石頭跳了一下就沉了。'],
         steps: ['跳了一下！', '跳了兩下！', '跳了三下！學會打水漂了！'] },
       { k: 'whistle', name: '吹口哨', miss: ['呼——只有風的聲音。', '噗——口水噴出來了。'],
         steps: ['咻……有一點點聲音了！', '咻——聲音變長了！', '咻咻咻——！學會吹口哨了！'] },
+      { k: 'lace', name: '綁鞋帶', miss: ['鞋帶打成一個大死結。', '蝴蝶結一下就散掉了。'], old: true,
+        steps: ['繞了一圈！', '拉出一個耳朵！', '一個蝴蝶結！學會綁鞋帶了！'] }
     ],
-    allDone: '全部練會了！你剛剛沒中的那幾次，也都是在練習喔。',
+    allDone: '全部練會了！沒中的那幾次，也是在練習喔。',
     allDoneCard: '全部練會了！',
     after: [
       { v: 'first', l: '第一次做到的時候', e: '🎉' },
@@ -184,11 +188,11 @@ window.ISLANDS.school = {
       opts: [{ v: 'do', l: '自己做做看，做得到就是會了', e: '🙌' }, { v: 'teach', l: '教別人，教得會，自己就會', e: '🧑‍🏫' }, { v: 'feel', l: '心裡會知道，學會的感覺不一樣', e: '💡' }]
     },
     play: {
-      q: '快快在玩的時候，學會了打繩結。這算不算在學？',
+      q: '快快玩的時候學會打繩結，這算在學嗎？',
       opts: [{ v: 'yes', l: '算，他學會新東西了', e: '✅' }, { v: 'no', l: '不算，沒有人教他', e: '❌' }, { v: 'some', l: '有時候算，要看玩什麼', e: '🤔' }]
     },
     like: {
-      q: '畫地圖，要先學數步數。做喜歡的事，也要學不喜歡的事嗎？',
+      q: '做喜歡的事，也要學不喜歡的事嗎？',
       opts: [{ v: 'yes', l: '要，不會數數，就畫不準', e: '🔢' }, { v: 'no', l: '不用，可以請別人數', e: '🙋' }, { v: 'turn', l: '要，學著學著，就變喜歡了', e: '💛' }]
     }
   },
@@ -209,7 +213,7 @@ window.ISLANDS.school = {
     guessAsk: '猜猜看，快快為什麼不想考試？',
     guesses: [{ v: 'nervous', l: '因為考試很緊張', e: '😰' }, { v: 'play', l: '因為他比較想玩', e: '⚽' }],
     kuai2: '……兩個都有啦。我一考試，肚子就咕嚕咕嚕叫。',
-    man1: '……我……不考試……也想學。……因為……學會一件事……心裡……會亮一下。',
+    man1: '……我……不考試……也想學。學會一件事……心裡會亮一下。',
     agreeAsk: '哪一句，你也這樣覺得？可以點很多個。',
     agrees: [
       { who: '快快', t: '考試會讓人很緊張' },
@@ -222,8 +226,8 @@ window.ISLANDS.school = {
   philo: {
     name: '孔子',
     host: OW,
-    front: '很久很久以前，中國有一位老師，叫孔子。他說：「學而時習之，不亦說乎。」意思是：學了，常常練，練到會了，好開心！',
-    older: '還有一位很久以前的希臘哲學家，叫亞里斯多德。他說：人天生就想要知道。你看小嬰兒，沒有人考他，他還是摸一摸、看一看、問「這是什麼？」。',
+    front: '很久以前，中國有一位老師叫孔子。他說：「學而時習之，不亦說乎。」意思是：學了常常練，練會了好開心！',
+    older: '希臘的亞里斯多德說：人天生就想要知道。小嬰兒沒有人考，還是會摸一摸、看一看，問「這是什麼？」',
     back: '孔子說的，你也這樣覺得嗎？',
     opts: [{ v: 'yes', l: '對，學會的時候真的很開心', e: '😄' }, { v: 'no', l: '不一定，有些練了也不開心', e: '😐' }, { v: 'part', l: '有時候，要看學的是什麼', e: '🤔' }]
   },
@@ -290,7 +294,7 @@ window.ISLANDS.school = {
         g.enter('kid', { x: 90, from: 'left' });
         g.enter('kuai', { x: 220, from: 'left' });
         g.enter(OW, { x: 450, from: 'right' });
-        await g.say(OW, '考卷都泡濕了。……那麼，今年，就不考試了。', { note: '眨眨大眼睛，慢慢地說' });
+        await g.say(OW, '考卷都泡濕了。今年，不考試了。', { note: '眨眨大眼睛，慢慢地說' });
         g.emote('kuai', '!'); g.hop('kuai');
         await g.say('kuai', '耶！不考試，就不用學了！小橡，放假囉！');
         g.emote('kid', '?');
@@ -306,14 +310,13 @@ window.ISLANDS.school = {
             { id: 'map', x: 40, y: 160, w: 84, h: 56, label: '桌上的地圖', on: async () => {
               found++;
               g.hideCast(false); g.enter(MO, { x: 80, pose: { map: true } });
-              await g.say(MO, '……我是嘟嘟。我在學畫地圖。', { note: '小小聲' });
+              await g.say(MO, '……我是嘟嘟。我在學畫地圖，挖隧道要用。', { note: '小小聲' });
               g.leave(MO); g.hideCast(true);
             } },
             { id: 'board', x: 176, y: 48, w: 220, h: 108, label: '黑板上的問題', on: async () => {
               found++;
               g.hideCast(false); g.enter(RB, { x: 408, pose: { book: true } });
-              await g.narr('黑板上寫著：「月亮為什麼會變胖變瘦？」');
-              await g.say(RB, '現在不考試了。可是，我還是好想知道。', { note: '說得很快' });
+              await g.say(RB, '月亮為什麼會變胖變瘦？不考試，我也好想知道！', { note: '指著黑板，說得很快' });
               g.leave(RB); g.hideCast(true);
             } },
             { id: 'window', x: 444, y: 46, w: 106, h: 98, label: '窗戶外面', on: async () => {
@@ -333,7 +336,7 @@ window.ISLANDS.school = {
 
         g.enter(OW, { x: 450, from: 'right' });
         g.emote(OW, 'dots');
-        await g.say(OW, '這題沒有標準答案，就是沒有對或錯。');
+        await g.say(OW, '這題沒有標準答案，沒有對或錯。');
         const c = await g.choose({
           key: 'choice', prompt: x.think.prompt, big: true,
           opts: x.think.choices.map(o => ({ v: o.id, l: o.label, sub: o.sub, icon: g.A.icons[o.icon] }))
@@ -361,7 +364,7 @@ window.ISLANDS.school = {
         if (f.kuai) { g.enter('kuai', { x: 230, from: 'left' }); g.emote('kuai', '!'); await g.say('kuai', f.kuai, { note: '舉起手' }); g.leave('kuai'); }
         if (fit === 'keep') {
           // 回答讓原本的想法更站得住：肯定孩子，不再問要不要改
-          await g.say(OW, '你想過了。你原本的想法，還是站得住。');
+          await g.say(OW, '你想過了，你的想法還是站得住。');
           g.note(`被咕咕老師追問之後，我守住原本的想法「${ch.label}」：${fa.l}。`);
           await g.sticker('hold');
           await g.say(OW, '謝謝你。明天的事，我們明天就知道了。', { note: '把眼睛瞇成一條線' });
@@ -370,16 +373,16 @@ window.ISLANDS.school = {
         let st;
         if (fit === 'shake') {
           // 先把矛盾說出來，再問要不要改
-          await g.say(OW, `你剛剛說：「${fa.l}」。`);
+          await g.say(OW, `你說「${fa.l}」。`);
           // 預設的理由已經包含想法（「要來學，因為……」）；自己寫的理由只說想法
-          await g.say(OW, r.v === '__other' ? `可是，你原本選的是「${ch.label}」。` : `可是，你原本說的是：「${r.l}」。`);
+          await g.say(OW, r.v === '__other' ? `可是你一開始選「${ch.label}」。` : `可是你一開始說「${r.l}」。`);
           st = await g.choose({
             key: 'stance', who: OW, prompt: '想到這裡，你要改一改嗎？',
             opts: [{ v: 'stay', l: `不改，還是「${ch.label}」`, icon: em('👍') }, { v: 'change', l: '我想改一改', icon: em('🔄') }]
           });
         } else {
           // 把話接回剛剛的選擇：理由的選項已經包含想法（「要來學，因為……」）；自己寫的理由才把想法也說出來
-          await g.say(OW, r.v === '__other' ? `你剛剛選了「${ch.label}」，理由是「${r.l}」。` : `你剛剛說：「${r.l}」。`);
+          await g.say(OW, r.v === '__other' ? `你一開始選「${ch.label}」，因為「${r.l}」。` : `你一開始說「${r.l}」。`);
           st = await g.choose({
             key: 'stance', who: OW, prompt: `你還是覺得「${ch.label}」嗎？`,
             opts: [{ v: 'stay', l: `對，還是「${ch.label}」`, icon: em('👍') }, { v: 'change', l: '我想改一改', icon: em('🔄') }]
@@ -398,13 +401,13 @@ window.ISLANDS.school = {
           const ch2 = x.think.choices.find(o => o.id === nc.v);
           g.mem.choice = ch2.id;
           const nr = await g.choose({
-            prompt: `你覺得「${ch2.label}」。你的理由是什麼？`,
+            prompt: `為什麼是「${ch2.label}」？`,
             opts: op(g, ch2.reasons.filter(o => o.id !== r.v)).slice(0, 3),
             other: { l: '我有別的理由……', ph: '因為……' }
           });
           g.mem.reason = nr.l;
-          // 新的理由就是改的原因，不再另外問「是什麼讓你想改」
-          g.note(`被咕咕老師追問之後，我改成「${ch2.label}」：${nr.l}。`);
+          const w = await g.choose({ prompt: '是什麼讓你想改？', opts: op(g, x.changeWhy), other: { l: '我自己說……' } });
+          g.note(`被咕咕老師追問之後，我改成「${ch2.label}」：${nr.l}。會改是${w.l}。`);
           await g.sticker('change');
         }
         await g.say(OW, '謝謝你。明天的事，我們明天就知道了。', { note: '把眼睛瞇成一條線' });
@@ -417,8 +420,8 @@ window.ISLANDS.school = {
         g.scene('school-yard', 0);
         g.enter('kid', { x: 90, from: 'left' });
         g.enter(OW, { x: 450, from: 'right' });
-        await g.say(OW, '這一邊是「同意」，就是「我也這樣想」。', { note: '用粉筆畫線' });
-        await g.say(OW, '那一邊是「不同意」，就是「我不這樣想」。');
+        await g.say(OW, '這邊是同意：我也這樣想。', { note: '用粉筆畫線' });
+        await g.say(OW, '那邊是不同意：我不這樣想。');
         const L = x.line;
         const stops = g.young ? ['同意', '一半一半', '不同意'] : ['很同意', '有點同意', '一半一半', '有點不同意', '很不同意'];
         const last = stops.length - 1, mid = Math.floor(last / 2);
@@ -439,7 +442,7 @@ window.ISLANDS.school = {
         g.enter('kid', { x: 90, from: 'left' });
         g.enter(OW, { x: 450, from: 'right' });
         const cases = g.young ? U.youngCases.map(i => U.cases[i]) : U.cases;
-        await g.say(OW, '這題沒有標準答案。你怎麼想，就蓋哪一個。');
+        await g.say(OW, '沒有標準答案，你怎麼想，就蓋哪個章。');
         const marks = await g.game('stamp', {
           cases, host: OW, labels: ['想學', '不想學', '看情況'],
           intro: '不考試了，這個你還想學嗎？蓋一個章！', fin: '交給咕咕老師 →',
@@ -458,12 +461,12 @@ window.ISLANDS.school = {
         g.enter('kid', { x: 60, from: 'left' });
         g.enter(MO, { x: 400, pose: { map: true } });
         await g.say(MO, '……這是我的隧道。我已經挖了三個月了。', { note: '擦擦頭上的土' });
-        await g.say(MO, '還沒挖到海邊。……可是，我每天都比昨天，挖得直一點點。');
+        await g.say(MO, '……還沒挖到海邊。可是，每天都比昨天直一點。');
         g.enter(OW, { x: 230, from: 'left' });
         const ma = await g.choose({ key: 'mole', who: OW, prompt: '沒有人考嘟嘟。你覺得，他為什麼還一直挖？', opts: op(g, U.moleAsk), other: g.young ? null : { l: '我自己說……' } });
         g.emote(MO, 'heart');
         await g.say(MO, ma.v === 'better' ? '……對。看到今天比昨天好一點點，我就想再挖一鏟。' : '……嗯。我也是這樣想的。');
-        const rs = await g.choose({ key: 'ruleStance', who: OW, prompt: `你剛剛說：「${rule.l}」。聽完嘟嘟的事，要改嗎？`, opts: op(g, U.ruleStance) });
+        const rs = await g.choose({ key: 'ruleStance', who: OW, prompt: '聽完嘟嘟的事，你的理由要改嗎？', opts: op(g, U.ruleStance) });
         let ruleText = rule.l;
         if (rs.v === 'edit') {
           if (g.young) {
@@ -499,7 +502,7 @@ window.ISLANDS.school = {
         const P = x.practice;
         const log = await g.game('school-practice', Object.assign({}, P, { skills: ag(g, P.skills) }));
         const a = await g.choose({ who: 'kuai', prompt: '練習的時候，哪一刻最開心？', opts: op(g, P.after) });
-        await g.say('kuai', '我最喜歡的是……石頭跳起來的那一刻！咻咻咻！');
+        await g.say('kuai', '我最喜歡石頭跳起來的那一刻！咻咻咻！');
         g.note(`練習場：${log.map(l => `${l.name}試了 ${l.tries} 次`).join('、')}。練習的時候最開心的是：${a.l}。`);
         await g.sticker('school-practice');
       }
@@ -515,9 +518,9 @@ window.ISLANDS.school = {
         g.enter(RB, { x: 470, from: 'right', pose: { book: true } });
         await g.say(RB, '大家都很高興不考試。可是……我有一點想念考試。', { note: '抱著本子' });
         g.pose(RB, { sad: true });
-        await g.say(RB, '現在沒有考試，我不知道自己到底學會了沒有。');
-        await g.say(OW, '我先找一個：阿滿是真的很想學會。這是她話裡的好意。');
-        const f = await g.choose({ prompt: '換你。你覺得，阿滿的話裡，哪裡有道理？', opts: ag(g, T.find).map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我找到別的道理……', ph: '她說得有道理的地方是……' } });
+        await g.say(RB, '沒有考試，我不知道自己學會了沒有。');
+        await g.say(OW, '我先找一個：阿滿真的很想學會。');
+        const f = await g.choose({ prompt: '換你。阿滿的話，哪裡有道理？', opts: ag(g, T.find).map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我找到別的道理……', ph: '她說得有道理的地方是……' } });
         g.pose(RB, { book: true }); g.emote(RB, 'heart');
         await g.say(RB, '……你聽懂我在擔心什麼。');
         const a = await g.choose({ who: RB, prompt: '「考試可以讓人知道自己學會了沒」，你同意嗎？', opts: T.agree.map(o => ({ v: o.v, l: o.l })) });
@@ -536,7 +539,7 @@ window.ISLANDS.school = {
         if (which === 'learn') {
           g.scene('school-tunnel', 1);
           g.enter(MO, { x: 300 });
-          await g.narr('照你說的，大家每天都來學校。教室好熱鬧。');
+          await g.narr('照你說的，大家每天都來學校。');
           g.clearCast();
           g.scene('school-shore', 0);
           g.enter(MO, { x: 300, from: 'left' });
@@ -570,7 +573,7 @@ window.ISLANDS.school = {
           g.enter('kid', { x: 90 });
           g.enter(OW, { x: 450, from: 'right' });
         }
-        await g.say(OW, '我想問你一題。這題沒有標準答案，沒有對或錯。');
+        await g.say(OW, '這題沒有標準答案，沒有對或錯。');
         if (e.pre) await sayAll(g, OW, e.pre);
         const a = await g.choose({ who: OW, prompt: e.q, opts: op(g, e.opts), other: g.young ? null : { l: '我自己說……' } });
         g.note(`結局（${{ learn: '要來學', play: '不來了，去玩', like: '只學我喜歡的' }[which]}）：${[].concat(e.pre || []).join('')}${e.q} 我覺得：${a.l}。`);
@@ -579,7 +582,7 @@ window.ISLANDS.school = {
         g.scene('school-class', 2);
         g.enter('kid', { x: 100, from: 'left' });
         g.enter(OW, { x: 450, from: 'right' });
-        const ify = await g.choose({ prompt: '假裝你是咕咕老師。沒有考卷，你要怎麼知道學生學會了？', opts: op(g, x.ifyou), other: g.young ? null : { l: '我自己說……' } });
+        const ify = await g.choose({ prompt: '假裝你是老師。沒有考卷，怎麼知道學生會了？', opts: op(g, x.ifyou), other: g.young ? null : { l: '我自己說……' } });
         g.note(`如果我是咕咕老師，沒有考卷，我會：${ify.l}。`);
         await g.sticker('shoes');
 
@@ -588,8 +591,8 @@ window.ISLANDS.school = {
         g.enter('kid', { x: 100, from: 'left' });
         g.enter(MO, { x: 420, pose: { sad: true } });
         await g.say(MO, '考卷飛走的那天晚上，我偷偷覺得好高興。', { note: '低著頭' });
-        await g.say(MO, '因為每次考試，我都是最後一名。大家都說：「嘟嘟好慢喔。」', { note: '很小聲' });
-        const k = await g.choose({ prompt: '嘟嘟以前考試，都是最後一名。你想跟他說什麼？', opts: op(g, x.kinds), other: g.young ? null : { l: '我自己說……' } });
+        await g.say(MO, '因為每次考試，我都是最後一名。', { note: '很小聲' });
+        const k = await g.choose({ prompt: '你想跟嘟嘟說什麼？', opts: op(g, x.kinds), other: g.young ? null : { l: '我自己說……' } });
         g.pose(MO, {}); g.emote(MO, 'heart');
         await g.say(MO, (x.kinds.find(o => o.v === k.v) || {}).say || '……謝謝你。說出來，好像輕鬆多了。');
         g.note(`嘟嘟說，以前考試他總是最後一名。我跟他說：「${k.l}」。`);
@@ -638,7 +641,7 @@ window.ISLANDS.school = {
         const q = await g.game('blocks', x.myq);
         g.question(q);
         g.fx('light'); g.emote(OW, 'note');
-        await g.say(OW, '寫好了。從今天起，鈴鐺一響，就是叫大家來好奇。');
+        await g.say(OW, '從今天起，鈴鐺一響，就是叫大家來好奇。');
         await g.sticker('question');
         await g.game('lighthouse');
         await g.badge();
