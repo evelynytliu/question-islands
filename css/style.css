@@ -649,3 +649,5 @@ svg{max-width:100%}
 .drawer .say-btn.in svg{width:20px;height:20px}
 @media (max-width:480px){.opts{grid-template-columns:1fr}.say-btn{width:50px;height:50px}}
 @media (prefers-reduced-motion: reduce){.reading,.say-btn.pop{animation:none}}
+.little-note{margin:8px 0 4px;padding:8px 12px;border:1.5px dashed var(--muted);border-radius:10px;font-size:14px;line-height:1.5;color:#55525E;background:rgba(251,247,238,.7)}
+.little-note a{color:var(--stamp);font-weight:700;white-space:nowrap}

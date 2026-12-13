@@ -452,6 +452,8 @@ function letterModal() {
 }
 
 /* ---------- 設定 ---------- */
+// 6 歲以下、還不太識字的孩子：選小小思考家，請大人陪著玩（陪玩方法在大人專區）
+const LITTLE_NOTE = '<p class="little-note">👪 6 歲以下、還不太識字：選「小小思考家」，請大人坐在旁邊一起玩。<a href="#adults" data-close>陪玩方法</a></p>';
 let resetArmed = false;
 function settings() {
   const tog = (k, label, note = '') => `<label class="tg"><input type="checkbox" data-opt="${k}" ${S[k] ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span>${label}${note ? `<small>${note}</small>` : ''}</span></label>`;
@@ -460,6 +462,7 @@ function settings() {
       <button type="button" aria-pressed="${young()}" data-age="young">小小思考家<small>7–9 歲</small></button>
       <button type="button" aria-pressed="${!young()}" data-age="old">思考探險家<small>10–13 歲</small></button>
     </div>
+    ${LITTLE_NOTE}
     ${tog('music', '背景音樂')}${tog('sfx', '音效')}${tog('voice', '朗讀台詞', '目前是瀏覽器內建語音，之後換成真人錄音')}
     <div class="row"><a class="btn ghost" href="#adults" data-close>大人專區</a>
     <button type="button" class="btn ghost" id="reset">${resetArmed ? '再按一次，確定清除' : `清除${esc(kidName(curKid()))}的進度`}</button></div>
@@ -612,6 +615,7 @@ function kidForm(id) {
       <button type="button" aria-pressed="${age === 'young'}" data-kage="young">小小思考家<small>7–9 歲</small></button>
       <button type="button" aria-pressed="${age === 'old'}" data-kage="old">思考探險家<small>10–13 歲</small></button>
     </div>
+    ${LITTLE_NOTE}
     <div class="row center">${k && FAM.kids.length > 1 ? '<button type="button" class="btn ghost" id="kdel">刪除這位孩子</button>' : ''}
       <button type="button" class="btn ghost" id="kback">取消</button><button type="button" class="btn coral big" id="kok">${k ? '好了' : '加好了'}</button></div>`, 'kidf-m');
   m.addEventListener('click', e => {
@@ -1548,6 +1552,16 @@ function adults() {
     ${errLog().length ? `<h2>問題紀錄</h2><p class="small">遊戲卡住或出錯時，會記在這台裝置上。遇到問題時，可以把這一段截圖傳給開發的人。</p>
       <div class="errlog">${errLog().slice(0, 8).map(e => `<p><b>${esc(e.t)}</b> · ${esc(e.at)} · v${esc(e.v)}<br>${esc(e.m)}${e.w ? ' · ' + esc(e.w) : ''}${e.step ? `<br>停在：${esc(e.step)}` : ''}</p>`).join('')}</div>
       <button type="button" class="btn ghost" id="errclr">清除紀錄</button>` : ''}
+    <h2 id="little">6 歲以下：大人陪玩</h2>
+    <p>遊戲是為 7–13 歲設計的。6 歲以下、還不太識字的孩子也可以玩，但請大人坐在旁邊一起玩，選「小小思考家」。</p>
+    <ul>
+      <li><b>一次一關就好。</b>一關大約 3–5 分鐘，玩完就停，進度會自動存起來。不用一次玩完整座島。</li>
+      <li><b>一起聽，再用自己的話講一次。</b>角色說完話，可以問孩子：「他剛剛說什麼？」聽不懂的地方，用家裡的例子講給他聽。</li>
+      <li><b>選項唸給他聽。</b>每個選項旁邊都有喇叭可以再聽一次。讓孩子用說的，大人幫他點。</li>
+      <li><b>要打字的地方，大人幫忙打。</b>把孩子說的話照原樣打進去，不用修飾；不想說也可以略過。</li>
+      <li><b>停下來聊比玩完重要。</b>孩子對哪一題有反應，就停在那裡多聊一下，例如問「為什麼？」「如果是你呢？」。</li>
+      <li><b>挑戰關和小遊戲可以先跳過。</b>主線走完就能點亮燈塔。</li>
+    </ul>
     <h2>給大人的設定</h2>
     <div class="unlock-box" id="unlockbox">${unlockHTML()}</div>
     ${isles.map(guide).join('')}
