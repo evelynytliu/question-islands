@@ -97,3 +97,6 @@
   .prop.school-fly,.g-school-line .school-card.in,.g-school-line .school-tok.drop,.g-school-practice .school-pcard.yay,.g-school-practice .school-pcard.oops{animation:none}
   .g-school-line .school-tok,.g-school-practice .school-meter .zone{transition:none}
 }
+/* 選項旁的 emoji 小圖（和其他圖示一樣大，只是裝飾） */
+.opt .school-emo{display:grid;place-items:center;font-size:34px;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+@media (max-width:560px){.opt .school-emo{width:42px;height:42px;font-size:28px}}
