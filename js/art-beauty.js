@@ -113,7 +113,7 @@
   const songInner = () => `<rect x="0" y="0" width="110" height="70" rx="6" fill="#FBF7EE"/>${[16, 26, 36, 46, 56].map(y => `<path d="M8 ${y} H102" stroke="#C9AE86" stroke-width="1.2"/>`).join('')}
     ${[[22, 46], [38, 36], [54, 41], [70, 26], [86, 31]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.6" fill="${INK}" transform="rotate(-20 ${x} ${y})"/><path d="M${x + 4.4} ${y - 1} V${y - 20}" stroke="${INK}" stroke-width="1.4"/>`).join('')}
     <rect x="0" y="0" width="110" height="70" rx="6" fill="none" stroke="${INK}" stroke-width="1.3" transform="translate(-2.5 -2.5)"/>`;
-  // 阿嬤用了五十年的缺角杯子（10–13 歲的卡片會出現）
+  // 阿媽用了五十年的缺角杯子（10–13 歲的卡片會出現）
   const cupInner = () => `<path d="M10 14 H64 L60 58 Q37 66 14 58 Z" fill="#DDEEEA"/><path d="M64 22 C78 22 78 46 62 46" fill="none" stroke="#DDEEEA" stroke-width="6"/>
     <path d="M10 14 L18 14 L22 22 L28 14 H64" fill="none" stroke="${INK}" stroke-width="1.3"/><path d="M18 14 L22 22 L28 14 Z" fill="#E6D3B0"/>
     <path d="M24 32 q6 -6 12 0 q6 6 12 0" fill="none" stroke="#7B8FB0" stroke-width="2.4" stroke-linecap="round"/>
