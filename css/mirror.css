@@ -198,3 +198,33 @@
   .g-mmatch .mr-view{min-height:54px}
   .g-mmatch .mr-view .mr-pt{width:44px;height:44px}
 }
+
+/* 小遊戲的結尾問題：就在自畫像、連好的卡片、走過的路下面回答（答案一個一列，喇叭在右邊） */
+.g-mirror .mr-end{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;max-width:460px;margin:0 auto}
+.g-mirror .mr-ans{display:flex;flex-direction:column;gap:8px;width:100%}
+.g-mirror .mr-ans .ocell .opt{font-size:20px}
+.g-mirror .mr-write{display:flex;flex-direction:column;gap:8px;width:100%}
+.g-mirror .mr-write .row{gap:10px;flex-wrap:wrap}
+.mr-wq{display:flex;align-items:baseline;gap:8px;margin:0;font:400 19px/1.4 var(--hun)}
+.mr-wq span{color:var(--coral,#E07A5F)}
+.g-msteps .mr-opts.mr-end{display:flex}
+@media (max-width:640px){
+  .g-mirror .mr-ans .ocell .opt{font-size:18px}
+  .g-mirror .mr-write textarea{min-height:76px}
+}
+
+/* 自畫像：真的畫一張（小問在中間，選的東西在旁邊），文字變成小小的圖說 */
+.mr-portrait.has-pic{background:var(--paper2);padding:18px 14px 12px}
+.mr-portrait.has-pic b{text-align:center}
+.mr-portrait .mr-pic{display:block;width:100%;max-width:400px;height:auto;margin:2px auto 4px}
+.mr-portrait.has-pic ul{list-style:none;margin:4px auto 0;padding:0;display:grid;grid-template-columns:1fr;gap:3px;max-width:400px;font:15px/1.35 var(--hand)}
+.mr-portrait.has-pic li{display:flex;align-items:center;gap:6px;min-width:0}
+.mr-portrait .mr-pi{flex:none;width:26px;height:26px}
+@media (max-width:640px){
+  .mr-portrait.has-pic{padding:16px 10px 10px}
+  .mr-portrait.has-pic ul{font-size:14px;line-height:1.3;gap:2px}
+  .mr-portrait .mr-pi{width:22px;height:22px}
+}
+/* 三面鏡子很長：老鏡子的問題釘在上面，捲到最下面回答時也看得到 */
+.g-mmatch>.bhost{position:sticky;top:-14px;z-index:3;padding:14px 0 8px;margin-top:-14px;background:var(--paper)}
+.g-mmatch .mr-h,.g-mmatch .mr-end{scroll-margin-top:110px}

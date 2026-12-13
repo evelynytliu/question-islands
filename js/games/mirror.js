@@ -26,6 +26,43 @@
   const glass = fog => `<div class="mr-glass" aria-hidden="true">${A.mirrorGlass({ fog, glow: fog === 0 })}</div>`;
   const fogAfter = (i, n) => Math.max(0, 3 - Math.round((i + 1) * 3 / n));
 
+  // 在小遊戲畫面上直接回答：題目要看的東西（自畫像、連好的線、走過的路）還在畫面上，不用憑記憶。
+  // opts: [{ v, l, e }]，一個一列、喇叭在右；other: { l, ph } 讓 10–13 歲自己寫。回傳 { v, l }
+  const answerHere = (R, K, box, opts, other) => new Promise(res => {
+    const list = () => {
+      box.innerHTML = `<div class="mr-ans" role="group">${opts.map((o, i) => `<div class="ocell"><button type="button" class="opt" data-a="${i}">${emo(o.e)}<span><b>${K.esc(o.l)}</b></span></button>${sb(K, o.l)}</div>`).join('')}${other ? `<div class="ocell"><button type="button" class="opt other" data-a="other"><span><b>${K.esc(other.l)}</b></span></button></div>` : ''}</div>`;
+    };
+    const own = () => {
+      box.innerHTML = `<div class="write mr-write"><textarea id="mrwr" rows="2" placeholder="${K.esc(other.ph || '寫下來……')}"></textarea>
+        <div class="row center"><button type="button" class="btn ghost" data-a="back">← 回去選</button><button type="button" class="btn coral" data-a="ok" disabled>好了</button></div></div>`;
+      const t = K.$('mrwr'); t.oninput = () => { box.querySelector('[data-a=ok]').disabled = t.value.trim().length < 2; }; t.focus();
+    };
+    list();
+    box.onclick = e => {
+      const a = e.target.closest('[data-a]'); if (!a || a.disabled || R.dead) return;
+      const k = a.dataset.a;
+      if (k === 'other') { K.fx('tap'); own(); return; }
+      if (k === 'back') { K.fx('tap'); list(); return; }
+      box.onclick = null; K.fx('ok');
+      if (k === 'ok') { res({ v: '__other', l: K.$('mrwr').value.trim() }); return; }
+      a.classList.add('chosen'); a.setAttribute('aria-pressed', 'true');
+      box.querySelectorAll('.opt').forEach(z => { if (z !== a) { z.classList.add('fade'); z.disabled = true; } });
+      res({ v: opts[+k].v, l: opts[+k].l });
+    };
+  });
+  // 在小遊戲畫面上寫一句話（sayOut：不想打字的孩子可以用說的）。回傳寫的字，用說的就回傳 ''
+  const writeHere = (R, K, box, o) => new Promise(res => {
+    box.innerHTML = `<div class="write mr-write"><p class="mr-wq"><span aria-hidden="true">✎</span>${K.esc(o.prompt)}</p><textarea id="mrwr" rows="2" placeholder="${K.esc(o.ph || '')}"></textarea>
+      <div class="row center">${o.sayOut ? '<button type="button" class="btn ghost" data-w="say">我用說的（說給旁邊的人聽）</button>' : ''}<button type="button" class="btn coral" data-w="ok" disabled>好了</button></div></div>`;
+    K.speak(o.prompt, 'narr');
+    const t = K.$('mrwr'); t.oninput = () => { box.querySelector('[data-w=ok]').disabled = t.value.trim().length < 2; };
+    box.onclick = e => {
+      const w = e.target.closest('[data-w]'); if (!w || w.disabled || R.dead) return;
+      box.onclick = null; K.fx('ok');
+      res(w.dataset.w === 'ok' ? t.value.trim() : '');
+    };
+  });
+
   /* ---------- 問到底：像鏡子一樣，只問問題，幫快快看清楚自己 ----------
      data: { host, who, intro, tip, rounds: [{ say, note, cards: [{ k, q, a } | { k: 'tell', q, no }] }] }
      回傳：[{ say, q, k, a, wrong }]（wrong = 先拿了幾張「不是問題」的卡） */
@@ -150,8 +187,8 @@
   };
 
   /* ---------- 這個還是那個？：很快地選，最後變成一張自畫像 ----------
-     data: { host, intro, pairs: [{ a, b }], mix, idk, quips: { pick, mix, idk } }
-     回傳：{ picks: [{ a, b, v }], lines: [...] } */
+     data: { host, intro, pairs: [{ a, b }], mix, idk, quips: { pick, mix, idk }, end, likes, likeSay, write }
+     回傳：{ picks: [{ a, b, v }], lines: [...], like, more }（like = 孩子說自畫像像不像；more = 10–13 歲寫的一句） */
   G['mirror-pairs'] = (R, x, g, K) => {
     const hw = x.host || 'mirror-glass';
     const picks = [];
@@ -188,26 +225,49 @@
             if (n < x.pairs.length) { show(); return; }
             const lines = picks.map((q, i) => line(x.pairs[i], q.v));
             K.fx('sparkle');
-            K.$('mrpair').innerHTML = `<div class="mr-portrait"><span class="tape" aria-hidden="true"></span><b>${K.esc(x.title)}</b><ul>${lines.map(t => `<li>${K.esc(t)}</li>`).join('')}</ul></div>`;
-            K.$('mrsmall').innerHTML = '<button type="button" class="btn coral big" id="fin">收下自畫像 →</button>';
+            // 真的畫一張自畫像：中間是小問，每一題選的東西畫在旁邊；文字清單變成小小的圖說
+            const qs = picks.map((q, i) => ({ ia: x.pairs[i].ia, ib: x.pairs[i].ib, v: q.v }));
+            const pic = A.mirrorPortrait ? A.mirrorPortrait(qs, `${x.title}：${lines.join('、')}`) : '';
+            K.$('mrpair').innerHTML = `<div class="mr-portrait${pic ? ' has-pic' : ''}"><span class="tape" aria-hidden="true"></span><b>${K.esc(x.title)}</b>${pic}<ul${pic ? ' aria-hidden="true"' : ''}>${lines.map((t, i) => `<li>${pic && A.mirrorPortraitIcon ? A.mirrorPortraitIcon(qs[i]) : ''}<span>${K.esc(t)}</span></li>`).join('')}</ul></div>`;
             K.$('mrlog').remove();
+            // 「像不像你」就在自畫像下面回答：問題只問這一次，回答的時候看得到自畫像
+            const box = K.$('mrsmall'); box.classList.add('mr-end');
             K.hostSay(x.end, hw);
-            b.dataset.lines = JSON.stringify(lines);
+            if (!x.likes) { box.innerHTML = '<button type="button" class="btn coral big" id="fin">收下自畫像 →</button>'; b.dataset.lines = JSON.stringify(lines); return; }
+            answerHere(R, K, box, x.likes.map(l => ({ v: l, l }))).then(async like => {
+              if (R.dead || !K.$('mrpair')) return;
+              const miss = like.v === x.likes[x.likes.length - 1], L = x.likeSay || {};
+              if (!g.young) {
+                // 10–13 歲：在自畫像下面寫一句卡片上沒有的自己
+                K.hostSay(miss ? L.miss : L.whole, hw);
+                const more = await writeHere(R, K, box, x.write);
+                if (R.dead || !K.$('mrpair')) return;
+                K.unboard(); done({ picks, lines, like: like.l, more });
+                return;
+              }
+              K.hostSay(miss ? L.missYoung : L.again, hw);
+              setTimeout(() => {
+                if (R.dead || !K.$('mrpair')) return;
+                box.insertAdjacentHTML('beforeend', '<div class="row center"><button type="button" class="btn coral big" id="fin">收下自畫像 →</button></div>');
+                b.dataset.like = like.l; b.dataset.lines = JSON.stringify(lines);
+                const f = K.$('fin'); if (f.scrollIntoView) f.scrollIntoView({ block: 'nearest', behavior: K.reduce ? 'auto' : 'smooth' });
+              }, K.reduce ? 0 : 600);
+            });
           }, K.reduce ? 150 : 1300);
           return;
         }
-        if (e.target.closest('#fin')) { K.fx('tap'); const lines = JSON.parse(b.dataset.lines || '[]'); K.unboard(); done({ picks, lines }); }
+        if (e.target.closest('#fin')) { K.fx('tap'); const lines = JSON.parse(b.dataset.lines || '[]'), like = b.dataset.like || ''; K.unboard(); done({ picks, lines, like }); }
       };
     });
   };
 
   /* ---------- 三面鏡子：每個人眼中的快快，是在哪一刻看到的？ ----------
-     data: { host, intro, views: [{ id, who, t }], moments: [{ id, t, art }], oks, hint }（view.id 和 moment.id 一樣就是一對）
-     回傳：[{ who, t, moment }] */
+     data: { host, intro, views: [{ id, who, t }], moments: [{ id, t, art }], oks, hint, end, reals, realOther }（view.id 和 moment.id 一樣就是一對）
+     回傳：{ got: [{ who, t, moment }], real: { v, l } }（沒有 reals 的舊資料：只回傳 got 陣列） */
   G['mirror-match'] = (R, x, g, K) => {
     const hw = x.host || 'mirror-glass';
     const got = [];
-    let selV = null, selM = null;
+    let selV = null, selM = null, finish = null;   // finish：K.pend 給的 done（tryPair 在外面，要存起來才叫得到）
     const ms = shuffle(x.moments);
     const b = K.board(R, `${K.host(hw, x.intro)}
       <div class="mr-match">
@@ -238,7 +298,18 @@
         if (left > 0) K.hostSay(left === 1 && x.okOne ? x.okOne : pick(x.oks, got.length - 1), hw);
         else {
           K.hostSay(x.end, hw);
-          setTimeout(() => { if (!R.dead && K.$('mrrow')) { K.$('mrrow').innerHTML = '<button type="button" class="btn coral big" id="fin">都連好了 →</button>'; const f = K.$('fin'); if (f.scrollIntoView) f.scrollIntoView({ block: 'nearest', behavior: K.reduce ? 'auto' : 'smooth' }); } }, 700);
+          setTimeout(() => {
+            const row = K.$('mrrow'); if (R.dead || !row) return;
+            // 「哪一個才是真正的快快」就在連好的卡片下面回答，不用憑記憶，也不會再問一次
+            if (!x.reals) { row.innerHTML = '<button type="button" class="btn coral big" id="fin">都連好了 →</button>'; }
+            else {
+              row.classList.add('mr-end');
+              answerHere(R, K, row, x.reals.map(l => ({ v: l, l })), g.young ? null : x.realOther).then(real => {
+                setTimeout(() => { if (!R.dead && K.$('mrrow')) { K.unboard(); finish({ got, real }); } }, K.reduce ? 0 : 450);
+              });
+            }
+            const f = row.firstElementChild; if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest', behavior: K.reduce ? 'auto' : 'smooth' });
+          }, 700);
         }
       } else {
         K.fx('wrong');
@@ -248,6 +319,7 @@
       selV = selM = null; mark();
     };
     return K.pend(R, done => {
+      finish = done;
       b.onclick = e => {
         if (e.target.closest('#fin')) { K.fx('tap'); K.unboard(); done(got); return; }
         const v = e.target.closest('.mr-view'), m = e.target.closest('.mr-moment');
@@ -259,7 +331,7 @@
 
   /* ---------- 往心裡走三步：對自己多問幾個為什麼 ----------
      data: { host, starts: [{ id, l }], ask1, ask2, ask2Stuck, ask3, whys: { id: [...] }, values: [...], stuck }
-     回傳：{ start, why, value } */
+     回傳：{ start, why, value, knew }（knew：走到最裡面時，孩子說以前知不知道；說不出來就沒有） */
   G['mirror-steps'] = (R, x, g, K) => {
     const hw = x.host || 'mirror-glass';
     const res = {};
@@ -290,8 +362,17 @@
         K.$('mrwell').innerHTML = glass(3 - step);
         if (step < 3) { show(); return; }
         K.fx('sparkle');
-        K.$('mropts').innerHTML = '<div class="row center"><button type="button" class="btn coral big" id="fin">走到底了 →</button></div>';
         K.hostSay(res.value ? x.endFound.replace('{c}', res.value) : x.endStuck, hw);
+        // 走到最裡面了：「你以前就知道嗎？」就在走過的路下面回答，看得到自己走了哪三步
+        if (res.value && x.knows) {
+          const box = K.$('mropts'); box.classList.add('mr-end'); b.onclick = null;
+          answerHere(R, K, box, x.knows.map(l => ({ v: l, l }))).then(k => {
+            res.knew = k;
+            setTimeout(() => { if (!R.dead && K.$('mropts')) { K.unboard(); done(res); } }, K.reduce ? 0 : 450);
+          });
+          return;
+        }
+        K.$('mropts').innerHTML = '<div class="row center"><button type="button" class="btn coral big" id="fin">走到底了 →</button></div>';
       };
     });
   };

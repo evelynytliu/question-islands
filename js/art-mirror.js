@@ -189,5 +189,43 @@
       ${glint(90, 270, .6)}${glint(240, 150, .5)}${glint(340, 420, .5)}` }
   });
 
-  Object.assign(A, { mirrorGlass, mirrorHermit, mirrorHandGlass: handMirror, mirrorMoments: moments, mirrorBadge });
+  /* ---------- 「這個還是那個」的自畫像：中間是小問，每一題選的東西畫在旁邊 ----------
+     每個小圖畫在 60×60 的格子裡（中心 30,30） */
+  const P_ICON = {
+    book: `<path d="M5 22 L5 49 Q17 44 30 49 Q43 44 55 49 L55 22 Z" fill="#D9826A"/><path d="M8 19 Q19 14 30 19 L30 45 Q19 40 8 45 Z M52 19 Q41 14 30 19 L30 45 Q41 40 52 45 Z" fill="#FBF7EE"/><path d="M13 25 H25 M13 30 H25 M13 35 H22 M35 25 H47 M35 30 H47 M35 35 H44" stroke="${INK}" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>${mis('<path d="M8 19 Q19 14 30 19 Q41 14 52 19 L52 45 Q41 40 30 45 Q19 40 8 45 Z M30 19 V45"/>')}`,
+    party: `<path d="M8 54 L20 26 L36 42 Z" fill="#E9C15F"/><path d="M14 40 L26 48 M17 33 L31 44" stroke="#D9826A" stroke-width="3"/>${mis('<path d="M8 54 L20 26 L36 42 Z"/>')}<path d="M26 28 Q30 14 42 14 Q50 14 50 6" fill="none" stroke="#D9826A" stroke-width="3" stroke-linecap="round"/><path d="M32 36 Q44 28 50 36 Q54 42 58 38" fill="none" stroke="#7FB5AE" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q22 12 28 6" fill="none" stroke="#B8AED0" stroke-width="3" stroke-linecap="round"/>${[[40, 24, '#E9C15F'], [52, 22, '#D9826A'], [46, 46, '#B8AED0'], [14, 14, '#7FB5AE'], [56, 50, '#E9C15F']].map(([x, y, c], i) => `<rect x="${x - 2.5}" y="${y - 2.5}" width="5" height="5" fill="${c}" transform="rotate(${i * 25} ${x} ${y})"/>`).join('')}`,
+    shoe: `<path d="M2 26 H10 M0 33 H8 M4 40 H10" stroke="${INK}" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M14 42 Q15 26 25 26 L30 32 Q42 34 52 37 Q59 40 57 46 L15 46 Q13 45 14 42 Z" fill="#D9826A"/><path d="M14 45 H57 V49 Q57 51 55 51 H16 Q14 51 14 49 Z" fill="#FBF7EE"/><path d="M30 33 L27 38 M35 34 L32 39 M40 35 L37 40" stroke="#FBF7EE" stroke-width="2" stroke-linecap="round"/>${mis('<path d="M14 42 Q15 26 25 26 L30 32 Q42 34 52 37 Q59 40 57 46 V49 Q57 51 55 51 H16 Q14 51 14 49 Z"/>')}`,
+    think: `<path d="M16 34 Q8 27 15 19 Q16 9 29 10 Q39 4 46 13 Q57 15 53 26 Q57 36 45 37 Q38 43 28 39 Q18 43 16 34 Z" fill="#FBF7EE"/><circle cx="14" cy="45" r="4.5" fill="#FBF7EE"/><circle cx="8" cy="53" r="2.8" fill="#FBF7EE"/>${mis('<path d="M16 34 Q8 27 15 19 Q16 9 29 10 Q39 4 46 13 Q57 15 53 26 Q57 36 45 37 Q38 43 28 39 Q18 43 16 34 Z"/><circle cx="14" cy="45" r="4.5"/><circle cx="8" cy="53" r="2.8"/>')}<circle cx="24" cy="25" r="2.6" fill="${INK}"/><circle cx="33" cy="25" r="2.6" fill="${INK}"/><circle cx="42" cy="25" r="2.6" fill="${INK}"/>`,
+    bear: `<circle cx="18" cy="16" r="7" fill="#B3966C"/><circle cx="42" cy="16" r="7" fill="#B3966C"/><circle cx="18" cy="16" r="3.4" fill="#E6D3B0"/><circle cx="42" cy="16" r="3.4" fill="#E6D3B0"/><ellipse cx="30" cy="46" rx="15" ry="12" fill="#C9AE86"/><circle cx="30" cy="26" r="14" fill="#C9AE86"/><ellipse cx="30" cy="31" rx="6" ry="4.5" fill="#E6D3B0"/><circle cx="25" cy="24" r="1.9" fill="${INK}"/><circle cx="35" cy="24" r="1.9" fill="${INK}"/><path d="M28.5 29.5 H31.5 L30 31 Z" fill="${INK}"/><path d="M24 40 Q30 44 36 40" fill="none" stroke="#D9826A" stroke-width="3" stroke-linecap="round"/>${mis('<circle cx="30" cy="26" r="14"/><ellipse cx="30" cy="46" rx="15" ry="12"/>')}`,
+    friends: `${[[14, '#7FB5AE', '#3B3A48'], [46, '#E9C15F', '#8A6E4B'], [30, '#D9826A', '#3B3A48']].map(([x, c, h]) => `<path d="M${x - 11} 56 Q${x - 11} 38 ${x} 38 Q${x + 11} 38 ${x + 11} 56 Z" fill="${c}"/><circle cx="${x}" cy="${x === 30 ? 26 : 30}" r="9" fill="#F3D7BF"/><path d="M${x - 9} ${x === 30 ? 25 : 29} Q${x} ${x === 30 ? 12 : 16} ${x + 9} ${x === 30 ? 25 : 29} Q${x} ${x === 30 ? 20 : 24} ${x - 9} ${x === 30 ? 25 : 29} Z" fill="${h}"/>`).join('')}${mis('<circle cx="30" cy="26" r="9"/><path d="M19 56 Q19 38 30 38 Q41 38 41 56"/>')}`,
+    sun: `${[0, 45, 90, 135, 180, 225, 270, 315].map(r => `<path d="M30 6 V13" stroke="#E9A93F" stroke-width="3.4" stroke-linecap="round" transform="rotate(${r} 30 30)"/>`).join('')}<circle cx="30" cy="30" r="13" fill="#E9C15F"/><path d="M24 33 Q30 37 36 33" fill="none" stroke="#B8533D" stroke-width="1.8" stroke-linecap="round"/>${mis('<circle cx="30" cy="30" r="13"/>')}`,
+    moon: `<path d="M36 8 A22 22 0 1 0 52 40 A17 17 0 1 1 36 8 Z" fill="#F3D99A"/>${mis('<path d="M36 8 A22 22 0 1 0 52 40 A17 17 0 1 1 36 8 Z"/>')}${[[46, 14, 4], [54, 26, 2.6]].map(([x, y, s]) => `<path d="M${x} ${y - s} L${x + s * .3} ${y - s * .3} L${x + s} ${y} L${x + s * .3} ${y + s * .3} L${x} ${y + s} L${x - s * .3} ${y + s * .3} L${x - s} ${y} L${x - s * .3} ${y - s * .3} Z" fill="#B8AED0"/>`).join('')}`,
+    plan: `<rect x="12" y="8" width="36" height="46" rx="4" fill="#C9AE86"/><rect x="16" y="14" width="28" height="36" rx="2" fill="#FBF7EE"/><rect x="23" y="5" width="14" height="7" rx="2" fill="#8A6E4B"/>${[22, 31, 40].map(y => `<path d="M19 ${y} l2.5 2.5 l4.5 -5" fill="none" stroke="#4F7F5C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 ${y} H40" stroke="${INK}" stroke-width="1.6" opacity=".4" stroke-linecap="round"/>`).join('')}${mis('<rect x="12" y="8" width="36" height="46" rx="4"/>')}`,
+    bulb: `<path d="M8 22 L3 20 M10 10 L6 6 M30 3 V-1 M50 10 L54 6 M52 22 L57 20" stroke="#E9A93F" stroke-width="2.4" stroke-linecap="round"/><path d="M30 8 C18 8 12 18 15 27 C17 33 22 36 22 42 H38 C38 36 43 33 45 27 C48 18 42 8 30 8 Z" fill="#E9C15F"/><path d="M24 30 Q30 22 36 30" fill="none" stroke="#FBF7EE" stroke-width="2" stroke-linecap="round"/><rect x="22" y="42" width="16" height="9" rx="2" fill="#B9B4C2"/><path d="M22 46 H38" stroke="${INK}" stroke-width="1.2" opacity=".4"/><path d="M26 53 H34" stroke="#8C93A0" stroke-width="3" stroke-linecap="round"/>${mis('<path d="M30 8 C18 8 12 18 15 27 C17 33 22 36 22 42 H38 C38 36 43 33 45 27 C48 18 42 8 30 8 Z"/>')}`,
+    talk: `<path d="M10 10 H50 Q55 10 55 15 V36 Q55 41 50 41 H26 L15 51 V41 H10 Q5 41 5 36 V15 Q5 10 10 10 Z" fill="#FBF7EE"/>${mis('<path d="M10 10 H50 Q55 10 55 15 V36 Q55 41 50 41 H26 L15 51 V41 H10 Q5 41 5 36 V15 Q5 10 10 10 Z"/>')}<path d="M30 16 C26 23 23 27 23 31 A7 7 0 0 0 37 31 C37 27 34 23 30 16 Z" fill="#8CC6C0"/><path d="M26 31 Q27 34 30 35" fill="none" stroke="#FBF7EE" stroke-width="1.6" stroke-linecap="round"/>`,
+    heart: `<path d="M30 54 C14 42 5 32 5 21 C5 12 12 6 20 6 C25 6 28 9 30 12 C32 9 35 6 40 6 C48 6 55 12 55 21 C55 32 46 42 30 54 Z" fill="#F0B9A3"/>${mis('<path d="M30 54 C14 42 5 32 5 21 C5 12 12 6 20 6 C25 6 28 9 30 12 C32 9 35 6 40 6 C48 6 55 12 55 21 C55 32 46 42 30 54 Z"/>')}<path d="M30 20 C27 26 25 29 25 32 A5 5 0 0 0 35 32 C35 29 33 26 30 20 Z" fill="#8CC6C0"/>`,
+    idk: `<circle cx="30" cy="30" r="20" fill="#E6E0EE"/>${mis('<circle cx="30" cy="30" r="20"/>')}<text x="30" y="40" text-anchor="middle" font-family="LXGW WenKai TC,serif" font-size="30" font-weight="700" fill="#B8533D">?</text>`
+  };
+  // 一題選的東西：a、b 各一樣；「兩樣都有」兩樣各畫一半大；「我不知道」一個問號
+  const pickArt = q => q.v === 'a' ? P_ICON[q.ia] || P_ICON.idk : q.v === 'b' ? P_ICON[q.ib] || P_ICON.idk : q.v === 'mix'
+    ? `<g transform="translate(-2 -1) scale(.62)">${P_ICON[q.ia] || ''}</g><g transform="translate(25 24) scale(.62)">${P_ICON[q.ib] || ''}</g>` : P_ICON.idk;
+  // 圖說旁的小圖（跟畫裡的一樣）
+  const portraitIcon = q => `<svg class="mr-pi" viewBox="0 0 60 60" aria-hidden="true">${pickArt(q)}</svg>`;
+  // picks: [{ ia, ib, v }]，最多 6 題；label 是給讀螢幕的人聽的一句話
+  function mirrorPortrait(picks, label) {
+    const tints = ['#DDEEEA', '#F3E3B0', '#F6DDD3', '#E6E0EE', '#DDEEEA', '#F3E3B0'];
+    const ys = picks.length > 4 ? [44, 112, 180] : [64, 150];
+    const slots = picks.map((q, i) => {
+      const x = i % 2 ? 300 : 60, y = ys[Math.floor(i / 2)] || ys[ys.length - 1];
+      return `<g><circle cx="${x}" cy="${y}" r="31" fill="${tints[i % tints.length]}"/><circle cx="${x}" cy="${y}" r="31" fill="none" stroke="${INK}" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/><g transform="translate(${x - 26} ${y - 26}) scale(.87)">${pickArt(q)}</g></g>`;
+    }).join('');
+    return `<svg class="mr-pic" viewBox="0 0 360 224" role="img" aria-label="${(label || '我的自畫像').replace(/"/g, '')}">
+      <ellipse cx="180" cy="118" rx="78" ry="94" fill="#E6E0EE"/>
+      ${[[118, 40], [248, 52], [104, 186], [258, 178]].map(([x, y], i) => glint(x, y, i % 2 ? .45 : .6)).join('')}
+      <g transform="translate(96 20) scale(1.05)">${strip(A.kid())}</g>
+      ${slots}
+    </svg>`;
+  }
+
+  Object.assign(A, { mirrorGlass, mirrorHermit, mirrorHandGlass: handMirror, mirrorMoments: moments, mirrorBadge, mirrorPortrait, mirrorPortraitIcon: portraitIcon });
 })();

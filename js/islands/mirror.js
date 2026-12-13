@@ -162,19 +162,23 @@ window.ISLANDS.mirror = {
     mix: '兩樣都有', idk: '我不知道',
     title: '我的自畫像',
     pairs: [
-      { a: '喜歡安靜', b: '喜歡熱鬧', ea: '🤫', eb: '🎉' },
-      { a: '先做再想', b: '先想再做', ea: '🏃', eb: '🤔' },
-      { a: '喜歡一個人玩', b: '喜歡一群人玩', ea: '🧸', eb: '👫' },
-      { a: '早上精神最好', b: '晚上精神最好', ea: '☀️', eb: '🌙' },
-      { a: '照計畫來', b: '想到什麼做什麼', ea: '📋', eb: '💡', old: true },
-      { a: '難過會說出來', b: '難過會放在心裡', ea: '🗣️', eb: '🤐', old: true }
+      { a: '喜歡安靜', b: '喜歡熱鬧', ea: '🤫', eb: '🎉', ia: 'book', ib: 'party' },
+      { a: '先做再想', b: '先想再做', ea: '🏃', eb: '🤔', ia: 'shoe', ib: 'think' },
+      { a: '喜歡一個人玩', b: '喜歡一群人玩', ea: '🧸', eb: '👫', ia: 'bear', ib: 'friends' },
+      { a: '早上精神最好', b: '晚上精神最好', ea: '☀️', eb: '🌙', ia: 'sun', ib: 'moon' },
+      { a: '照計畫來', b: '想到什麼做什麼', ea: '📋', eb: '💡', ia: 'plan', ib: 'bulb', old: true },
+      { a: '難過會說出來', b: '難過會放在心裡', ea: '🗣️', eb: '🤐', ia: 'talk', ib: 'heart', old: true }
     ],
     quips: {
       pick: ['是這樣啊？', '嗯，是這樣嗎？', '原來是這樣？', '喔，是嗎？', '真的嗎？', '是這樣啊？'],
       mix: ['兩樣都有一點，對嗎？', '兩樣都有，不是很有趣嗎？', '有時候這樣，有時候那樣，對嗎？'],
       idk: ['不知道，也是一句真話，對不對？', '還不知道，也沒關係，對嗎？']
     },
-    end: '這張自畫像，像不像你呢？'
+    end: '這張自畫像，像不像你呢？',
+    // 「像不像」就在自畫像下面回答（最後一個是「少了東西」）
+    likes: ['很像', '有一點像', '少了好多東西'],
+    likeSay: { whole: '一張卡片，裝得下一整個人嗎？', miss: '少了什麼呢？', missYoung: '少了什麼呢？說給旁邊的人聽，好嗎？', again: '下次再來玩，自畫像會不會不一樣呢？' },
+    write: { prompt: '寫一句自畫像上沒有的你。', ph: '我其實也是一個……的人', sayOut: true }
   },
 
   // 小遊戲：三面鏡子
@@ -197,7 +201,10 @@ window.ISLANDS.mirror = {
     oks: ['找到了，原來是這一刻，對嗎？', '又找到一個，對不對？'],
     okOne: '只剩最後一個了，找得到嗎？',
     hint: '不是這一刻喔。再找一張，好嗎？',
-    end: '那麼，哪一個才是真正的快快呢？'
+    end: '那麼，哪一個才是真正的快快呢？',
+    // 就在連好的卡片下面回答
+    reals: ['都是真的，只是不同的時候', '要看他大部分的時候是怎樣', '要問快快自己才知道'],
+    realOther: { l: '我自己說……', ph: '我覺得……' }
   },
 
   // 第三關：阿殼換到第幾樣，就不是阿殼了？
@@ -260,7 +267,9 @@ window.ISLANDS.mirror = {
     youngValues: ['我想跟別人在一起', '我想變得更厲害', '我想開開心心的'],
     values: ['我想自由自在', '我想跟別人在一起', '我想變得更厲害', '我想被看見', '我想知道更多', '我想安安心心的'],
     endFound: '原來在你心裡最裡面的，是「{c}」嗎？',
-    endStuck: '說不出來，也是走到底了，不是嗎？'
+    endStuck: '說不出來，也是走到底了，不是嗎？',
+    // 走到最裡面時，就在走過的路下面回答
+    knows: ['我早就知道了', '我以前沒發現', '我還想再走一次']
   },
 
   // 第四關：四拍討論
@@ -488,16 +497,13 @@ window.ISLANDS.mirror = {
         const P = x.pairs;
         const res = await g.game('mirror-pairs', Object.assign({}, P, { pairs: P.pairs.filter(p => !p.old || !g.young) }));
         g.pose('mirror-glass', { fog: 0, glow: true });
-        const like = await g.choose({ who: 'mirror-glass', prompt: '這張自畫像，像不像你呢？', opts: ['很像', '有一點像', '少了好多東西'] });
-        let more = '';
-        if (like.v === '少了好多東西' || !g.young) {
-          await g.say('mirror-glass', like.v !== '少了好多東西' ? '一張卡片，裝得下一整個人嗎？' : g.young ? '少了什麼呢？說給旁邊的人聽，好嗎？' : '少了什麼呢？');
-          if (!g.young) more = await g.write({ prompt: '寫一句自畫像上沒有的你。', ph: '我其實也是一個……的人', sayOut: true });
-        }
-        if (g.young) await g.say('mirror-glass', '下次再來玩，自畫像會不會不一樣呢？');
+        // 「像不像你」和 10–13 歲寫的那一句，都在小遊戲的自畫像下面完成（看得到自畫像）
+        const like = res.like, more = res.more || '';
+        // 7–9 歲說「少了好多東西」：自畫像畫面上問了「少了什麼」，這裡再接「下次再來玩」
+        if (g.young && like === P.likes[P.likes.length - 1]) await g.say('mirror-glass', P.likeSay.again);
         const mix = res.picks.filter(p => p.v === 'mix').length;
         await g.say('kid', mix ? `我選了 ${mix} 次「${P.mix}」。原來我不只一種樣子。` : '原來我是這樣的人……嗎？');
-        g.note(`我的自畫像：${res.lines.join('；')}。我覺得${like.l}${more ? `。還有：${more}` : ''}。`);
+        g.note(`我的自畫像：${res.lines.join('；')}。我覺得${like}${more ? `。還有：${more}` : ''}。`);
         await g.sticker('mirror-portrait');
       }
     },
@@ -582,12 +588,8 @@ window.ISLANDS.mirror = {
         await g.say('kuai', '大家說的我，怎麼都不一樣？慢慢說我膽小，阿殼說我很吵！');
         await g.say('mirror-glass', '他們看到的，是哪一刻的你呢？');
         const E = x.eyes;
-        const got = await g.game('mirror-match', Object.assign({}, E, { views: E.views.filter(v => !v.old || !g.young), moments: E.moments.filter(m => !m.old || !g.young) }));
-        await g.say('mirror-glass', '這一題沒有標準答案。你覺得呢？');
-        const real = await g.choose({
-          who: 'kuai', prompt: '你覺得，哪一個才是真正的快快？',
-          opts: ['都是真的，只是不同的時候', '要看他大部分的時候是怎樣', '要問快快自己才知道'], other: g.young ? null : { l: '我自己說……' }
-        });
+        // 「哪一個才是真正的快快」在小遊戲裡、連好的卡片下面回答（看得到三個人說的話和那一刻）
+        const { got, real } = await g.game('mirror-match', Object.assign({}, E, { views: E.views.filter(v => !v.old || !g.young), moments: E.moments.filter(m => !m.old || !g.young) }));
         if (/問快快/.test(real.l)) await g.say('kuai', '可是……我以前一直以為自己什麼都不怕耶。我自己看的，也不一定準。');
         else if (/大部分/.test(real.l)) await g.say('kuai', '大部分的時候……那我要一直被大家看著，才知道嗎？好累喔。');
         else await g.say('kuai', '又膽小、又勇敢、又很吵……我好像是一整盒的松鼠！');
@@ -664,10 +666,11 @@ window.ISLANDS.mirror = {
         const St = x.steps;
         const res = await g.game('mirror-steps', g.young ? Object.assign({}, St, { starts: St.youngStarts.map(id => St.starts.find(o => o.id === id)), values: St.youngValues }) : St);
         g.pose('mirror-glass', { fog: res.value ? 0 : 1, glow: !!res.value });
+        // 走到最裡面的孩子，已經在走過的路下面回答了；說不出來的孩子才在這裡問
+        const knew = res.knew || await g.choose({ prompt: '走完三步，你發現了什麼？', opts: ['我早就知道了', '我以前沒發現', '我還想再走一次'] });
+        await g.say('mirror-glass', knew.v === '我以前沒發現' ? '原來心裡最裡面，也藏著你不知道的事，對嗎？' : '下次再走一次，會不會走到別的地方呢？');
         let alt = '';
         if (!g.young && res.value) alt = await g.write({ prompt: `如果有一天，不能再做${res.start === 'other' ? '你最喜歡的那件事' : `「${res.startL}」`}了，你還可以用什麼方法，得到「${res.value.replace(/^我想/, '')}」？`, ph: '我還可以……', sayOut: true });
-        const knew = await g.choose({ prompt: '走完三步，你發現了什麼？', opts: ['我早就知道了', '我以前沒發現', '我還想再走一次'] });
-        await g.say('mirror-glass', knew.v === '我以前沒發現' ? '原來心裡最裡面，也藏著你不知道的事，對嗎？' : '下次再走一次，會不會走到別的地方呢？');
         g.note(`往心裡走三步：${res.start === 'other' ? '我喜歡的事，還說不出來' : `我喜歡「${res.startL}」`}，${res.why || '（為什麼？說不出來）'}。再往裡：${res.value || '說不出來'}。${alt ? `不能做的話，我還可以：${alt}。` : ''}我覺得：${knew.l}。`);
         await g.sticker('mirror-deep');
       }
