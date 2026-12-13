@@ -139,3 +139,8 @@
   .g-mirror .say-btn.in svg{width:20px;height:20px}
   .g-mirror .mr-btns .say-btn,.g-mirror .mr-small .say-btn{width:44px;height:44px}
 }
+
+/* 選項旁的小圖（emoji）：選擇題、往心裡走三步、這個還是那個 */
+.opt .ic.mr-emo{width:44px;height:44px;display:grid;place-items:center;font:30px/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+.g-mirror .mr-half .mr-emo{display:block;font:34px/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;margin-bottom:4px}
+@media (max-width:560px){ .opt .ic.mr-emo{width:34px;height:34px;font-size:24px} .g-mirror .mr-half .mr-emo{font-size:28px} }

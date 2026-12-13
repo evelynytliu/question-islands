@@ -7,6 +7,8 @@
   const A = window.ART;
   // 先聽再選：每個要孩子選的按鈕都有一顆喇叭（舊版引擎沒有 sayBtn 就不放）
   const sb = (K, t, inside) => K.sayBtn ? K.sayBtn(t, !!inside) : '';
+  // 選項旁的小圖：只給眼睛看，不會被念出來
+  const emo = e => e ? `<span class="ic mr-emo" aria-hidden="true">${e}</span>` : '';
 
   // 新角色：w 是舞台寬度（600），ar 是高 / 寬
   window.CAST_EXT = Object.assign(window.CAST_EXT || {}, {
@@ -153,7 +155,7 @@
     K.hostSay(x.intro, hw);
     const show = () => {
       const p = x.pairs[n]; busy = false;
-      K.$('mrpair').innerHTML = `<button type="button" class="mr-half a" data-v="a">${K.esc(p.a)}${sb(K, p.a, 1)}</button><span class="or">還是</span><button type="button" class="mr-half b" data-v="b">${K.esc(p.b)}${sb(K, p.b, 1)}</button>`;
+      K.$('mrpair').innerHTML = `<button type="button" class="mr-half a" data-v="a">${emo(p.ea)}<span>${K.esc(p.a)}</span>${sb(K, p.a, 1)}</button><span class="or">還是</span><button type="button" class="mr-half b" data-v="b">${emo(p.eb)}<span>${K.esc(p.b)}</span>${sb(K, p.b, 1)}</button>`;
       setTimeout(() => { if (!R.dead) K.speak(`${p.a}，還是${p.b}？`, 'narr'); }, 200);
     };
     const line = (p, v) => v === 'a' ? p.a : v === 'b' ? p.b : v === 'mix' ? `有時候${p.a}，有時候${p.b}` : `${p.a}還是${p.b}？還不知道`;
@@ -249,10 +251,10 @@
         <div class="mr-trail" id="mrtrail"></div></div>
       <div class="mr-opts" id="mropts" role="group"></div>`, 'g-mirror g-msteps');
     const asks = [x.ask1, x.ask2, x.ask3];
-    const opts = () => step === 0 ? x.starts.map(s => ({ v: s.id, l: s.l })) : step === 1 ? (x.whys[res.start] || x.whys.other).map(l => ({ v: l, l })) : x.values.map(l => ({ v: l, l }));
+    const opts = () => step === 0 ? x.starts.map(s => ({ v: s.id, l: s.l, e: s.e })) : step === 1 ? (x.whys[res.start] || x.whys.other).map(l => ({ v: l, l })) : x.values.map(l => ({ v: l, l, e: (x.valueE || {})[l] }));
     const show = () => {
       K.hostSay((step === 1 && res.start === 'other' && x.ask2Stuck ? x.ask2Stuck : asks[step]).replace('{a}', res.startL || '').replace('{b}', (res.why || '').replace(/^因為/, '')), hw);
-      K.$('mropts').innerHTML = opts().concat([{ v: '__stuck', l: x.stuck }]).map(o => `<div class="ocell"><button type="button" class="opt${o.v === '__stuck' ? ' other' : ''}" data-v="${K.esc(o.v)}"><span><b>${K.esc(o.l)}</b></span></button>${sb(K, o.l)}</div>`).join('');
+      K.$('mropts').innerHTML = opts().concat([{ v: '__stuck', l: x.stuck }]).map(o => `<div class="ocell"><button type="button" class="opt${o.v === '__stuck' ? ' other' : ''}" data-v="${K.esc(o.v)}">${emo(o.e)}<span><b>${K.esc(o.l)}</b></span></button>${sb(K, o.l)}</div>`).join('');
     };
     return K.pend(R, done => {
       show();
