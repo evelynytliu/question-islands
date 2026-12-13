@@ -541,5 +541,9 @@ window.VOICE_CLIPS = Object.assign(window.VOICE_CLIPS || {}, {
 "你沒有親眼看過，也相信地球是圓的。可是你原本的理由是：沒有人親眼看到。": "voice/zhenjia/bb307ee0e834.mp3",
 "氣象報告一說，你就不出海。可是你原本的理由是：不能別人一說，就躲起來。": "voice/zhenjia/54331fbd3071.mp3",
 "你說會相信。可是你原本想先查清楚，再決定。": "voice/zhenjia/de17a8f13d93.mp3",
-"你說有些萬一很少發生。可是你原本的理由是：萬一是真的，很危險。": "voice/zhenjia/5227dfa0b2b4.mp3"
+"你說有些萬一很少發生。可是你原本的理由是：萬一是真的，很危險。": "voice/zhenjia/5227dfa0b2b4.mp3",
+"otter|你蓋了3個看情況。那……是看什麼情況呢？": "voice/zhenjia/bd249b8736f1.mp3",
+"otter|你蓋了4個看情況。那……是看什麼情況呢？": "voice/zhenjia/fe2bfc53bcb1.mp3",
+"otter|你蓋了5個看情況。那……是看什麼情況呢？": "voice/zhenjia/2e6add77ac87.mp3",
+"otter|你蓋了6個看情況。那……是看什麼情況呢？": "voice/zhenjia/704788191fd1.mp3"
 });
