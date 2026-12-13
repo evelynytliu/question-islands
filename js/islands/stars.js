@@ -383,7 +383,7 @@ window.ISLANDS.stars = {
         g.enter('kuai', { x: 240 });
         g.enter('man', { x: 360, flip: true });
         await says(g, null, ['後來，布丁老了。', '去年春天，布丁死了。']);
-        await says(g, null, ['「死了」，就是身體停下來了。', '不會再呼吸，不會再吃東西。']);
+        await says(g, null, ['「死了」，就是身體停下來了。', '不會再呼吸，不會再吃東西，也不會再痛了。']);
         await g.choose({
           multi: true, prompt: Y(g, '你猜，小問心裡覺得怎麼樣？可以點好幾個。', '你猜，小問心裡有哪些感覺？可以選好幾個。'),
           opts: ag(g, [{ v: 'sad', l: '難過', icon: em(g, '😢') }, { v: 'miss', l: '想念', icon: em(g, '💭') }, { v: 'warm', l: '暖暖的', icon: em(g, '🤗') },
@@ -429,6 +429,7 @@ window.ISLANDS.stars = {
         // 快快和慢慢家的說法：不一樣，也都可以
         await g.say('kuai', '我奶奶說，爺爺變成一棵大松樹了。', { note: '小聲' });
         await g.say('man', '……我們烏龜家……說……離開的……會回到海裡。');
+        await g.say('man', '……我不知道……是不是真的。……可是……我喜歡這個說法。');
         await g.say(OWL, '回家以後，可以問問家人：「我們家是怎麼想的？」');
         await g.say(OWL, '明天晚上，帶布丁的相簿來星星塔。');
       }
@@ -441,6 +442,7 @@ window.ISLANDS.stars = {
         g.scene('stars-hill', 3);
         g.enter('kid', { x: 120, from: 'left' });
         g.enter(OWL, { x: 480, from: 'right', flip: true, pose: { lamp: true } });
+        await g.say(OWL, '很久以前，人們把星星連起來，畫成圖，叫做「星座」。');
         const sh = await g.choose({
           who: OWL, prompt: '來畫一個你自己的星座！你想畫哪一個？',
           opts: ag(g, d.shapes).map(s => ({ v: s.v, l: s.l, icon: em(g, s.e) }))
@@ -492,6 +494,7 @@ window.ISLANDS.stars = {
         await g.say('man', '……那……布丁的媽媽……又是從哪裡來的？');
         g.hop('kuai');
         await g.say('kuai', '從布丁的外婆……的外婆……的外婆……的外婆……', { note: '越說越長' });
+        await g.say(OWL, '一直往前問「那之前呢？」，就會問到最早最早的生命。');
         const O = x.origin;
         const or = await g.choose({ key: 'origin', who: OWL, prompt: O.prompt, opts: g.young ? yo(g, O.young) : ag(g, O.opts), other: { l: '我自己說……', ph: '我覺得……' } });
         await says(g, OWL, ['科學家說，最早的生命很小很小。', '也有很多家庭，用自己相信的故事來回答。', '大家都還在找。']);
@@ -501,7 +504,7 @@ window.ISLANDS.stars = {
         // 星星做的
         g.move(OWL, 460);
         g.fx('sparkle');
-        await says(g, OWL, ['你的身體裡，有很小很小的東西。', '它們很久很久以前，是在星星裡做出來的。']);
+        await says(g, OWL, ['你的身體裡，有很小很小的東西。', '它們很久很久以前，是在星星裡做出來的。', '布丁也是，快快和慢慢也是。']);
         const fe = await g.choose({
           prompt: '身體裡有星星做的東西。你覺得怎麼樣？',
           opts: g.young ? yo(g, [{ v: 'wow', l: '好神奇', sub: '因為我和星星有關係', e: '✨' }, { v: 'hmm', l: '有點想不通', sub: '因為星星那麼遠', e: '🤔' }])
