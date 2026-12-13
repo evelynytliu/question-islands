@@ -12,6 +12,8 @@
   const A = window.ART;
   const sb = (K, t, inside) => K.sayBtn ? K.sayBtn(t, !!inside) : '';
   const wait = (R, ms) => new Promise(res => setTimeout(() => res(!R.dead), ms));
+  // 泡泡換回操作說明，但不念出來（放對了不用說話，只是把上一句「先找更早的一張」換掉）
+  const quiet = t => { const p = document.getElementById('bh'); if (p && t) p.textContent = t; };
 
   // 新角色：w 是舞台寬度（600），ar 是高 / 寬
   window.CAST_EXT = Object.assign(window.CAST_EXT || {}, {
@@ -169,7 +171,8 @@
           return;
         }
         K.fx('ok'); place(i);
-        if (n < N) { K.hostSay((x.oks || ['放好了。'])[n % (x.oks || [1]).length], hw); return; }
+        // 放對了：照片自己飛進相簿，不用再說話（x.oks 有給才說）
+        if (n < N) { if (x.oks && x.oks.length) K.hostSay(x.oks[n % x.oks.length], hw); else quiet(x.turn); return; }
         phase = 'done'; K.fx('sparkle');
         K.hostSay(x.done, hw);
         K.$('sarow').innerHTML = '<button type="button" class="btn coral big" id="safin">看布丁的一生 →</button>';
@@ -178,7 +181,7 @@
   };
 
   /* ---------- 生命接力圈：四格排成一個圈 ----------
-     data: { host, intro, demo: { name, cards }, demoSay: [三句], turn, cycles: [{ name, cards, hints }], oks, done } */
+     data: { host, intro, demo: { name, cards }, demoSay: [開頭, （中間，可省）, 結尾], turn, cycles: [{ name, cards, hints }], oks（可省）, done } */
   G['stars-ring'] = (R, x, g, K) => {
     const hw = x.host || 'stars-owl', log = [];
     const b = K.board(R, `${K.host(hw, x.intro)}
@@ -202,10 +205,10 @@
     return K.pend(R, done => {
       // 示範：種子的接力圈
       clear(x.demo.name);
-      x.demo.cards.forEach((c, i) => timers.push(setTimeout(() => { if (R.dead) return; fill(i, c); K.fx('pop'); if (i === 0) K.hostSay(x.demoSay[0], hw); if (i === 2) K.hostSay(x.demoSay[1], hw); }, (K.reduce ? 100 : 1700) + i * (K.reduce ? 50 : 1300))));
+      x.demo.cards.forEach((c, i) => timers.push(setTimeout(() => { if (R.dead) return; fill(i, c); K.fx('pop'); if (i === 0) K.hostSay(x.demoSay[0], hw); if (i === 2 && x.demoSay.length > 2) K.hostSay(x.demoSay[1], hw); }, (K.reduce ? 100 : 1700) + i * (K.reduce ? 50 : 1300))));
       timers.push(setTimeout(() => {
         if (R.dead) return;
-        b.querySelector('.stars-ringbox').classList.add('lit'); K.fx('sparkle'); K.hostSay(x.demoSay[2], hw);
+        b.querySelector('.stars-ringbox').classList.add('lit'); K.fx('sparkle'); K.hostSay(x.demoSay[x.demoSay.length - 1], hw);
         K.$('srrow').innerHTML = '<button type="button" class="btn coral big" id="srgo">換我排 →</button>';
       }, (K.reduce ? 400 : 1700 + 4 * 1300)));
       R.cleanup = () => timers.forEach(clearTimeout);
@@ -220,7 +223,7 @@
           return;
         }
         K.fx('ok'); fill(n, cur.cards[i]); c.classList.add('gone'); setTimeout(() => c.remove(), 280); n++;
-        if (n < 4) { K.hostSay((x.oks || ['接上了。'])[n % (x.oks || [1]).length], hw); return; }
+        if (n < 4) { if (x.oks && x.oks.length) K.hostSay(x.oks[n % x.oks.length], hw); else quiet(x.turn); return; }
         phase = 'done'; log.push(cur.name);
         b.querySelector('.stars-ringbox').classList.add('lit'); K.fx('sparkle');
         K.hostSay(`${x.done}${cur.cards[3].t}，又接回第一格。`, hw);
