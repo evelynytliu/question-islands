@@ -48,11 +48,11 @@ window.ISLANDS.haoren = {
 
   // 第一回合：鵝阿姨考考你的理由
   // 順序：鵝阿姨一句一句說 ask（一小段故事）→ 孩子回答 q（用鵝阿姨的聲音念；沒寫 q 就把 ask 的最後一句當題目，不重複念）
-  // → 10–13 歲再聽 old（不用回答）→ 鵝阿姨把話接回剛剛的選擇 → 才問要不要改。ai 是答案旁的小圖。
+  // → 鵝阿姨把話接回剛剛的選擇 → 才問要不要改。ai 是答案旁的小圖。old 是延伸問題（快節奏版不念，先留著）。
   // fit 跟 ans 一個對一個：keep＝這個回答撐住原本的想法（鵝阿姨肯定，不問要不要改）；shake＝跟原本的想法衝突（先點出來，再問要不要改）；open＝看不出來（照原本的問法）
   followups: {
     'not-mine': { ask: ['海浪沖上來一顆漂亮的貝殼。'], q: '貝殼也不是你的。可以撿回家嗎？', ans: ['可以，貝殼不是別人的東西', '不可以，它也不是我的', '要看情況'], fit: ['shake', 'keep', 'open'], ai: ['🙆', '🙅', '🤔'], old: '什麼東西，才算是「某個人的」？' },
-    'sad': { ask: ['如果主人是海豹先生呢？', '他家裡有一百包點心。', '少了一包，他根本不會發現。'], q: '你會怎麼做？', ans: ['還是要還，那還是他的', '那就可以留下來', '我不確定'], fit: ['keep', 'shake', 'open'], ai: ['🎁', '😋', '🤔'], old: '東西是誰的，跟他有多少，有關係嗎？' },
+    'sad': { ask: ['如果主人是海豹先生，他家裡有一百包點心呢？', '少了一包，他根本不會發現。'], q: '你會怎麼做？', ans: ['還是要還，那還是他的', '那就可以留下來', '我不確定'], fit: ['keep', 'shake', 'open'], ai: ['🎁', '😋', '🤔'], old: '東西是誰的，跟他有多少，有關係嗎？' },
     'scolded': { ask: ['我這裡有一件隱形披風。', '穿上它，別人就看不到你。'], art: 'cloak', q: '沒有人會發現。你還會還嗎？', ans: ['會，還是要還', '不會，反正不會被罵', '我不確定'], fit: ['keep', 'shake', 'open'], ai: ['🎁', '🙅', '🤔'], old: '沒有人看到的時候，跟有人看到的時候，你做的事一樣嗎？' },
     'nobody': { ask: ['如果島上每個人撿到東西，都說「反正沒人知道」……', '有一天，小問的帽子被風吹走了。'], art: 'island', q: '會發生什麼事？', ans: ['大家弄丟的東西，都找不回來了', '小問的帽子，就被別人拿走了', '好像也還好'], fit: ['shake', 'shake', 'keep'], ai: ['😢', '🧢', '🤷'] },
     'hungry': { ask: ['如果你剛吃飽，你會怎麼做？'], ans: ['那就還回去', '還是想留下來', '我不確定'], fit: ['keep', 'shake', 'open'], ai: ['🎁', '😋', '🤔'], old: '如果主人比你更餓呢？' },
@@ -78,10 +78,11 @@ window.ISLANDS.haoren = {
     // 名字和為什麼島的郵筒一樣（手機上一行只放得下四個字）
     names: { fact: '查得到', feel: '我喜歡的', view: '要講理由' },
     // 鵝阿姨先示範：用不在遊戲裡的三張紙條
+    // 一張一句，句子裡就有抽屜的名字
     demo: [
-      { t: '長椅是木頭做的。', to: 'fact', why: ['去摸一摸、看一看，就知道。'] },
-      { t: '海鳥很可愛。', to: 'feel', why: ['每個人覺得的不一樣，誰都沒錯。'] },
-      { t: '說謊一定不對嗎？', to: 'view', why: ['大家想得不一樣。', '要說出你的想法，還有為什麼。'] }
+      { t: '長椅是木頭做的。', to: 'fact', say: '「長椅是木頭做的」，摸摸看就查得到。' },
+      { t: '海鳥很可愛。', to: 'feel', say: '「海鳥很可愛」，是我喜歡的，每個人不一樣。' },
+      { t: '說謊一定不對嗎？', to: 'view', say: '「說謊一定不對嗎？」大家想得不一樣，要講理由。' }
     ],
     slips: [
       { id: 'pineapple', t: '點心是鳳梨酥', d: 'fact' },
@@ -160,7 +161,6 @@ window.ISLANDS.haoren = {
     kinds: ['謝謝你告訴我們', '你可以去還她一顆松果', '我也做過類似的事'],
     kuai3: '……那我明天去找她。',
     man1: '沒有人看到的時候……你是誰……是不是……才是真正的你？',
-    man1Young: '沒有人看到的時候……要不要做對的事……我也想過……',
     man2: ['我有一次……撿到一把傘……想了三天要不要還。', '想好的時候……雨停了……主人也搬家了。', '……想太久……好像也是……一種沒有還。'],
     agreeAsk: '你同意誰說的話？可以選很多個。',
     agrees: [
@@ -174,7 +174,8 @@ window.ISLANDS.haoren = {
     name: '慎獨',
     front: '兩千多年前，中國有一本很老的書說：一個人的時候，沒有人看到，更要小心自己做的事。',
     claim: '沒有人看到的時候，更要小心自己做的事。',
-    older: '孔子也說過「己所不欲，勿施於人」：自己不希望別人怎麼對你，就不要那樣對別人。',
+    // 10–13 歲的延伸（孔子「己所不欲，勿施於人」）快節奏版先不念，留在大人專區的陪聊指南
+    older: '',
     back: '你同意嗎？',
     opts: ['同意，因為沒人看到，也是我自己在做', '不同意，因為沒人看到就沒關係', '同意一部分，因為我還在想']
   },
@@ -243,13 +244,12 @@ window.ISLANDS.haoren = {
       async run(g, x) {
         g.scene('bench', 0);
         g.enter('kid', { x: 110, from: 'left' });
-        await g.narr('放學路上，小問經過一張長椅。');
         g.emote('kid', '?');
         await g.find({
           prompt: '長椅下面，好像有東西在發亮。點點看！',
           spots: [{ id: 'under', x: 220, y: 196, w: 150, h: 46, label: '長椅下面', on: async () => {
             g.prop('snack', g.A.snack(), { x: 262, y: 206, w: 64, cls: 'pop' });
-            await g.narr('一包點心！綁著紅色緞帶。');
+            await g.wait(900);
             g.unprop('snack');
             g.move('kid', 150); g.pose('kid', { hold: true, mouth: 'o' });
             g.scribble('smell', '香香的……', 210, 64, -6);
@@ -259,13 +259,12 @@ window.ISLANDS.haoren = {
         g.pose('kid', { hold: true });
         g.unprop('smell');
         g.look('kid');
-        await g.narr('小問左看看，右看看。');
+        // 小問左看右看、海鳥飛過去：用演的，只說一句「沒有人」（這是兩難的前提，要先說清楚）
         g.gulls();
-        await g.narr('沒有人。只有一隻海鳥飛過去，連頭都沒有回。');
+        await g.narr('四周一個人都沒有。');
         g.enter('kuai', { x: 430, from: 'right' });
         g.emote('kuai', '!');
         await g.say('kuai', '我知道！撿到就是你的！');
-        await g.say('kuai', '小橡說，它也想吃一口！', { note: '舉起橡實' });
         await g.find({
           prompt: '包裝上好像夾著什麼？點點小問手上的點心。',
           spots: [{ id: 'pack', x: 112, y: 190, w: 76, h: 52, label: '小問手上的點心', on: async () => {
@@ -282,7 +281,7 @@ window.ISLANDS.haoren = {
         await g.wait(700);
         g.fx('gulp'); g.scribble('g2', '咕嚕……', 230, 166, 6);
         g.emote('kid', 'sweat');
-        await g.narr('小問的肚子咕嚕叫了一聲，又一聲。');
+        await g.wait(900);
 
         g.scene('bench', 2);
         g.move('kid', 290);
@@ -307,7 +306,6 @@ window.ISLANDS.haoren = {
 
         g.enter('goose', { x: 480, from: 'right' });
         await g.say('goose', '咳咳。我是鵝阿姨，失物招領亭是我管的。');
-        await g.say('goose', g.young ? '我想問你一個問題。' : `你說「${r.l}」。我來考考這個理由。`);
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
         if (f.art === 'cloak') { g.pose('goose', { cloak: true }); g.fx('sparkle'); }
         if (f.art === 'island') {
@@ -322,35 +320,29 @@ window.ISLANDS.haoren = {
         const q = f.q || f.ask[f.ask.length - 1];
         const a = await g.choose({ who: 'goose', prompt: q, opts: f.ans.map((l, n) => ({ v: l, l, icon: x.em((f.ai || [])[n]) })), other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`鵝阿姨問我：「${q}」我說：${a.l}。`);
-        await g.say('goose', `「${a.l}」。嗯，我懂了。`);
-        if (!g.young && f.old) await g.say('goose', `再多想一步：${f.old}這個不用回答我，放在心裡想就好。`);
         if (f.art === 'island') { g.scene('bench', 2); g.hideCast(false); }
         g.pose('goose', {});
         const fit = a.v === '__other' ? 'open' : ((f.fit || [])[f.ans.indexOf(a.v)] || 'open');
         if (fit === 'keep') {
           // 回答撐住了原本的想法：肯定孩子，不再問要不要改
-          await g.say('goose', '你想得很清楚。這樣看來，你原本的想法還站得住。');
+          await g.say('goose', '想得很清楚！你原本的想法站得住。');
           g.note(`被鵝阿姨追問之後，我守住原本的想法「${ch.label}」。`);
           await g.sticker('hold');
         } else {
-        if (fit === 'shake') await g.say('goose', '嗯……你剛剛這樣回答，跟你原本選的，好像不太一樣喔。');
-        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-        const because = r.l.startsWith('因為') ? r.l : '因為' + r.l;
-        if (g.young) {
-          await g.say('goose', '我們回到剛剛的點心。');
-          await g.say('goose', `你剛剛選了「${ch.label}」，${because}。`);
-          await g.say('goose', '想改，或不改，都可以喔。');
-        } else {
-          await g.say('goose', `我們回到剛剛的點心。你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
-          await g.say('goose', '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+        // shake：先說出矛盾，就直接問要不要改；open：提醒一次剛剛的選擇和理由，孩子才知道為什麼要問「改不改」
+        if (fit === 'shake') await g.say('goose', '嗯……這跟你原本選的，好像不太一樣喔。');
+        else {
+          const because = r.l.startsWith('因為') ? r.l : '因為' + r.l;
+          if (g.young) await g.say('goose', `你剛剛選了「${ch.label}」，${because}。`);
+          else await g.say('goose', `你剛剛選了「${ch.label}」，理由是「${r.l}」。`);
         }
         const st = await g.choose({
-          key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`,
+          key: 'stance', prompt: fit === 'shake' ? '想到這裡，你要改一改嗎？' : `你還是覺得「${ch.label}」嗎？`,
           opts: [{ v: 'stay', l: `對，我還是覺得「${ch.label}」`, icon: x.em('👍') }, { v: 'change', l: '我想改一下我的想法', icon: x.em('🔄') }]
         });
+        // 選完直接拿貼紙，不再多說一句稱讚
         if (st.v === 'stay') {
           const w = await g.choose({ prompt: '你為什麼還是這樣想？', opts: x.stayWhy, other: { l: '我自己說……' } });
-          await g.say('goose', '守住了，而且說出了理由。我記下來了。');
           g.note(`被鵝阿姨追問之後，我守住原本的想法：${w.l}。`);
           await g.sticker('hold');
         } else {
@@ -367,7 +359,6 @@ window.ISLANDS.haoren = {
           });
           g.mem.choice = ch2.id;
           const w = await g.choose({ prompt: '是什麼讓你想改？', opts: x.changeWhy, other: { l: '我自己說……' } });
-          await g.say('goose', '改了，也說出為什麼改。這也很不簡單。我記下來了。');
           g.note(`被鵝阿姨追問之後，我改成「${ch2.label}」，${nr.l.startsWith('因為') ? nr.l : '因為' + nr.l}。會改是${w.l}。`);
           await g.sticker('change');
         }
@@ -384,13 +375,12 @@ window.ISLANDS.haoren = {
         g.scene('booth', 1);
         g.enter('kid', { x: 120, from: 'left' });
         g.enter('goose', { x: 490, from: 'right' });
-        await g.say('goose', '歡迎來到失物招領亭！');
+        // 「算不算好人？選一個章」由蓋章遊戲自己念，這裡不再先說一次
         await g.say('goose', '我在整理一本登記表，叫做「好人登記處」。');
-        await g.say('goose', '每一張卡片，你幫我蓋一個章：算不算好人？');
         await g.say('goose', '這沒有標準答案。你怎麼覺得，就怎麼蓋。');
         const marks = await g.game('stamp', { cases: g.young ? x.stamp.cases.slice(0, 5) : x.stamp.cases });
         const maybe = marks.filter(m => m === '看情況').length;
-        await g.say('goose', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。我們來想一條規則。` : '蓋得真快！我看看……嗯哼。');
+        if (maybe >= 2) await g.say('goose', `你蓋了 ${maybe} 個「看情況」。我們來想一條規則。`);
         const rule = await g.choose({
           key: 'rule', who: 'goose', prompt: '那你覺得，好人是怎樣的人？',
           opts: x.stamp.rules.map(o => ({ v: o.id, l: o.label, icon: x.em(o.ic) })),
@@ -398,8 +388,7 @@ window.ISLANDS.haoren = {
         });
         const counter = rule.v === '__other' ? x.stamp.otherCounter : x.stamp.rules.find(o => o.id === rule.v).counter;
         g.emote('goose', '!');
-        await g.say('goose', '你選的，就是你的「好人規則」。');
-        await g.say('goose', '我來考考它。');
+        await g.say('goose', '這是你的「好人規則」。我來考考它。');
         for (const t of counter) await g.say('goose', t);
         g.emote('kid', '?');
         const rs = await g.choose({
@@ -428,21 +417,14 @@ window.ISLANDS.haoren = {
         g.scene('booth', 1);
         g.enter('kid', { x: 120, from: 'left' });
         g.enter('goose', { x: 490, from: 'right' });
-        await g.say('goose', '糟糕，紙條全混在一起了！');
         const dw = x.drawers;
-        await g.say('goose', '我有三個抽屜。我先示範給你看。');
-        for (const d of dw.demo) {
-          await g.say('goose', `「${d.t}」${d.why[0]}`);
-          for (const w of d.why.slice(1)) await g.say('goose', w);
-          await g.say('goose', `所以放進「${dw.names[d.to]}」。`);
-        }
-        await g.say('goose', '換你了！幫我把每張紙條，拖進對的抽屜。');
+        // 示範一張一句；「把紙條拖進對的抽屜」由遊戲自己念，「全部放好了」也是
+        await g.say('goose', '我有三個抽屜。');
+        for (const d of dw.demo) await g.say('goose', d.say);
         await g.game('drawers', dw);
-        await g.say('goose', '全部放好了！');
         await g.say('goose', '「撿到東西應該還」和「沒人看到就沒關係」，想法剛好相反。');
         const a = await g.choose({ prompt: '「撿到東西應該還」，為什麼？', opts: dw.reasonsFor.should, other: { l: '我自己說……' } });
         const b = await g.choose({ prompt: '「沒人看到就沒關係」，為什麼？', opts: dw.reasonsFor.ok, other: { l: '我自己說……' } });
-        await g.say('goose', '兩張我都收。');
         await g.say('goose', dw.close);
         g.note(`我把六張紙條分進三個抽屜。「撿到東西應該還」：${a.l}；「沒人看到就沒關係」：${b.l}。`);
         await g.sticker('sort');
@@ -458,14 +440,12 @@ window.ISLANDS.haoren = {
         g.emote('kuai', '!');
         await g.say('kuai', '鏘鏘！我做了一台「情境拉霸機」！');
         await g.say('kuai', '拉一下，情況就會變。看你會不會換答案！');
-        await g.say('kuai', '不要想太久，快快選！');
         const spins = await g.game('slot', { wheels: x.spinner.wheels });
         const first = g.mem.choice;
         const changed = first ? spins.filter(s => s.pick !== first).length : new Set(spins.map(s => s.pick)).size - 1;
         g.emote('kuai', changed ? '!' : '?');
         await g.say('kuai', changed ? '欸！你有換答案耶！' : '你每次都選一樣耶！');
         const w = await g.choose({ multi: true, prompt: '你是看什麼來決定的？可以選很多個。', opts: x.spinner.why.map((l, n) => ({ v: l, l, icon: x.em(x.spinner.ic[n]) })), other: { l: '我自己說……' } });
-        await g.say('kuai', '記下來了！原來你在想的時候，會看這些事情。');
         g.note(`拉霸機轉了三次，我${changed ? '有換過答案' : '每次都選一樣'}。我在想的時候會看：${w.l}。`);
         await g.sticker('spin');
       }
@@ -488,6 +468,7 @@ window.ISLANDS.haoren = {
           g.emote('man', 'dots');
           await g.say('man', s.nudge.replace('慢慢：', ''));
         }
+        // 先找道理、再回應：兩個步驟要聽得出來，這句橋接留著
         await g.say('man', '找到了……現在……再回應他。');
         const rp = await g.choose({ prompt: '用「快快說得對的地方是……，可是……」回應他：', opts: s.replies, other: { l: '我自己寫……', ph: '快快說得對的地方是……，可是……' } });
         g.emote('kuai', '?');
@@ -501,9 +482,7 @@ window.ISLANDS.haoren = {
       desc: '換個位子想想看。還有，快快終於說出他的秘密。',
       async run(g, x) {
         g.scene('stairs', 2);
-        await g.narr('有一個人，慢慢走上燈塔的樓梯。看不清楚是誰。');
-        await g.narr('想像一下：你就是這個人。');
-        await g.narr('你今天好累。');
+        await g.narr('想像一下：你就是掉點心的人。');
         await g.narr('你買了一包點心給自己，還寫了一張小卡片。');
         await g.narr('走到家才發現……點心不見了。');
         const i = await g.choose({ prompt: '你心裡在想什麼？', opts: x.ifyou.opts.map((l, n) => ({ v: l, l, icon: x.em(x.ifyou.ic[n]) })), other: { l: '我自己說……' } });
@@ -523,9 +502,10 @@ window.ISLANDS.haoren = {
         g.hop('kuai'); g.emote('kuai', 'heart');
         await g.say('kuai', b.kuai3, { note: '耳朵紅紅的' });
         g.enter('man', { x: 488, from: 'right', flip: true });
-        await g.say('man', g.young ? b.man1Young : b.man1);
+        // 7–9 歲直接聽傘的故事；「真正的你」那句只給 10–13 歲（同意選項也只有他們有那一張）
+        if (!g.young) await g.say('man', b.man1);
         for (const t of b.man2) await g.say('man', t);
-        // 7–9 歲聽的是比較簡單的那句，所以不放「真正的你」那一張
+        // 7–9 歲沒聽「真正的你」那句，所以不放那一張
         const agrees = g.young ? b.agrees.filter((a, n) => n !== 1) : b.agrees;
         const ag = await g.choose({
           multi: true, prompt: b.agreeAsk,
@@ -533,7 +513,7 @@ window.ISLANDS.haoren = {
           other: { l: '我同意的是別的……' }
         });
         if (ag.v.includes('none')) { g.emote('kuai', 'note'); await g.say('kuai', b.disagreeNice); }
-        else await g.say('man', '……謝謝你……認真聽完。');
+        else g.emote('man', 'heart');
         g.note(`快快說了松果的事，我回他：「${k.l}」。我同意：${ag.l}。`);
         await g.sticker('listen');
       }
@@ -553,11 +533,11 @@ window.ISLANDS.haoren = {
           g.emote('kid', 'sweat');
           await g.say('kid', '……三聲。');
           g.pose('kid', {});
-          await g.narr('鵝阿姨把點心放上架子。');
           g.scene('booth', 3);
           await g.narr('小問餓著肚子走回家。路上，星星一顆一顆亮起來。');
           g.emote('kid', '?');
           await g.say('kid', '做對的事，有時候會讓自己吃一點虧。', { note: '心裡冒出一個問題' });
+          // 7–9 歲可能不懂「吃虧」：用小問的例子說一次
           if (g.young) await g.narr('就像小問，把點心還回去，自己就餓肚子了。');
           const w = await g.choose({ who: 'kid', prompt: g.young ? '這樣，還值得嗎？' : '那還值得嗎？', opts: [
             { v: 'yes', l: '值得，因為點心回到主人那裡了', icon: x.em('🙆') },
@@ -568,7 +548,6 @@ window.ISLANDS.haoren = {
           g.scene('night', 3);
           g.enter('kid', { x: 150, from: 'left' });
           await g.narr('點心很好吃。');
-          await g.narr('晚上，小問又看了一次卡片：「給今天的我：辛苦了。」');
           await g.narr('隔天，守燈人說，他弄丟了一包點心。');
           await g.narr('那是他要給自己的點心。');
           g.emote('kid', '!');
@@ -584,10 +563,8 @@ window.ISLANDS.haoren = {
         await g.game('philo', x.philo);
         const p = await g.choose({ prompt: `${x.philo.claim}你同意嗎？`, opts: x.philo.opts.map((l, n) => ({ v: l, l, icon: x.em(['🙆', '🙅', '🤔'][n]) })) });
         const chg = await g.choose({ prompt: '從撿到點心到現在，你的想法有沒有改變？', opts: ['沒有變', '改了一點點', '改了很多'] });
-        await g.say('goose', '守住，或改一下，兩個都算完成。');
         g.note(`哲學家卡片「${x.philo.name}」：我${p.l}。我的想法${chg.l}。`);
 
-        await g.say('goose', '失物招領亭的架子，多了一格：「失物：問題」。');
         await g.say('goose', '留下一個今天還沒想完的問題吧。我幫你登記。');
         const q = await g.game('blocks', x.myq);
         g.question(q);
