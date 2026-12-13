@@ -724,7 +724,8 @@ function pend(R, setup) {
     R.rej = rej;
     // 只收第一次：孩子連點兩下時，第二下不能把下一句台詞的點擊清掉
     let settled = false;
-    setup(v => { if (settled) return; settled = true; R.rej = null; R.tap = null; R.cleanup = null; res(v); });
+    R.busyAt = Date.now();
+    setup(v => { if (settled) return; settled = true; R.busyAt = Date.now(); R.rej = null; R.tap = null; R.cleanup = null; res(v); });
   });
 }
 function abortRun() {
@@ -734,6 +735,25 @@ function abortRun() {
   R.rej && R.rej(ABORT);
   stopSpeech();
 }
+
+/* 問題紀錄：卡住或出錯時記在這台裝置上（最近 30 筆），大人專區看得到，方便回報 */
+const ELOG = 'wenhao-errors';
+function errLog() { try { return JSON.parse(localStorage.getItem(ELOG) || '[]'); } catch (e) { return []; } }
+function logErr(msg, where = '') {
+  const R = G;
+  const e = { t: new Date().toLocaleString('zh-TW', { hour12: false }), at: R ? `${R.id}/${R.l.id}` : location.hash, step: R ? R.step || '' : '', m: String(msg).slice(0, 160), w: String(where).slice(0, 160), v: (document.querySelector('script[src*="app.js"]') || {}).src?.split('v=')[1] || '' };
+  try { localStorage.setItem(ELOG, JSON.stringify([e].concat(errLog()).slice(0, 30))); } catch (x) { /* */ }
+}
+window.__run = () => G && { at: G.id + '/' + G.l.id, step: G.step || '', tap: !!G.tap, dead: G.dead };   // 除錯用
+function stuckModal(R) {
+  if (document.querySelector('.stuck-m')) return;
+  stopSpeech();
+  const m = modal(`<h3>好像卡住了</h3><p>對不起，這裡出了一點問題。我們從這一關的開頭再玩一次，好嗎？</p>
+    <div class="row center"><a class="btn ghost" href="#isle/${R.id}" data-close>回島上地圖</a><button type="button" class="btn coral big" data-restart>從頭玩這一關</button></div>`, 'stuck-m');
+  m.querySelector('[data-restart]').addEventListener('click', () => { fx('tap'); closeModals(); route(); });
+}
+addEventListener('error', e => { logErr(e.message, `${(e.filename || '').split('/').pop()}:${e.lineno}`); if (G && !G.dead) stuckModal(G); });
+addEventListener('unhandledrejection', e => { if (e.reason === ABORT) return; const r = e.reason || {}; logErr(r.message || r, (r.stack || '').split('\n')[1] || ''); if (G && !G.dead) stuckModal(G); });
 
 function playScreen(id, lid) {
   abortRun(); closeModals();
@@ -754,9 +774,23 @@ function playScreen(id, lid) {
   const R = { id, l, d: {}, got: [], log: [], actors: {}, dead: false };
   G = R;
   const frame = $('frame');
+  let idle = [];
   frame.addEventListener('click', e => {
     if (e.target.closest('button,a,input,textarea,label,.board')) return;
-    if (R.tap) R.tap();
+    if (R.tap) { idle = []; R.tap(); return; }
+    // 點了好幾下都沒有東西可以點：多半是卡住了。記下來，讓孩子可以從頭玩這一關
+    // 只有「對話框還在、點它卻沒反應」才算：找東西、小遊戲、選項的時候點別的地方沒反應是正常的
+    const p = $('panel'), sp = $('spots'), bd = $('board');
+    if (!p || !p.querySelector('.dlg:not(.hint)') || p.querySelector('.opt,textarea,button')) return;
+    if ((sp && sp.children.length) || (bd && !bd.hidden)) return;
+    // 動畫或走路時也會暫時沒東西可點，所以要「一段時間都沒動靜」又連點很多下，才算卡住
+    const now = Date.now(); idle = idle.filter(t => now - t < 5000).concat(now);
+    if (idle.length >= 5 && now - (R.busyAt || 0) > 8000 && !R.dead) {
+      idle = [];
+      const top = document.elementFromPoint(e.clientX, e.clientY);
+      logErr('stuck', `${R.step || ''} | top=${top ? top.className || top.tagName : '-'} | board=${$('board') && !$('board').hidden}`);
+      stuckModal(R);
+    }
   });
   run(R, x, l);
 }
@@ -821,7 +855,8 @@ function pauseMenu() {
   const tog = (k, label) => `<label class="tg"><input type="checkbox" data-opt="${k}" ${S[k] ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span>${label}</span></label>`;
   const m = modal(`<h3>暫停一下</h3>${tog('music', '背景音樂')}${tog('sfx', '音效')}${tog('voice', '朗讀台詞')}
     <p class="small">離開的話，這一關下次要從頭玩（一關只有幾分鐘）。</p>
-    <div class="row center"><a class="btn ghost" href="#isle/${R.id}" data-close>回島上地圖</a><button type="button" class="btn coral big" data-close>繼續玩</button></div>`, 'pause-m');
+    <div class="row center"><a class="btn ghost" href="#isle/${R.id}" data-close>回島上地圖</a><button type="button" class="btn ghost" data-restart>從頭玩這一關</button><button type="button" class="btn coral big" data-close>繼續玩</button></div>`, 'pause-m');
+  m.querySelector('[data-restart]').addEventListener('click', () => { fx('tap'); closeModals(); route(); });
   m.addEventListener('change', e => { const k = e.target.dataset.opt; if (!k) return; S[k] = e.target.checked; save(); if (k === 'music') SND.music(S.music); });
 }
 
@@ -927,7 +962,7 @@ function api(R, x) {
 
     // 一句台詞：打字機效果，點一下顯示全部，再點一下往下
     async say(who, text, o = {}) {
-      alive();
+      alive(); R.step = 'say:' + text.slice(0, 24);
       const c = CAST[who];
       const panel = $('panel');
       panel.onclick = null;
@@ -953,7 +988,7 @@ function api(R, x) {
 
     // 選擇：大卡片。other 會變成輸入框；multi 可以選很多個
     async choose(o) {
-      alive();
+      alive(); R.step = 'choose:' + String(o.prompt || '').slice(0, 24);
       const opts = (o.opts || []).map(z => typeof z === 'string' ? { v: z, l: z } : z);
       const multi = !!o.multi;
       const picked = new Set();
@@ -1077,10 +1112,10 @@ function api(R, x) {
       b.hidden = true; b.innerHTML = '';
     },
 
-    async game(name, data) { alive(); const r = await GAMES[name](R, data, g, K); alive(); return r; },
+    async game(name, data) { alive(); R.step = 'game:' + name; const r = await GAMES[name](R, data, g, K); alive(); return r; },
 
     async sticker(id) {
-      alive();
+      alive(); R.step = 'sticker:' + id;
       const s = A.STICKERS[id];
       S.stickers[id] = (S.stickers[id] || 0) + 1; save(); R.got.push(id);
       document.querySelectorAll('.hud .wide b').forEach(b => { b.textContent = stickerCount(); });
@@ -1174,6 +1209,8 @@ const GAMES = {
     return pend(R, done => {
       const drop = (id, k) => {
         const s = x.slips.find(z => z.id === id), dr = b.querySelector(`.drawer[data-k=${k}]`), sl = b.querySelector(`.slip[data-id="${id}"]`);
+        // 紙條已經歸檔（孩子在它消失前又點了一下）：當作沒選，不要再放一次
+        if (!s || !sl || !left.has(id)) { sel = null; b.querySelectorAll('.drawer').forEach(z => z.classList.remove('armed')); return; }
         if ([].concat(s.d).includes(k)) {
           left.delete(id); counts[k]++; fx('ok');
           sl.classList.add('gone'); setTimeout(() => sl.remove(), 300);
@@ -1232,7 +1269,7 @@ const GAMES = {
       b.onclick = e => {
         if (e.target.closest('#fin')) { fx('tap'); unboard(); done(); return; }
         const sl = e.target.closest('.slip');
-        if (sl) { if (!sl.dataset.dragged) select(sl); return; }
+        if (sl) { if (!sl.dataset.dragged && !sl.classList.contains('gone')) select(sl); return; }
         const dr = e.target.closest('.drawer');
         if (dr) { if (sel) drop(sel, dr.dataset.k); else { fx('tap'); hostSay(x.pickFirst || '先選一張紙條喔。', hw); } }
       };
@@ -1506,6 +1543,9 @@ function adults() {
     <p>每座島分成四關主線（每關 3–5 分鐘）和幾個小遊戲。貼紙獎勵的是思考的方法（說出理由、守住或改變想法、換位子想、先聽懂別人），不是「選對答案」。</p>
     <h3>陪聊的三個原則</h3>
     <ul><li>多問「你怎麼知道？」「有沒有例外？」「如果換成……呢？」，少給答案。</li><li>不評對錯，只在意孩子有沒有說出理由。孩子改變想法時，問「是什麼讓你改的？」。</li><li>可以分享自己沒做到的經驗。大人說「我也不知道」，孩子會更敢想。</li></ul>
+    ${errLog().length ? `<h2>問題紀錄</h2><p class="small">遊戲卡住或出錯時，會記在這台裝置上。遇到問題時，可以把這一段截圖傳給開發的人。</p>
+      <div class="errlog">${errLog().slice(0, 8).map(e => `<p><b>${esc(e.t)}</b> · ${esc(e.at)} · v${esc(e.v)}<br>${esc(e.m)}${e.w ? ' · ' + esc(e.w) : ''}${e.step ? `<br>停在：${esc(e.step)}` : ''}</p>`).join('')}</div>
+      <button type="button" class="btn ghost" id="errclr">清除紀錄</button>` : ''}
     <h2>給大人的設定</h2>
     <div class="unlock-box" id="unlockbox">${unlockHTML()}</div>
     ${isles.map(guide).join('')}
@@ -1514,6 +1554,7 @@ function adults() {
     ${CLOUD.configured ? `<h2>孩子的遊玩紀錄</h2><div id="cloudrec">${cloudRecHTML()}</div>` : ''}
     </div></main>`;
   bindUnlock();
+  const ec = $('errclr'); if (ec) ec.addEventListener('click', () => { localStorage.removeItem(ELOG); fx('tap'); adults(); });
   if (CLOUD.user) loadPlays();
 }
 // 「全部關卡打開」只給大人：要按住 2 秒才會打開（兒童 app 常見的家長確認），關回去點一下就好
