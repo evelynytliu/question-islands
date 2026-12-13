@@ -210,10 +210,10 @@ window.ISLANDS.promise = {
       { v: 'hide', l: '先躲起來，因為不好意思', say: '躲起來，心裡會不會更不舒服？' },
       { v: 'mend', l: '明天早點去幫忙，因為要補回來', old: true, say: '補回來很好。可是她現在還不知道耶。' }
     ],
-    kind: ['謝謝你說出來', '我也忘記過約定', '明天我陪你一起去幫忙'],
+    kind: ['謝謝你說出來', '我也忘記過約定', '明天我陪你去幫忙'],
     trust: [
       '答應之前，先想做不做得到',
-      '做不到的時候，早一點說',
+      '做不到，就早一點說',
       '明天把今天的補回來'
     ]
   },
@@ -584,11 +584,11 @@ window.ISLANDS.promise = {
         await g.say('kuai', '結結阿姨……對不起，我沒做到。', { note: '低著頭' });
         g.pose('promise-octo', { sad: true });
         await g.say('promise-octo', '我有點失望。可是你來說了，我很高興。');
-        const k = await g.choose({ prompt: '你想跟他說什麼？', opts: K2.kind, other: g.young ? null : { l: '我自己說……' } });
+        const k = await g.choose({ prompt: '你想跟快快說什麼？', opts: K2.kind, other: g.young ? null : { l: '我自己說……' } });
         g.emote('kuai', 'heart');
         g.pose('promise-octo', {});
         const t = await g.choose({
-          who: 'promise-octo', prompt: '怎麼做，結結阿姨才會再相信他？',
+          who: 'promise-octo', prompt: '怎樣讓結結阿姨再相信他？',
           opts: K2.trust.slice(0, g.young ? 2 : 3), other: g.young ? null : { l: '我自己說……' }
         });
         await g.say('promise-octo', '那我們打一個新的結。');
