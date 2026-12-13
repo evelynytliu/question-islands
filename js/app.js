@@ -982,7 +982,14 @@ function api(R, x) {
             fx('tap'); stopSpeech();
             if (picked.has(n)) picked.delete(n);
             else { if (opts[n].only) { picked.clear(); otherText = ''; } else [...picked].forEach(q => opts[q].only && picked.delete(q)); picked.add(n); }
-            draw(false); return;
+            // 只更新打勾和「就是這些」按鈕，不重畫整題（重畫會讓所有選項再跳一次，看起來像換了新題目）
+            panel.querySelectorAll('.opt').forEach(z => {
+              z.style.animation = 'none';
+              z.setAttribute('aria-pressed', z.dataset.k === 'other' ? String(!!otherText) : String(picked.has(Number(z.dataset.k))));
+            });
+            const ok = panel.querySelector('[data-w=multi]'); if (ok) ok.disabled = !(picked.size || otherText);
+            b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick');
+            return;
           }
           stopSpeech();
           fx('ok'); b.setAttribute('aria-pressed', 'true'); b.classList.add('chosen');

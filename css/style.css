@@ -231,6 +231,8 @@ svg{max-width:100%}
 .opt.fade{opacity:.3;transform:scale(.97)}
 .opt .ck{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:var(--paper2);border:2px solid var(--ink);display:grid;place-items:center;font:700 16px/1 var(--hun);font-style:normal;color:transparent}
 .opt[aria-pressed=true] .ck{background:var(--moss);color:#fff}
+.opt.tick .ck{animation:ckPop .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ckPop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 .ask.big .opt{min-height:92px;font-size:1.05em}
 .ask.big .opt b{font-family:var(--hun)}
 .ask .row{margin-top:12px}
