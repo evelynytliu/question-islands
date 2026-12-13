@@ -1,7 +1,7 @@
 /* 問號群島 · 星空島的插畫
    沿用 art.js 的畫法（錯位墨線、米紙、珊瑚、芥末黃），只往 window.ART 上加東西，名字都加 stars- 或 stars 前綴：
-   角色（守星星的咕咕婆婆、小問的小狗麻糬）、場景（山坡夜空、星星塔、小問的房間、回憶裡的公園）、
-   道具（麻糬座、相簿照片、生命圈卡片、想念罐）、貼紙、徽章「口袋星星」、島內地圖、群島地圖上的島。 */
+   角色（守星星的咕咕婆婆、小問的小狗布丁）、場景（山坡夜空、星星塔、小問的房間、回憶裡的公園）、
+   道具（布丁座、相簿照片、生命圈卡片、想念罐）、貼紙、徽章「口袋星星」、島內地圖、群島地圖上的島。 */
 (() => {
   const A = window.ART;
   if (!A) return;
@@ -47,7 +47,7 @@
   </svg>`;
   }
 
-  /* ---------- 麻糬：白白圓圓的小狗，一隻咖啡色的耳朵，紅色項圈掛星星吊牌
+  /* ---------- 布丁：白白圓圓的小狗，一隻咖啡色的耳朵，紅色項圈掛星星吊牌
      o.age: 'born' 剛出生（閉著眼睛、縮成一團）、'pup' 小狗、'old' 變老（嘴邊的毛白白的）；o.glow：回憶裡的光 ---------- */
   function dogInner(o = {}) {
     const old = o.age === 'old', born = o.age === 'born';
@@ -85,7 +85,7 @@
       ${o.sock ? '<path d="M100 56 l12 -2 l2 10 l-6 4 l-3 -6 l-5 1 Z" fill="#D9826A" stroke="#2F2E38" stroke-width="1"/><path d="M101 58 l11 -2" stroke="#FBF7EE" stroke-width="1.4"/>' : ''}
       ${mis('<path d="M26 70 C26 54 42 47 58 47"/><path d="M61 36 A21 21 0 0 1 103 38"/>', 1.2)}`;
   }
-  const dog = (o = {}) => `<svg viewBox="0 0 120 100" role="img" aria-label="小狗麻糬">${dogInner(o)}</svg>`;
+  const dog = (o = {}) => `<svg viewBox="0 0 120 100" role="img" aria-label="小狗布丁">${dogInner(o)}</svg>`;
 
   /* ---------- 星空 ---------- */
   function starField(seed, n, w = 724, h = 200) {
@@ -134,7 +134,7 @@
       '<path d="M40 266 h26 M150 294 h20 M300 280 h28 M560 300 h22 M660 262 h22" stroke="#6F7E92" stroke-width="2" stroke-linecap="round"/>' +
       tower(420, 104, 1.1);
   }
-  // 小問的房間：窗外是傍晚（sk=2）或夜晚（sk=3），麻糬的小床空空的
+  // 小問的房間：窗外是傍晚（sk=2）或夜晚（sk=3），布丁的小床空空的
   function sceneRoom(sk) {
     const id = 'stars-sk-room' + sk, night = sk === 3;
     const wall = night ? '#CFC3B0' : '#EFE1C6';
@@ -198,7 +198,7 @@
       ${dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#F3D99A" opacity=".22"/><circle cx="${x}" cy="${y}" r="4" fill="#FBF7EE"/>`).join('')}</svg>`;
   }
 
-  /* ---------- 麻糬的相簿照片 ---------- */
+  /* ---------- 布丁的相簿照片 ---------- */
   const PHOTO_BG = { born: '#F6DDD3', pup: '#DDEEEA', grown: '#F3E3B0', baby: '#E4E1F0', old: '#EFE4CF' };
   function albumPhoto(k) {
     let inner = '';

@@ -16,9 +16,9 @@
   // 新角色：w 是舞台寬度（600），ar 是高 / 寬
   window.CAST_EXT = Object.assign(window.CAST_EXT || {}, {
     'stars-owl': { n: '咕咕婆婆', w: 118, ar: 140 / 120, art: o => A.starsOwl(o) },
-    'stars-dog': { n: '麻糬', w: 100, ar: 100 / 120, art: o => A.starsDog(o) }
+    'stars-dog': { n: '布丁', w: 100, ar: 100 / 120, art: o => A.starsDog(o) }
   });
-  // 朗讀：[音高, 語速]。咕咕婆婆低低的、慢慢的；麻糬不說話
+  // 朗讀：[音高, 語速]。咕咕婆婆低低的、慢慢的；布丁不說話
   window.VOICE_EXT = Object.assign(window.VOICE_EXT || {}, {
     'stars-owl': [.8, .78], 'stars-dog': [1.4, 1]
   });
@@ -61,7 +61,7 @@
 
   /* ---------- 星座連連看 ----------
      data: { host, demoIntro, demoDone, turnIntro, shape, label, wrong, done }
-     先示範連「麻糬座」，再換孩子點一閃一閃的星星，把自己選的形狀連起來。 */
+     先示範連「布丁座」，再換孩子點一閃一閃的星星，把自己選的形狀連起來。 */
   G['stars-connect'] = (R, x, g, K) => {
     const hw = x.host || 'stars-owl';
     const SH = A.starsShapes;
@@ -82,9 +82,9 @@
     const HostSay = t => K.hostSay(t, hw);
     return K.pend(R, done => {
       let phase = 'demo', S = SH.dog, n = 0, busy = false;
-      // 示範：一條一條連出麻糬座
+      // 示範：一條一條連出布丁座
       dots(S, false);
-      K.$('skcap').textContent = '咕咕婆婆的示範：麻糬座';
+      K.$('skcap').textContent = '咕咕婆婆的示範：布丁座';
       const segs = [];
       for (let i = 1; i < S.pts.length; i++) segs.push([S.pts[i - 1], S.pts[i]]);
       segs.push([S.pts[S.pts.length - 1], S.pts[0]]); if (S.tail) segs.push(S.tail);
@@ -133,7 +133,7 @@
     });
   };
 
-  /* ---------- 麻糬的相簿：把照片從最早排到最後 ----------
+  /* ---------- 布丁的相簿：把照片從最早排到最後 ----------
      data: { host, intro, demo, turn, photos: [{ k, t }], hints: { k: '…' }, oks, done } */
   G['stars-album'] = (R, x, g, K) => {
     const hw = x.host || 'stars-owl', P = x.photos, N = P.length;
@@ -165,14 +165,14 @@
         const i = Number(ph.dataset.i);
         if (i !== n) {
           K.fx('wrong'); ph.classList.remove('shake'); void ph.offsetWidth; ph.classList.add('shake');
-          K.hostSay((x.hints || {})[P[i].k] || '再看看，這張是麻糬小時候，還是老了的時候？', hw);
+          K.hostSay((x.hints || {})[P[i].k] || '再看看，這張是布丁小時候，還是老了的時候？', hw);
           return;
         }
         K.fx('ok'); place(i);
         if (n < N) { K.hostSay((x.oks || ['放好了。'])[n % (x.oks || [1]).length], hw); return; }
         phase = 'done'; K.fx('sparkle');
         K.hostSay(x.done, hw);
-        K.$('sarow').innerHTML = '<button type="button" class="btn coral big" id="safin">看麻糬的一生 →</button>';
+        K.$('sarow').innerHTML = '<button type="button" class="btn coral big" id="safin">看布丁的一生 →</button>';
       };
     });
   };

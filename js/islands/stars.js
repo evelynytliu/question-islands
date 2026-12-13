@@ -1,12 +1,12 @@
 /* 星空島：生命從哪裡來、會到哪裡去？
-   故事：小問在星空下看到一群像小狗的星星，想起去年死掉的小狗麻糬。守星星的咕咕婆婆陪大家一起想。
+   故事：小問在星空下看到一群像小狗的星星，想起去年死掉的小狗布丁。守星星的咕咕婆婆陪大家一起想。
    概念：生命、死亡、想念。這座島建議大人陪讀：
    - 不給「死了以後去哪裡」的標準答案。不同家庭、不同文化的說法都可以說，也可以說「我不知道」「我很難過」。
    - 用「死了」這個詞，不用「睡著了」「去旅行了」。不恐怖、不血腥、不說教。
    - 隨時可以停：第一關開始前先問要不要玩；難過的地方問「你現在心裡怎麼樣？」，可以休息（跟著星星呼吸）或今天先到這裡；
      遊戲畫面上方還有一顆「休息」按鈕（js/games/stars.js 加的）。
    哲學家卡片：伊比鳩魯（快樂的回憶，誰也拿不走）；10–13 歲加上莊子（妻子過世，後來敲著盆子唱歌）。
-   故事和例子都是原創（咕咕婆婆、麻糬、麻糬座、想念罐、星星塔）。
+   故事和例子都是原創（咕咕婆婆、布丁、布丁座、想念罐、星星塔）。
    題目寫法：直接問「你覺得」，選項寫成「立場＋因為＋理由」，開放題由角色明說沒有標準答案，新玩法先示範。
    old: true 的選項只給 10–13 歲；7–9 歲每題 2 到 3 個選項。所有新的 id 都加 stars- 前綴。 */
 window.ISLANDS = window.ISLANDS || {};
@@ -63,7 +63,7 @@ window.ISLANDS.stars = {
   adultNote: {
     title: '給陪讀的大人',
     lines: [
-      '這座島會聊到「死亡」：小問想起去年死掉的小狗麻糬。建議大人坐在孩子旁邊，一起玩。',
+      '這座島會聊到「死亡」：小問想起去年死掉的小狗布丁。建議大人坐在孩子旁邊，一起玩。',
       '遊戲不給「死了以後去哪裡」的標準答案。不同家庭、不同文化有不同的說法，孩子說哪一種都可以，也可以說「我不知道」。',
       '島上直接說「死了」，不說「睡著了」「去旅行了」，免得孩子擔心睡著就醒不來，或一直等牠回來。',
       '孩子難過、哭了、想停下來，都很正常。可以先抱抱孩子，說出他的感覺（「你很想牠，對不對」）。遊戲畫面上方有「休息」按鈕，也可以按暫停離開，改天再玩。',
@@ -71,15 +71,15 @@ window.ISLANDS.stars = {
     ]
   },
 
-  // 第一關：麻糬現在在哪裡？
+  // 第一關：布丁現在在哪裡？
   where: {
-    prompt: '你覺得，麻糬現在在哪裡？',
+    prompt: '你覺得，布丁現在在哪裡？',
     opts: [
-      { v: 'place', l: '去了一個很遠、很好的地方', short: '麻糬去了一個很好的地方', sub: '有些家庭叫它天堂', e: '🌈' },
-      { v: 'star', l: '變成天上的星星了', short: '麻糬變成星星了', e: '⭐' },
-      { v: 'reborn', l: '變成別的生命，重新出生了', short: '麻糬變成別的生命了', old: true },
-      { v: 'nature', l: '回到大自然，變成土、變成花', short: '麻糬回到大自然了', old: true },
-      { v: 'memory', l: '牠不在了，可是一直在我的記憶裡', short: '麻糬在我的記憶裡', old: true },
+      { v: 'place', l: '去了一個很遠、很好的地方', short: '布丁去了一個很好的地方', sub: '有些家庭叫它天堂', e: '🌈' },
+      { v: 'star', l: '變成天上的星星了', short: '布丁變成星星了', e: '⭐' },
+      { v: 'reborn', l: '變成別的生命，重新出生了', short: '布丁變成別的生命了', old: true },
+      { v: 'nature', l: '回到大自然，變成土、變成花', short: '布丁回到大自然了', old: true },
+      { v: 'memory', l: '牠不在了，可是一直在我的記憶裡', short: '布丁在我的記憶裡', old: true },
       { v: 'idk', l: '我不知道', short: '我不知道', e: '🤷' }
     ],
     reasons: [
@@ -120,7 +120,7 @@ window.ISLANDS.stars = {
   draw: {
     host: OWL,
     demoIntro: '我先連一次給你看。一顆接一顆，連到最後。',
-    demoDone: '連好了！這是我幫麻糬連的「麻糬座」。',
+    demoDone: '連好了！這是我幫布丁連的「布丁座」。',
     turnIntro: '換你了！點一閃一閃的星星，就會連起來。',
     shapes: [
       { v: 'cat', l: '小貓', name: '小貓座', e: '🐱' },
@@ -134,27 +134,27 @@ window.ISLANDS.stars = {
     done: '你的星座，在天上亮起來了。'
   },
 
-  // 第二關：麻糬的相簿（照時間排）
+  // 第二關：布丁的相簿（照時間排）
   album: {
     host: OWL,
-    intro: '我們把照片排回去：從麻糬最小，排到最老。',
-    demo: '我先放第一張：麻糬剛出生，眼睛還沒張開。',
+    intro: '我們把照片排回去：從布丁最小，排到最老。',
+    demo: '我先放第一張：布丁剛出生，眼睛還沒張開。',
     turn: '換你了。下一張是哪一張？點它，就會放進相簿。',
     photos: [
       { k: 'born', t: '剛出生，小小的，眼睛還沒張開' },
       { k: 'pup', t: '變成小狗狗，追著球跑' },
       { k: 'grown', t: '長大了，偷走小問的襪子' },
-      { k: 'baby', t: '小問出生了，麻糬守在小嬰兒旁邊', old: true },
+      { k: 'baby', t: '小問出生了，布丁守在小嬰兒旁邊', old: true },
       { k: 'old', t: '變老了，嘴巴旁邊的毛白白的' }
     ],
     hints: {
-      pup: '這張的麻糬眼睛張開了，會跑了喔。',
-      grown: '這張的麻糬，已經是大狗了。',
-      baby: '小問是在麻糬長大以後才出生的。',
-      old: '這張的麻糬毛白白的，是老了的時候喔。'
+      pup: '這張的布丁眼睛張開了，會跑了喔。',
+      grown: '這張的布丁，已經是大狗了。',
+      baby: '小問是在布丁長大以後才出生的。',
+      old: '這張的布丁毛白白的，是老了的時候喔。'
     },
     oks: ['放好了。', '嗯，接下去。', '對，這張在這裡。'],
-    done: '排好了。這就是麻糬的一生。'
+    done: '排好了。這就是布丁的一生。'
   },
 
   // 小遊戲：生命接力圈
@@ -178,15 +178,15 @@ window.ISLANDS.stars = {
   jar: {
     host: 'kuai',
     intro: '把記得的事，一顆一顆放進罐子裡，罐子就會亮起來！',
-    demo: { t: '麻糬最喜歡追自己的尾巴', say: '我先放一顆：麻糬最喜歡追自己的尾巴！轉圈圈，轉到頭暈！' },
+    demo: { t: '布丁最喜歡追自己的尾巴', say: '我先放一顆：布丁最喜歡追自己的尾巴！轉圈圈，轉到頭暈！' },
     turn: '換你！想放哪一顆，就點哪一顆。放好了，按「蓋上蓋子」。',
     mems: [
-      { t: '麻糬把球咬回來，可是不肯放開', say: '哈哈，要球，又不給球！' },
-      { t: '麻糬偷走小問的襪子，藏在沙發下面', say: '小偷麻糬！' },
-      { t: '打雷的時候，麻糬躲進小問的被子裡', say: '小問抱著牠，兩個都不怕了。' },
-      { t: '麻糬有一隻咖啡色的耳朵', say: '摸起來軟軟的。' },
-      { t: '麻糬老了，小問陪牠慢慢散步', say: '走得慢，也是在一起。', old: true },
-      { t: '麻糬生病的時候，小問一直摸摸牠', say: '難過的回憶，也可以放進來。它也是你們的。', old: true }
+      { t: '布丁把球咬回來，可是不肯放開', say: '哈哈，要球，又不給球！' },
+      { t: '布丁偷走小問的襪子，藏在沙發下面', say: '小偷布丁！' },
+      { t: '打雷的時候，布丁躲進小問的被子裡', say: '小問抱著牠，兩個都不怕了。' },
+      { t: '布丁有一隻咖啡色的耳朵', say: '摸起來軟軟的。' },
+      { t: '布丁老了，小問陪牠慢慢散步', say: '走得慢，也是在一起。', old: true },
+      { t: '布丁生病的時候，小問一直摸摸牠', say: '難過的回憶，也可以放進來。它也是你們的。', old: true }
     ],
     min: 1,
     close: '蓋上蓋子 ✓',
@@ -195,7 +195,7 @@ window.ISLANDS.stars = {
 
   // 第三關：四拍討論
   fourbeat: {
-    kuai1: ['想起麻糬會難過，那就不要想！', '不想，就不會難過了！'],
+    kuai1: ['想起布丁會難過，那就不要想！', '不想，就不會難過了！'],
     guessAsk: '你猜，快快為什麼這樣說？',
     guesses: [{ v: 'friend', l: '因為他不想讓小問難過', e: '🤝' }, { v: 'self', l: '因為他自己也怕難過', e: '😟' }],
     kuai2: '……兩個都是啦。我不喜歡大家難過。',
@@ -232,10 +232,10 @@ window.ISLANDS.stars = {
     ]
   },
 
-  // 第四關：對麻糬說一句話
+  // 第四關：對布丁說一句話
   word: {
-    prompt: '有些人想念的時候，會對著星星說話。你想跟麻糬說什麼嗎？不說也可以。',
-    promptY: '你想跟麻糬說什麼？不說也可以。',
+    prompt: '有些人想念的時候，會對著星星說話。你想跟布丁說什麼嗎？不說也可以。',
+    promptY: '你想跟布丁說什麼？不說也可以。',
     opts: [
       { v: 'thanks', l: '謝謝你陪我', e: '🤗' },
       { v: 'miss', l: '我好想你', e: '💭' },
@@ -286,7 +286,7 @@ window.ISLANDS.stars = {
 
   // 大人專區的陪聊指南
   guide: {
-    story: '小問在星空下看到一群像小狗的星星，想起去年死掉的小狗麻糬。守星星的咕咕婆婆陪大家聊「死了以後會去哪裡」「生命從哪裡來」。遊戲不給標準答案：快快說奶奶覺得爺爺變成了一棵松樹，慢慢說烏龜家相信離開的會回到海裡，孩子也可以說自己家的說法，或說「我不知道」。這座島建議大人陪讀。',
+    story: '小問在星空下看到一群像小狗的星星，想起去年死掉的小狗布丁。守星星的咕咕婆婆陪大家聊「死了以後會去哪裡」「生命從哪裡來」。遊戲不給標準答案：快快說奶奶覺得爺爺變成了一棵松樹，慢慢說烏龜家相信離開的會回到海裡，孩子也可以說自己家的說法，或說「我不知道」。這座島建議大人陪讀。',
     moreQs: ['你覺得，記得一個人或一隻動物，最好的方法是什麼？', '如果生命永遠不會結束，大家會更珍惜，還是比較不珍惜？'],
     concepts: [
       ['陪讀提醒（敏感主題）', '這座島談到死亡，建議大人坐在旁邊一起玩。島上直接說「死了」，不說「睡著了」。遊戲裡沒有「正確」的死後答案：請先聽孩子說，再分享你們家的想法，也告訴孩子，別的家庭可能想得不一樣。如果孩子最近剛失去親人或寵物，請大人先自己玩過一次，再決定要不要一起玩。'],
@@ -320,13 +320,13 @@ window.ISLANDS.stars = {
   levels: [
     {
       id: 'night', main: true, no: 1, name: '星星出來了', mins: 5, pos: [160, 420], stickers: ['stars-feel', 'reason', 'unknown'],
-      desc: '晚上在山坡上看星星。小問看到一群像小狗的星星，想起了他的小狗麻糬。',
+      desc: '晚上在山坡上看星星。小問看到一群像小狗的星星，想起了他的小狗布丁。',
       async run(g, x) {
         // 開始之前：先說這座島會講到什麼，讓孩子選要不要玩
         if (!g.mem.checked) {
           g.scene('stars-hill', 3);
           await g.narr('出發之前，先跟你說一件事。');
-          await says(g, null, ['這座島的故事，會說到小問的小狗麻糬。', '麻糬去年死掉了。']);
+          await says(g, null, ['這座島的故事，會說到小問的小狗布丁。', '布丁去年死掉了。']);
           await says(g, null, ['故事裡有一點難過，也有溫暖的地方。', '想停下來，就按上面的月亮「休息」。']);
           const c = await g.choose({
             prompt: '你想怎麼玩？',
@@ -353,66 +353,66 @@ window.ISLANDS.stars = {
         g.fx('sparkle');
         g.emote('kid', '!');
         await g.say('kid', '真的耶。像一隻捲成一團的小狗。');
-        await g.say('kid', '……好像麻糬。', { note: '小聲' });
-        await g.say('kid', '我要叫它「麻糬座」。');
-        await g.say('kuai', '麻糬是誰？');
-        await says(g, 'kid', ['麻糬是我的小狗。', '牠白白的，有一隻咖啡色的耳朵。']);
+        await g.say('kid', '……好像布丁。', { note: '小聲' });
+        await g.say('kid', '我要叫它「布丁座」。');
+        await g.say('kuai', '布丁是誰？');
+        await says(g, 'kid', ['布丁是我的小狗。', '牠白白的，有一隻咖啡色的耳朵。', '像牛奶布丁淋上焦糖，所以叫布丁。']);
 
-        // 回憶：點點看麻糬的東西
+        // 回憶：點點看布丁的東西
         g.clearCast(); g.unprop('dogsky');
         g.scene('stars-memory', 0);
         g.enter('kid', { x: 150, from: 'left' });
         g.enter(DOG, { x: 300, w: 110, pose: { glow: true } });
-        await g.narr('麻糬在小問出生以前，就住在小問家了。');
+        await g.narr('布丁在小問出生以前，就住在小問家了。');
         g.prop('ball', '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#D9826A" stroke="#2F2E38" stroke-width="1.6"/><path d="M8 16 Q20 24 32 16" stroke="#FBF7EE" stroke-width="2.4" fill="none"/></svg>', { x: 440, y: 214, w: 38, cls: 'pop' });
         g.prop('sock', '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 4 h14 v18 l10 6 q4 6 -2 9 l-16 -6 q-6 -2 -6 -8 Z" fill="#7B8FB0" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 10 h14" stroke="#FBF7EE" stroke-width="2.4"/></svg>', { x: 520, y: 236, w: 40, cls: 'pop' });
         g.prop('quilt', '<svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 34 C2 16 20 6 40 8 C60 6 78 16 76 34 Z" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.6"/><path d="M16 22 h10 M36 16 h10 M54 22 h10" stroke="#FBF7EE" stroke-width="3" stroke-linecap="round"/></svg>', { x: 40, y: 236, w: 80, cls: 'pop' });
         await g.find({
-          prompt: '這裡有三樣麻糬的東西。點一點，聽麻糬的故事。',
+          prompt: '這裡有三樣布丁的東西。點一點，聽布丁的故事。',
           spots: [
             { id: 'ball', x: 424, y: 200, w: 70, h: 66, label: '紅色的球', on: async () => {
               g.move(DOG, 380); g.hop(DOG);
-              await g.narr('麻糬每次把球咬回來，都不肯放開。'); g.unprop('ball');
+              await g.narr('布丁每次把球咬回來，都不肯放開。'); g.unprop('ball');
             } },
             { id: 'sock', x: 504, y: 222, w: 72, h: 66, label: '一隻襪子', on: async () => {
               g.emote('kid', '!');
-              await g.narr('麻糬會偷走小問的襪子，藏在沙發下面。'); g.unprop('sock');
+              await g.narr('布丁會偷走小問的襪子，藏在沙發下面。'); g.unprop('sock');
             } },
             { id: 'quilt', x: 30, y: 222, w: 100, h: 64, label: '小被子', on: async () => {
               g.emote(DOG, 'heart');
-              await says(g, null, ['打雷的時候，麻糬會躲進小問的被子裡發抖。', '小問抱著牠，兩個就都不怕了。']); g.unprop('quilt');
+              await says(g, null, ['打雷的時候，布丁會躲進小問的被子裡發抖。', '小問抱著牠，兩個就都不怕了。']); g.unprop('quilt');
             } }
           ]
         });
-        g.note('我聽了麻糬的故事：咬著球不放、偷襪子、打雷時躲進小問的被子。');
+        g.note('我聽了布丁的故事：咬著球不放、偷襪子、打雷時躲進小問的被子。');
 
-        // 麻糬死了：說清楚，不用「睡著了」
+        // 布丁死了：說清楚，不用「睡著了」
         g.clearCast();
         g.scene('stars-hill', 3);
         g.prop('dogsky', g.A.starsConstellation('dog'), { x: 300, y: 16, w: 190, cls: 'stars-twinkle' });
         g.enter('kid', { x: 120 });
         g.enter('kuai', { x: 240 });
         g.enter('man', { x: 360, flip: true });
-        await says(g, null, ['後來，麻糬越來越老。', '走路變慢了，耳朵也聽不太到了。']);
-        await says(g, null, ['去年春天，麻糬太老了，身體不能再動了。', '麻糬死了。']);
+        await says(g, null, ['後來，布丁越來越老。', '走路變慢了，耳朵也聽不太到了。']);
+        await says(g, null, ['去年春天，布丁太老了，身體不能再動了。', '布丁死了。']);
         await says(g, null, ['「死了」，就是身體停下來了。', '不會再呼吸，不會再吃東西。', '也不會再痛了。']);
         g.emote('kuai', 'sweat');
         await g.say('kuai', '……對不起，我剛剛一直在數星星。', { note: '抱緊小橡' });
         await g.say('kid', '沒關係。');
 
         await g.choose({
-          multi: true, prompt: Y(g, '你猜，小問想起麻糬，心裡覺得怎麼樣？可以點好幾個。', '想起麻糬，小問心裡有好多感覺。你猜，他有哪些感覺？可以選好幾個。'),
+          multi: true, prompt: Y(g, '你猜，小問想起布丁，心裡覺得怎麼樣？可以點好幾個。', '想起布丁，小問心裡有好多感覺。你猜，他有哪些感覺？可以選好幾個。'),
           opts: ag(g, [{ v: 'sad', l: '難過', icon: em(g, '😢') }, { v: 'miss', l: '想念', icon: em(g, '💭') }, { v: 'warm', l: '暖暖的', icon: em(g, '🤗') },
             { v: 'empty', l: '心裡空空的', old: true }, { v: 'mad', l: '有一點生氣', old: true }, { v: 'idk', l: '說不出來', old: true }])
         });
         await g.say('man', '……難過……和暖暖的……可以……一起……放在心裡。');
         const ci = await checkIn(g, 'man');
-        g.note(`想起麻糬的時候，我心裡：${ci.l}。`);
+        g.note(`想起布丁的時候，我心裡：${ci.l}。`);
         await g.sticker('stars-feel');
 
-        // 大問題：麻糬現在在哪裡？
+        // 大問題：布丁現在在哪裡？
         g.emote('kid', '?');
-        await g.say('kid', '麻糬現在……在哪裡呢？', { note: '看著麻糬座' });
+        await g.say('kid', '布丁現在……在哪裡呢？', { note: '看著布丁座' });
         g.emote('kuai', '!');
         await g.say('kuai', '我知道！……呃……', { note: '張開嘴，又停住' });
         await g.say('kuai', '……其實，我不知道。');
@@ -432,7 +432,7 @@ window.ISLANDS.stars = {
         let gotUnknown = false;
         if (wh.v === 'idk') {
           await says(g, OWL, ['「我不知道」，是很誠實的回答。', '我活了八十年，也還不知道。']);
-          g.note('麻糬現在在哪裡？我說：我不知道。咕咕婆婆說，她活了八十年，也還不知道。');
+          g.note('布丁現在在哪裡？我說：我不知道。咕咕婆婆說，她活了八十年，也還不知道。');
           await g.sticker('unknown');
           gotUnknown = true;
         } else {
@@ -446,7 +446,7 @@ window.ISLANDS.stars = {
             other: { l: Y(g, '我想自己說……', '我有別的理由……'), ph: '因為……' }
           });
           await says(g, OWL, W.replies[o ? wh.v : 'other']);
-          g.note(`麻糬現在在哪裡？我覺得：${wh.l}。${why.v === '__other' ? `因為${why.l.replace(/^因為/, '')}` : W.reasons.find(r => r.v === why.v).l}。`);
+          g.note(`布丁現在在哪裡？我覺得：${wh.l}。${why.v === '__other' ? `因為${why.l.replace(/^因為/, '')}` : W.reasons.find(r => r.v === why.v).l}。`);
           await g.sticker('reason');
         }
 
@@ -455,7 +455,7 @@ window.ISLANDS.stars = {
         await g.say('man', '……我們烏龜家……說……離開的……會回到海裡。');
         await g.say('man', '……我不知道……是不是真的。……可是……我喜歡這個說法。');
         await says(g, OWL, [`你看，三個人，${gotUnknown ? '有的有說法，有的還不知道' : '三種說法'}。`, '回家以後，可以問問家人：「我們家是怎麼想的？」']);
-        await says(g, OWL, ['明天晚上，帶麻糬的相簿來星星塔。', '我給你們看一樣東西。']);
+        await says(g, OWL, ['明天晚上，帶布丁的相簿來星星塔。', '我給你們看一樣東西。']);
       }
     },
     {
@@ -485,7 +485,7 @@ window.ISLANDS.stars = {
           // 7–9 歲不用打字：點一個就好，想自己說再按「我想自己說……」
           const r = await g.choose({
             who: OWL, prompt: `「${name}」讓你想起誰？`,
-            opts: [{ v: 'dog', l: '想起麻糬', icon: em(g, '🐶') }, { v: 'family', l: '想起我的家人', icon: em(g, '🏠') }, { v: 'quiet', l: '先放在心裡', icon: em(g, '🤫') }],
+            opts: [{ v: 'dog', l: '想起布丁', icon: em(g, '🐶') }, { v: 'family', l: '想起我的家人', icon: em(g, '🏠') }, { v: 'quiet', l: '先放在心裡', icon: em(g, '🤫') }],
             other: { l: '我想自己說……', ph: '它讓我想起……' }
           });
           said = r.v === 'quiet' ? '' : r.v === '__other' ? r.l : r.l.replace(/^想起/, '');
@@ -496,31 +496,31 @@ window.ISLANDS.stars = {
       }
     },
     {
-      id: 'album', main: true, no: 2, name: '麻糬的相簿', mins: 5, pos: [252, 322], needs: ['night'], stickers: ['stars-life', 'stars-back'],
-      desc: '在星星塔裡排好麻糬的照片，再一直往前問：生命是從哪裡來的？',
+      id: 'album', main: true, no: 2, name: '布丁的相簿', mins: 5, pos: [252, 322], needs: ['night'], stickers: ['stars-life', 'stars-back'],
+      desc: '在星星塔裡排好布丁的照片，再一直往前問：生命是從哪裡來的？',
       async run(g, x) {
         g.scene('stars-tower', 3);
         g.enter('kid', { x: 100, from: 'left' });
         g.enter('kuai', { x: 210, from: 'left' });
         g.enter('man', { x: 300, from: 'left' });
         g.enter(OWL, { x: 500, from: 'right', flip: true, pose: { lamp: true } });
-        await says(g, null, ['第二天晚上，小問來到星星塔。', '他抱著麻糬的相簿。']);
+        await says(g, null, ['第二天晚上，小問來到星星塔。', '他抱著布丁的相簿。']);
         g.emote('kid', 'sweat');
         await g.narr('一進門，相簿掉到地上，照片全都散開了。');
         await g.say(OWL, '別擔心，我們一起排回去。');
         const A2 = x.album;
         await g.game('stars-album', Object.assign({}, A2, { photos: ag(g, A2.photos) }));
-        await says(g, OWL, ['你看，這是麻糬的一生。', '出生、長大、變老，最後死了。', '每一個生命，都有開始，也有結束。']);
-        g.note(`麻糬的相簿：我把${cn(ag(g, A2.photos).length)}張照片，從麻糬剛出生排到變老。`);
+        await says(g, OWL, ['你看，這是布丁的一生。', '出生、長大、變老，最後死了。', '每一個生命，都有開始，也有結束。']);
+        g.note(`布丁的相簿：我把${cn(ag(g, A2.photos).length)}張照片，從布丁剛出生排到變老。`);
         await g.sticker('stars-life');
 
         // 往前問：那之前呢？
         g.emote('kid', '?');
-        await g.say('kid', '那麻糬出生以前，是從哪裡來的？');
+        await g.say('kid', '那布丁出生以前，是從哪裡來的？');
         g.emote('kuai', '!');
-        await g.say('kuai', '我知道！從麻糬的媽媽肚子裡來的！');
-        await g.say('man', '……那……麻糬的媽媽……又是從哪裡來的？');
-        await g.say('kuai', '從麻糬的外婆……的外婆……的外婆……的外婆……', { note: '越說越長' });
+        await g.say('kuai', '我知道！從布丁的媽媽肚子裡來的！');
+        await g.say('man', '……那……布丁的媽媽……又是從哪裡來的？');
+        await g.say('kuai', '從布丁的外婆……的外婆……的外婆……的外婆……', { note: '越說越長' });
         g.hop('kuai');
         await g.say('kuai', '哎呀，問不完啦！');
         await says(g, OWL, ['一直往前問：「那之前呢？」', '這是一個很厲害的問法。']);
@@ -537,7 +537,7 @@ window.ISLANDS.stars = {
         await g.say(OWL, '最後，我告訴你們一個祕密。');
         g.fx('sparkle');
         await says(g, OWL, ['你的身體裡，有很小很小的東西。', '它們很久很久以前，是在星星裡做出來的。']);
-        await g.say(OWL, '麻糬也是。快快也是。慢慢也是。');
+        await g.say(OWL, '布丁也是。快快也是。慢慢也是。');
         g.emote('kuai', '!');
         await g.say('kuai', '所以我是星星做的？那我會發光嗎？', { note: '看自己的手' });
         await g.say('man', '……不會。……可是……很酷。');
@@ -546,7 +546,7 @@ window.ISLANDS.stars = {
           opts: g.young ? yo(g, [{ v: 'wow', l: '好神奇', sub: '因為我和星星有關係', e: '✨' }, { v: 'hmm', l: '有點想不通', sub: '因為星星那麼遠', e: '🤔' }])
             : ag(g, [{ v: 'wow', l: '很神奇，因為我和星星有關係' }, { v: 'hmm', l: '有點想不通，因為星星那麼遠' }, { v: 'more', l: '我還想多知道一點，因為我想知道是怎麼做的', old: true }])
         });
-        await g.say('kid', '那我們和麻糬，和星星……好像是一家人耶。', { note: '抬頭看' });
+        await g.say('kid', '那我們和布丁，和星星……好像是一家人耶。', { note: '抬頭看' });
         g.note(`聽到「我們是星星做的」，我覺得：${fe.l}。`);
       }
     },
@@ -604,13 +604,13 @@ window.ISLANDS.stars = {
     },
     {
       id: 'jar', main: true, no: 3, name: '想念罐', mins: 5, pos: [118, 214], needs: ['album'], stickers: ['stars-miss', 'listen'],
-      desc: '小問怕自己會忘記麻糬。快快想到一個辦法：把記得的事，裝進罐子裡。',
+      desc: '小問怕自己會忘記布丁。快快想到一個辦法：把記得的事，裝進罐子裡。',
       async run(g, x) {
         g.scene('stars-room', 2);
         g.enter('kid', { x: 150, from: 'left' });
-        await g.narr('回到家，小問看著麻糬的小床。小床空空的。');
+        await g.narr('回到家，小問看著布丁的小床。小床空空的。');
         await g.say('kid', '我有時候會怕……', { note: '小聲' });
-        await g.say('kid', '怕我會慢慢忘記麻糬。');
+        await g.say('kid', '怕我會慢慢忘記布丁。');
         g.enter('kuai', { x: 290, from: 'left' });
         g.enter('man', { x: 400, from: 'right', flip: true });
         g.emote('kuai', '!');
@@ -619,7 +619,7 @@ window.ISLANDS.stars = {
         const J = x.jar;
         const put = await g.game('stars-jar', Object.assign({}, J, { mems: ag(g, J.mems) }));
         g.prop('jar', g.A.starsJar(put.length + 1, 4), { x: 236, y: 108, w: 90, cls: 'pop stars-glow' });
-        await g.narr('罐子亮了起來，照亮了麻糬的小床。');
+        await g.narr('罐子亮了起來，照亮了布丁的小床。');
         let own;
         if (g.young) {
           // 7–9 歲不用打字：點一個就好
@@ -631,7 +631,7 @@ window.ISLANDS.stars = {
           own = { quiet: '', family: '一顆星星，給我想念的家人', pet: '一顆星星，給我想念的動物' }[r.v] ?? r.l;
           if (r.v !== 'quiet') { g.fx('sparkle'); await g.say('kid', '那我們也幫他放一顆星星。'); }
         } else own = await g.write({ prompt: '你也有想念的人、動物或東西嗎？想放一顆星星給他的話，寫下來，或說給旁邊的人聽。沒有也沒關係。', ph: '我想放進……', sayOut: true });
-        g.note(`想念罐：我放進了 ${put.length} 個關於麻糬的回憶（${put.join('；')}）。${own ? `我還放進：${own}` : ''}`);
+        g.note(`想念罐：我放進了 ${put.length} 個關於布丁的回憶（${put.join('；')}）。${own ? `我還放進：${own}` : ''}`);
         await g.sticker('stars-miss');
 
         // 四拍討論：要不要去想？
@@ -657,14 +657,14 @@ window.ISLANDS.stars = {
           opts: g.young ? yo(g, [{ v: 'good', l: '是好事', sub: '因為想念讓我記得他', e: '💛' }, { v: 'sad', l: '會更難過', sub: '難過的時候，可以先休息', e: '😢' }, { v: 'both', l: '兩個都有', sub: '因為想念又暖又難過', e: '🌗' }])
             : [{ v: 'good', l: '是好事，因為想念可以讓我記得他' }, { v: 'sad', l: '會更難過，所以有時候先休息一下也可以' }, { v: 'both', l: '兩個都有，因為想念又暖又難過' }]
         });
-        await g.say('kid', '我想……我會把罐子放在麻糬的小床旁邊。', { note: '摸摸罐子' });
+        await g.say('kid', '我想……我會把罐子放在布丁的小床旁邊。', { note: '摸摸罐子' });
         g.note(`快快說「不想就不會難過」，慢慢說「想起來會難過，也會暖暖的」。我同意：${agr.l.replace(/(^|、)同意/g, '$1')}。想念是好事嗎？我覺得：${mine.l}。`);
         await g.sticker('listen');
       }
     },
     {
       id: 'light', main: true, no: 4, name: '點亮燈塔', mins: 5, pos: [212, 112], needs: ['jar'], stickers: ['stars-word', 'question', 'stars-badge'], final: true,
-      desc: '回到山坡上，對麻糬座說一句心裡話，看一張哲學家卡片，再留下你自己的問題。',
+      desc: '回到山坡上，對布丁座說一句心裡話，看一張哲學家卡片，再留下你自己的問題。',
       async run(g, x) {
         g.scene('stars-hill', 3);
         g.prop('dogsky', g.A.starsConstellation('dog'), { x: 300, y: 16, w: 190, cls: 'stars-twinkle' });
@@ -672,12 +672,12 @@ window.ISLANDS.stars = {
         g.enter('kuai', { x: 240, from: 'left' });
         g.enter('man', { x: 350, from: 'left' });
         g.enter(OWL, { x: 500, from: 'right', flip: true, pose: { lamp: true } });
-        await says(g, null, ['最後一個晚上，大家回到山坡上。', '麻糬座還在老地方。']);
+        await says(g, null, ['最後一個晚上，大家回到山坡上。', '布丁座還在老地方。']);
         if (g.young) await g.say(OWL, '有些人想念的時候，會對著星星說話。');
-        const wd = await g.choose({ who: OWL, prompt: Y(g, x.word.promptY, x.word.prompt), opts: ag(g, x.word.opts).map(o => ({ v: o.v, l: g.young && o.y || o.l, icon: em(g, o.e) })), other: { l: '我想自己說……', ph: '麻糬，……' } });
+        const wd = await g.choose({ who: OWL, prompt: Y(g, x.word.promptY, x.word.prompt), opts: ag(g, x.word.opts).map(o => ({ v: o.v, l: g.young && o.y || o.l, icon: em(g, o.e) })), other: { l: '我想自己說……', ph: '布丁，……' } });
         if (wd.v === 'quiet') await g.say(OWL, '不想說，也沒關係。想念，可以放在心裡。');
-        else { g.fx('sparkle'); await g.narr('風輕輕吹過山坡。麻糬座的星星，好像亮了一點點。'); }
-        g.note(wd.v === 'quiet' ? '對著麻糬座，我把想說的話放在心裡。' : `對著麻糬座，我說：「${wd.l}」`);
+        else { g.fx('sparkle'); await g.narr('風輕輕吹過山坡。布丁座的星星，好像亮了一點點。'); }
+        g.note(wd.v === 'quiet' ? '對著布丁座，我把想說的話放在心裡。' : `對著布丁座，我說：「${wd.l}」`);
         await g.sticker('stars-word');
 
         // 哲學家卡片
@@ -685,7 +685,7 @@ window.ISLANDS.stars = {
         await g.game('philo', g.young ? Object.assign({}, x.philo, { front: x.philo.frontY }) : x.philo);
         const p = await g.choose({ who: OWL, prompt: Y(g, '快樂的回憶，誰也拿不走。你同意嗎？', '伊比鳩魯說，快樂的回憶，誰也拿不走。你同意他嗎？'), opts: g.young ? yo(g, x.philo.young) : x.philo.opts });
         const chg = await g.choose({
-          prompt: Y(g, '玩到現在，你的想法有沒有變？', '從看到麻糬座到現在，你的想法有沒有改變？'),
+          prompt: Y(g, '玩到現在，你的想法有沒有變？', '從看到布丁座到現在，你的想法有沒有改變？'),
           opts: g.young ? yo(g, [{ v: 'same', l: '沒有變', sub: '因為我本來就這樣想', e: '🙂' }, { v: 'bit', l: '變了一點', sub: '因為我聽到別人家的說法', e: '🔄' }])
             : ag(g, [{ v: 'same', l: '沒有變，因為我本來就這樣想' }, { v: 'bit', l: '變了一點，因為我聽到別人家的說法' }, { v: 'lot', l: '變很多，因為我想到以前沒想過的事', old: true }])
         });
