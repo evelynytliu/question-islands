@@ -46,17 +46,42 @@ window.ISLANDS.river = {
     ]
   },
   // 白鷺伯追問理由（只問、不給答案；10–13 歲多問一句 more）
+  // fit 跟 ans 一個對一個：keep＝撐住原本的想法和理由（不再問要不要改）、shake＝跟原本的想法衝突（先說出矛盾再問）、open＝看不出來（照舊）
+  // clash 是 shake 那一格白鷺伯要說的整句（一個答案一句，不拼接）
+  // other 會接在任何選擇後面（自己寫的理由），所以 fit / clash 照原本的選擇分開寫
   followups: {
-    promise: { ask: '答應奶奶的事，可以換個方法做到嗎？', more: '奶奶要的是「莓果送到」，還是「阿槳一直划」？', ans: ['可以，莓果送到就好', '不行，說好的就不能換', '要先問問奶奶'] },
-    nogive: { ask: '停下來想一想，算不算放棄？', more: '有沒有一種停下來，是為了走得更遠？', ans: ['算，停下來就是放棄', '不算，想好了再出發', '要看停多久'] },
-    strong: { ask: '手越來越痠的時候，還會越划越有力氣嗎？', more: '練習的累，和白費力氣的累，一樣嗎？', ans: ['會，撐過去就有力氣了', '不會，太痠就划不動了', '要先休息一下才會'] },
-    stuck: { ask: '如果換了方法，船還是不動呢？', more: '那時候，要再換一個方法，還是要更用力？', ans: ['再換一個方法', '那就更用力划', '請別人來幫忙'] },
-    tired: { ask: '累了就休息。那什麼時候再出發？', more: '如果每次一累就停，會不會永遠到不了？', ans: ['休息夠了就出發', '想好辦法再出發', '等水流慢一點再出發'] },
-    slow: { ask: '岸邊的水比較慢，可是要繞遠一點。繞遠路，划得來嗎？', more: '最快的路，一定是最直的路嗎？', ans: ['划得來，比較不累', '划不來，太遠了', '要看時間夠不夠'] },
-    toostrong: { ask: '順著漂，會漂到哪裡去呢？', more: '划不贏河，就只能讓河決定要去哪裡嗎？', ans: ['漂到大海', '漂到不認識的地方', '不知道，要漂了才知道'] },
-    easy: { ask: '輕鬆很好。那阿槳答應奶奶的事呢？', more: '「輕鬆」和「不管了」，一樣嗎？', ans: ['可以跟奶奶說會晚一點到', '還是要想辦法做到', '奶奶會懂的'] },
-    other: { ask: '如果換成你坐在船上，你會怎麼做？', more: '你的理由，有沒有不管用的時候？', ans: ['我會一直划', '我會先停下來看看', '我會找人幫忙'] }
+    promise: { ask: '答應奶奶的事，可以換個方法做到嗎？', more: '奶奶要的是「莓果送到」，還是「阿槳一直划」？', ans: ['可以，莓果送到就好', '不行，說好的就不能換', '要先問問奶奶'],
+      fit: ['shake', 'keep', 'open'], clash: ['你剛剛說，莓果送到就好。可是你原本覺得，答應了奶奶，就要一直划。'] },
+    nogive: { ask: '停下來想一想，算不算放棄？', more: '有沒有一種停下來，是為了走得更遠？', ans: ['算，停下來就是放棄', '不算，想好了再出發', '要看停多久'],
+      fit: ['keep', 'shake', 'open'], clash: [null, '你剛剛說，停下來想好再出發，不算放棄。可是你原本覺得，一停下來，就到不了了。'] },
+    strong: { ask: '手越來越痠的時候，還會越划越有力氣嗎？', more: '練習的累，和白費力氣的累，一樣嗎？', ans: ['會，撐過去就有力氣了', '不會，太痠就划不動了', '要先休息一下才會'],
+      fit: ['keep', 'shake', 'open'], clash: [null, '你剛剛說，太痠就划不動了。可是你原本覺得，越划，手會越有力氣。'] },
+    stuck: { ask: '如果換了方法，船還是不動呢？', more: '那時候，要再換一個方法，還是要更用力？', ans: ['再換一個方法', '那就更用力划', '請別人來幫忙'],
+      fit: ['keep', 'shake', 'keep'], clash: [null, '你剛剛說，那就更用力划。可是你原本選的是「先停一下，換個方法」。'] },
+    tired: { ask: '累了就休息。那什麼時候再出發？', more: '如果每次一累就停，會不會永遠到不了？', ans: ['休息夠了就出發', '想好辦法再出發', '等水流慢一點再出發'],
+      fit: ['keep', 'keep', 'keep'] },
+    slow: { ask: '岸邊的水比較慢，可是要繞遠一點。繞遠路，划得來嗎？', more: '最快的路，一定是最直的路嗎？', ans: ['划得來，比較不累', '划不來，太遠了', '要看時間夠不夠'],
+      fit: ['keep', 'shake', 'open'], clash: [null, '你剛剛說，繞遠路划不來。可是你原本的理由，就是岸邊的水比較慢。'] },
+    toostrong: { ask: '順著漂，會漂到哪裡去呢？', more: '划不贏河，就只能讓河決定要去哪裡嗎？', ans: ['漂到大海', '漂到不認識的地方', '不知道，要漂了才知道'],
+      fit: ['open', 'open', 'open'] },
+    easy: { ask: '輕鬆很好。那阿槳答應奶奶的事呢？', more: '「輕鬆」和「不管了」，一樣嗎？', ans: ['可以跟奶奶說會晚一點到', '還是要想辦法做到', '奶奶會懂的'],
+      fit: ['keep', 'shake', 'keep'], clash: [null, '你剛剛說，還是要想辦法做到。可是你原本選的是「跟小點一起順著漂」。'] },
+    other: { ask: '如果換成你坐在船上，你會怎麼做？', more: '你的理由，有沒有不管用的時候？', ans: ['我會一直划', '我會先停下來看看', '我會找人幫忙'],
+      fit: { push: ['keep', 'shake', 'open'], look: ['shake', 'keep', 'open'], float: ['shake', 'shake', 'open'] },
+      clash: {
+        push: [null, '你說你會先停下來看看。可是你原本選的是「繼續用力划」。'],
+        look: ['你說你會一直划。可是你原本選的是「先停一下，換個方法」。'],
+        float: ['你說你會一直划。可是你原本選的是「跟小點一起順著漂」。', '你說你會先停下來看看。可是你原本選的是「跟小點一起順著漂」。']
+      } }
   },
+  // 追問的回答撐住了原本的想法：白鷺伯肯定孩子，這一段就結束，不問要不要改
+  keepLine: {
+    young: '嗯，你想得很清楚。這樣看來，你原本的想法還站得住。',
+    old: '嗯。這樣說，你原本的想法和理由，反而更站得住了。'
+  },
+  // 追問的回答跟原本的想法衝突：說完矛盾以後，用這一題問要不要改
+  shakeAsk: '想到這裡，你要改一改嗎？',
+  shakeOk: { young: '你可以改，也可以不改。兩個都很好。', old: '守住或改，都可以，只要說得出為什麼。' },
   // 回答完追問、接回原本的選擇以後才問：立場＋因為，7–9 歲只有前兩個（y 是 7–9 歲聽的短句）
   stances: [
     { v: 'stay', l: '我還是這樣想，因為我的理由還在', y: '不改，我還是這樣想', e: '👍' },
@@ -491,23 +516,42 @@ window.ISLANDS.river = {
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         const fa = await g.choose({ who: 'river-heron', prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`白鷺伯問我：「${f.ask}」我說：${fa.l}。`);
-        await g.say('river-heron', `「${fa.l}」。嗯，我懂了。`);
-        if (!g.young && f.more) await g.say('river-heron', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
-        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-        if (g.young) {
-          await g.say('river-heron', '我們回到阿槳的船。');
-          await g.say('river-heron', `你選了「${ch.label}」，${why}。`);
-          await g.say('river-heron', '你可以改，也可以不改。兩個都很好。');
+        // 照回答走：keep 不再問改不改；shake 先說出矛盾再問；open 或自己寫的回答，照原本的流程
+        const ai = f.ans.indexOf(fa.v);
+        const pick = t => (Array.isArray(t) ? t : (t && t[ch.id])) || [];
+        const fit = ai < 0 ? 'open' : (pick(f.fit)[ai] || 'open');
+        const clash = ai < 0 ? null : pick(f.clash)[ai];
+        let st;
+        if (fit === 'keep') {
+          await g.say('river-heron', `「${fa.l}」。嗯，我懂了。`);
+          await g.say('river-heron', g.young ? x.keepLine.young : x.keepLine.old);
+          g.note(`被白鷺伯追問之後，我守住原本的想法：「${ch.label}」，${why}。`);
+          await g.sticker('hold');
         } else {
-          await g.say('river-heron', `我們回到剛剛阿槳的船。你剛剛選了「${ch.label}」，理由是「${why}」。`);
-          await g.say('river-heron', '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+          const sts = x.stances.filter(o => !o.old || !g.young);
+          const stOpts = sts.map((o, i) => g.young ? { v: o.v + i, l: o.y, icon: x.em(o.e) } : { v: o.v + i, l: o.l });
+          if (fit === 'shake' && clash) {
+            await g.say('river-heron', clash);
+            await g.say('river-heron', g.young ? x.shakeOk.young : x.shakeOk.old);
+            st = await g.choose({ key: 'stance', who: 'river-heron', prompt: x.shakeAsk, opts: stOpts });
+          } else {
+            await g.say('river-heron', `「${fa.l}」。嗯，我懂了。`);
+            if (!g.young && f.more) await g.say('river-heron', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
+            // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
+            if (g.young) {
+              await g.say('river-heron', '我們回到阿槳的船。');
+              await g.say('river-heron', `你選了「${ch.label}」，${why}。`);
+              await g.say('river-heron', '你可以改，也可以不改。兩個都很好。');
+            } else {
+              await g.say('river-heron', `我們回到剛剛阿槳的船。你剛剛選了「${ch.label}」，理由是「${why}」。`);
+              await g.say('river-heron', '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+            }
+            st = await g.choose({ key: 'stance', who: 'river-heron', prompt: `你還是覺得「${ch.label}」嗎？`, opts: stOpts });
+          }
         }
-        const sts = x.stances.filter(o => !o.old || !g.young);
-        const st = await g.choose({
-          key: 'stance', who: 'river-heron', prompt: `你還是覺得「${ch.label}」嗎？`,
-          opts: sts.map((o, i) => g.young ? { v: o.v + i, l: o.y, icon: x.em(o.e) } : { v: o.v + i, l: o.l })
-        });
-        if (/^stay/.test(st.v)) {
+        if (!st) {
+          // keep：上面已經記下、給了貼紙
+        } else if (/^stay/.test(st.v)) {
           await g.say('river-heron', g.young ? '你想過了，決定不改。很好！' : '你守住了，也說出了為什麼。');
           g.note(`被白鷺伯追問之後，${st.l}。`);
           await g.sticker('hold');
