@@ -75,7 +75,7 @@
             return;
           }
           K.fx('ok'); res.yes++; fill(a.slot, a);
-          K.hostSay(pick(x.quips.yes, n), hw); next('✓', 'yes');
+          if (x.quips.yes.length) K.hostSay(pick(x.quips.yes, n), hw); next('✓', 'yes');
         } else if (k === 'no') {
           K.fx('tap'); res.no++;
           K.hostSay(pick(x.quips.no, n).replace('{w}', K.name(a.who)), hw); next('✕', 'no');
@@ -116,7 +116,7 @@
       if (n && x.askLine) K.$('bh').textContent = x.askLine;
       K.$('psr').innerHTML = `<small>理由</small><span class="pop">${K.esc(c.t)}</span>`;
       K.$('psbtns').hidden = false; K.$('psrow').innerHTML = '';
-      setTimeout(() => { if (alive(R, 'psr', K)) K.speak(`${x.promise}。可是，${c.t}。哪一邊比較重？`, 'narr'); }, 250);
+      setTimeout(() => { if (alive(R, 'psr', K)) K.speak(n ? c.t : `${x.promise}。可是，${c.t}。哪一邊比較重？`, 'narr'); }, 250);
     };
     return K.pend(R, done => {
       show();
@@ -132,7 +132,7 @@
         if (z.k === 'ask') { const beam = b.querySelector('.promise-beam'); beam.classList.remove('wob'); void beam.getBoundingClientRect(); beam.classList.add('wob'); }
         const lg = K.$('psl' + n); lg.classList.add('on', z.k); lg.textContent = { promise: '約', reason: '理', ask: '問' }[z.k];
         K.$('psbtns').hidden = true;
-        K.hostSay(`${pick(x.quips[z.k], n)}想一想：${c.q}`, hw);
+        K.hostSay(`${x.quips ? pick(x.quips[z.k], n) : ''}想一想：${c.q}`, hw);
         const last = n === x.cases.length - 1;
         setTimeout(() => {
           if (!alive(R, 'psrow', K)) return;

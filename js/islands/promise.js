@@ -101,7 +101,7 @@ window.ISLANDS.promise = {
       '自己跟自己說：「明天開始早起。」',
       '點點頭，可是沒有說話'
     ],
-    youngCases: [0, 1, 3, 4],
+    youngCases: [0, 1, 4],
     rules: [
       // counter 可以是好幾句，一句一句說；edits 是 7–9 歲「改一改」時可以直接點的新規則
       { id: 'both', label: '兩個人都說好，才算約定', counter: ['自己跟自己說：「明天開始早起。」', '這裡只有一個人耶。算不算約定？'],
@@ -116,7 +116,7 @@ window.ISLANDS.promise = {
   // 小遊戲：快快的行事曆
   calendar: {
     host: 'kuai',
-    intro: '明天有早上、中午、下午、晚上。每個時間，只能放一件事。有人來約我，你就幫我按一個按鈕！',
+    intro: '每個時間，只能放一件事。有人來約我，你就幫我按一個按鈕！',
     slots: [{ k: 'am', l: '早上' }, { k: 'noon', l: '中午' }, { k: 'pm', l: '下午' }, { k: 'eve', l: '晚上' }],
     asks: [
       { who: 'goose', t: '明天早上，可以幫我送一封信嗎？', short: '送信', slot: 'am' },
@@ -129,7 +129,7 @@ window.ISLANDS.promise = {
     btns: { yes: '好，我答應', no: '不行，那時候沒空', move: '可以換個時間嗎？' },
     btnIcons: { yes: '✓', no: '✕', move: '↷' },
     quips: {
-      yes: ['好！寫進去了。', '答應了！記下來。', '好，這個時間放這件。'],
+      yes: [], // 答應了：格子直接填上，不用再說
       no: ['好，我跟{w}說：「那時候不行，謝謝你找我。」', '說不行，{w}就可以去找別人幫忙了。'],
       move: ['我問{w}：改到{s}可以嗎？……可以！', '跟{w}說好了，改到{s}。']
     },
@@ -160,11 +160,7 @@ window.ISLANDS.promise = {
       { k: 'reason', l: '理由比較重，可以改天', i: '▶' },
       { k: 'ask', l: '差不多重，先去問慢慢', i: '＝' }
     ],
-    quips: {
-      promise: ['往約定那邊沉下去了。', '約定這邊比較重。'],
-      reason: ['往理由那邊沉下去了。', '理由這邊比較重。'],
-      ask: ['天平晃呀晃，停在中間。', '兩邊差不多，要先問問。']
-    },
+    // 選了之後天平直接傾斜給孩子看，不再用一句話說哪邊沉下去
     askLine: '這一個呢？哪一邊比較重？',
     end: '你看，同一個約定，換一個理由，天平就不一樣了。'
   },
@@ -227,7 +223,6 @@ window.ISLANDS.promise = {
     kuai1: '約定又不是鐵做的！有更好玩的事，改一下也沒關係嘛！',
     guessAsk: '你覺得，快快為什麼會這樣想？',
     guesses: ['因為他很怕錯過好玩的事', '因為他覺得朋友不會生氣'],
-    kuai2: '……兩個都有啦。',
     man1: '改……可以。可是……要先……跟等的人……說一聲。不然……他會一直等。',
     agreeAsk: '你同意誰說的話？可以兩個都選。',
     agrees: [
@@ -298,41 +293,28 @@ window.ISLANDS.promise = {
         const before = g.mem.choice && x.think.choices.find(o => o.id === g.mem.choice);
         g.scene('promise-square', 0);
         g.enter('kid', { x: 90, from: 'left' });
-        g.enter('kuai', { x: 200, from: 'left' });
-        await g.narr('這裡是約定島。島的中間，有一根綁滿繩結的柱子。');
-        g.emote('kuai', '!');
-        await g.say('kuai', '我知道！那是晾襪子的柱子！');
         g.enter('promise-octo', { x: 500, from: 'right', flip: true, pose: { wave: true } });
-        await g.say('promise-octo', '不是喔。我是結結阿姨。這根柱子，叫做約定柱。', { note: '從打結舖探出頭' });
+        await g.say('promise-octo', '我是結結阿姨。這根柱子，叫做約定柱。', { note: '從打結舖探出頭' });
         await g.say('promise-octo', '答應別人一件事，就叫做「約定」。答應了，就來這裡打一個結。');
-        await g.say('promise-octo', '事情做到了，就把結綁成蝴蝶結。');
-        await g.show(g.A.promiseKnotCard(), '答應了，打個結。做到了，綁成蝴蝶結。');
+        await g.show(g.A.promiseKnotCard());
         g.pose('promise-octo', {});
         if (before) await g.narr(`上次來，你覺得小問應該「${before.label}」。這次呢？`);
-        g.leave('kuai');
 
         g.enter('man', { x: 250, from: 'left' });
-        await g.narr('慢慢慢慢爬過來，懷裡抱著一個風箏。');
         g.prop('kite', g.A.promiseKite(), { x: 262, y: 150, w: 44, cls: 'pop' });
         await g.say('man', '小問……星期六……下午兩點……可以陪我……放風箏嗎？');
         await g.say('man', '我跑不快……風箏……一直飛不起來。');
         g.unprop('kite');
-        const ag = await g.choose({ who: 'man', prompt: '慢慢問你，可不可以陪他放風箏。你想怎麼回答？', opts: g.young ? x.agree.young : x.agree.old });
-        if (/先想想/.test(ag.l)) {
-          await g.say('kid', '我看看……星期六下午，空著！好，我陪你。');
-          await g.say('promise-octo', '先看看做不做得到，再答應。你也是這樣想的嗎？');
-        } else await g.say('kid', '好！星期六下午兩點，我陪你放風箏。');
+        const ag = await g.choose({ who: 'man', prompt: '你想怎麼回答？', opts: g.young ? x.agree.young : x.agree.old });
+        if (/先想想/.test(ag.l)) await g.say('kid', '我看看……星期六下午，空著！好，我陪你。');
         g.emote('man', 'heart');
-        await g.say('promise-octo', '那你們兩個，一起去約定柱打一個結吧。');
         await g.find({
           prompt: '點一下約定柱，幫小問和慢慢打一個結。',
           spots: [{ id: 'post', x: 312, y: 66, w: 64, h: 176, label: '約定柱', on: async () => {
             g.fx('stamp');
             g.prop('myknot', g.A.promiseKnot('#B8533D'), { x: 313, y: 204, w: 26, cls: 'pop' });
-            await g.narr('小問拉一頭，慢慢拉一頭。打好了一個紅色的結！');
           } }]
         });
-        await g.say('man', '……星期六……兩點。', { note: '笑得眼睛彎彎的' });
         g.note(`慢慢約我星期六兩點放風箏，我說：「${ag.l}」。我們在約定柱上打了一個結。`);
         await g.sticker('promise-knot');
 
@@ -343,13 +325,10 @@ window.ISLANDS.promise = {
         await g.narr('星期六中午。');
         g.enter('kuai', { x: 240, from: 'right' });
         g.hop('kuai'); g.emote('kuai', '!');
-        await g.say('kuai', '小問！大消息！結結阿姨的熱氣球，今天要飛了！');
         g.prop('balloon', g.A.promiseBalloon(), { x: 420, y: 4, w: 84, cls: 'pop promise-float' });
         await g.say('kuai', '熱氣球一年只飛一次！下午兩點出發，我幫你留了位子！');
         g.emote('kid', '?');
         await g.say('kid', '兩點……可是我答應慢慢，兩點要陪他放風箏……');
-        await g.say('kuai', '風箏天天都可以放啊！熱氣球一年才一次耶！');
-        await g.narr('小問看看紅色的結，又看看天上的熱氣球。');
         g.enter('promise-octo', { x: 500, from: 'right', flip: true });
         await g.say('promise-octo', '這一題沒有對錯。你怎麼想，就選哪一個。');
         const c = await g.choose({
@@ -360,7 +339,6 @@ window.ISLANDS.promise = {
         const ch = x.think.choices.find(o => o.id === c.v);
         const reasons = ch.reasons.filter(o => !o.old || !g.young);
         const chIcon = g.A.icons['promise-' + ch.id];
-        await g.say('promise-octo', '你為什麼這樣選？說出「為什麼」，就是你的「理由」。');
         const r = await g.choose({
           key: 'reason', prompt: `你為什麼覺得，小問應該「${ch.label}」？`,
           opts: reasons.map(o => ({ v: o.id, l: o.label, icon: chIcon })),
@@ -371,9 +349,7 @@ window.ISLANDS.promise = {
         g.note(`兩點鐘，熱氣球和風箏撞在一起。我覺得小問應該「${ch.label}」，${why}。`);
         await g.sticker('reason');
 
-        await g.say('promise-octo', '我可以問你一個問題嗎？');
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
-        await g.say('promise-octo', f.ask);
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         const fa = await g.choose({ who: 'promise-octo', prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`結結阿姨問我：「${f.ask}」我說：${fa.l}。`);
@@ -396,11 +372,6 @@ window.ISLANDS.promise = {
             opts: x.stances.filter(o => !o.old || !g.young).map((o, i) => ({ v: o.v + i, l: o.l.replace('{c}', ch.label), icon: o.v === 'stay' ? chIcon : '' }))
           });
         } else {
-          await g.say('promise-octo', `「${fa.l}」。嗯，我懂了。`);
-          if (!g.young && f.more) await g.say('promise-octo', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
-          // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-          await g.say('promise-octo', `我們回到兩點鐘。你剛剛選了「${ch.label}」。`);
-          await g.say('promise-octo', `你的理由是：「${why}」。`);
           await g.say('promise-octo', g.young ? '想完剛剛的問題，你可以不改，也可以改喔。'
             : '想了剛剛的問題以後，你可以不改，也可以改。只要說得出為什麼。');
           st = await g.choose({
@@ -411,7 +382,6 @@ window.ISLANDS.promise = {
         if (!st) {
           // keep：已經守住了，不再問
         } else if (/^stay/.test(st.v)) {
-          await g.say('promise-octo', '你守住了，也說出了為什麼。我幫你記下來。');
           g.note(`被結結阿姨追問之後，我還是覺得小問應該「${ch.label}」，${st.l.replace(/^[^，]*，/, '')}。`);
           await g.sticker('hold');
         } else {
@@ -426,13 +396,9 @@ window.ISLANDS.promise = {
           });
           const nwhy = nr.v === '__other' ? nr.l : nch.reasons.find(o => o.id === nr.v).label;
           g.mem.reason = nwhy;
-          await g.say('promise-octo', '你改了，也說得出為什麼改。我幫你記下來。');
           g.note(`被結結阿姨追問之後，${st.l}。我改成「${nch.label}」，${nwhy}。`);
           await g.sticker('change');
         }
-        g.hop('kuai');
-        await g.say('kuai', '快一點喔！熱氣球兩點就要飛走了！');
-        await g.narr('兩點鐘，就快到了。');
       }
     },
     {
@@ -444,8 +410,6 @@ window.ISLANDS.promise = {
         g.enter('kuai', { x: 280, from: 'right' });
         g.emote('kuai', 'note');
         await g.say('kuai', '大家都來約我！我全部都想說「好」！');
-        await g.say('kid', '全部？你明天有那麼多時間嗎？');
-        await g.say('kuai', '呃……你當我的小祕書，幫我排！');
         const C = x.calendar;
         const res = await g.game('promise-calendar', Object.assign({}, C, { asks: C.asks.filter(a => !a.old || !g.young) }));
         const p = await g.choose({
@@ -453,7 +417,6 @@ window.ISLANDS.promise = {
           opts: ['先想有沒有空，因為撞在一起就做不到', '先想做不做得到，因為別人會等我']
             .concat(g.young ? [] : ['先想自己是不是真的想做，因為勉強答應很難做好'])
         });
-        await g.say('kuai', '那我以後……答應之前，先數到三！一、二……好！', { note: '數得很快' });
         g.note(`快快的行事曆：我幫他答應了 ${res.yes} 件、說不行 ${res.no} 件、換時間 ${res.moved} 件${res.clash ? `，有 ${res.clash} 次差點撞在一起` : ''}。我覺得答應之前，要${p.l.replace(/，因為.*$/, '')}。`);
         await g.sticker('promise-plan');
       }
@@ -466,13 +429,9 @@ window.ISLANDS.promise = {
         g.enter('kid', { x: 100, from: 'left' });
         g.enter('kuai', { x: 220, from: 'left' });
         g.enter('promise-octo', { x: 480, from: 'right', flip: true, pose: { rope: true } });
-        await g.narr('還沒到兩點。小問和快快，跑進結結阿姨的打結舖。');
         g.emote('kuai', '!');
         await g.say('kuai', '約定很簡單！說「好」，就是約定！我每天答應一百件事！');
-        await g.say('promise-octo', '一百件？那你都記得嗎？');
-        await g.say('kuai', '當然……記得……吧。');
-        await g.say('promise-octo', '每打一個結，我就寫一張小紙條。紙條都收在這個籃子裡。');
-        await g.narr('快快翻到一張紙條，上面寫著：');
+        await g.say('promise-octo', '每打一個結，我就寫一張小紙條。');
         await g.show(g.A.paper(['快快答應結結阿姨：', '星期六下午四點，', '來打結舖幫忙收繩子。'], { title: '約定紙條' }), '快快答應結結阿姨：星期六四點，來幫忙收繩子。');
         g.emote('kuai', 'sweat');
         await g.say('kuai', '……今天就是星期六。四點……那時候，熱氣球還在天上……', { note: '小小聲' });
@@ -486,15 +445,12 @@ window.ISLANDS.promise = {
           said = R.opts.find(o => o.v === rm.v);
         }
         await g.say('kuai', said.say);
-        await g.say('kuai', '我……等一下再想。', { note: '把紙條收進口袋' });
         g.note(`快快忘了答應結結阿姨四點收繩子。我選擇這樣跟他說——${rm.l}`);
         await g.sticker('promise-remind');
 
         await g.say('promise-octo', '快快說，說「好」就是約定。我們來看看別的紙條吧。');
         const C = x.cases;
         const cases = g.young ? C.youngCases.map(i => C.all[i]) : C.all;
-        await g.say('promise-octo', `這裡有${'零一二三四五六七八'[cases.length]}張紙條。每一張，你都蓋一個章。`);
-        await g.say('promise-octo', '覺得是約定，就蓋「算約定」。覺得不是，就蓋「不算」。');
         await g.say('promise-octo', '不確定，就蓋「看情況」。這裡沒有對錯喔。');
         const marks = await g.game('stamp', {
           cases, host: 'promise-octo', labels: ['算約定', '不算', '看情況'],
@@ -502,7 +458,7 @@ window.ISLANDS.promise = {
           quips: ['嗯哼。', '記下了。', '有意思……', '好，下一張。', '喔？', '最後一張！']
         });
         const maybe = marks.filter(m => m === '看情況').length;
-        await g.say('promise-octo', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。那……是看什麼情況呢？` : '蓋好了！我看看……嗯哼。');
+        if (maybe >= 2) await g.say('promise-octo', `你蓋了 ${maybe} 個「看情況」。那……是看什麼情況呢？`);
         const rules = C.rules.filter(o => !o.old || !g.young);
         const rule = await g.choose({
           key: 'rule', who: 'promise-octo', prompt: '那你覺得，怎樣才算約定？',
@@ -540,8 +496,6 @@ window.ISLANDS.promise = {
         g.scene('promise-shop', 1);
         g.enter('kid', { x: 110, from: 'left' });
         g.enter('promise-octo', { x: 470, from: 'right', flip: true });
-        await g.say('promise-octo', '我的打結舖裡，有一個很老的天平。');
-        await g.say('promise-octo', '我們來玩秤一秤的遊戲！');
         const S = x.scale;
         const log = await g.game('promise-scale', Object.assign({}, S, { cases: S.cases.filter(c => !c.old || !g.young) }));
         const p = await g.choose({
@@ -566,42 +520,33 @@ window.ISLANDS.promise = {
           g.scene('promise-beach', 1);
           g.enter('man', { x: 330, from: 'right', flip: true });
           g.enter('kid', { x: 90, from: 'left' });
-          await g.narr('兩點整，小問跑到海邊。慢慢已經在那裡了，抱著風箏。');
-          await g.say('man', '……你……真的來了。');
+          await g.narr('兩點整，小問跑到海邊。');
           g.move('kid', 180);
           g.prop('kite', g.A.promiseKiteFly(), { x: 150, y: 10, w: 230, cls: 'pop promise-float' });
-          await g.narr('小問拉著線往前跑。風箏晃了晃，飛起來了！');
           g.emote('man', 'heart');
           g.prop('balloon', g.A.promiseBalloon(true), { x: 460, y: 0, w: 74, cls: 'promise-drift' });
-          await g.narr('這時候，熱氣球從頭上飄過去。快快在籃子裡揮手。');
           await g.say('kuai', '小問——好可惜喔——', { note: '從天上' });
           g.look('kid');
-          await g.narr('小問抬頭看了好久。');
           await g.say('man', '……你……是不是……也很想去？');
           await g.say('kid', '……有一點。可是，我們說好了。');
         } else if (which === 'go') {
           g.scene('promise-sky', 1);
-          await g.narr('兩點整，熱氣球飛起來了。小問和快快在籃子裡，看見整座約定島。');
-          await g.say('kuai', '哇——！你看！約定柱變得好小！');
-          await g.narr('小問往下看。海邊有一個小小的人影。');
-          await g.narr('他抱著風箏，一直看著路口。');
-          await g.show(g.A.promiseLookDown(), '海邊有一個小小的人影，是慢慢。');
+          await g.narr('兩點整，熱氣球飛起來了。');
+          await g.show(g.A.promiseLookDown());
           await g.say('kid', '……是慢慢。我忘了先跟他說。', { note: '小小聲' });
           g.scene('promise-beach', 2);
           g.enter('man', { x: 330 });
           g.prop('kite', g.A.promiseKite(), { x: 380, y: 200, w: 40 });
           g.enter('kid', { x: 100, from: 'left' });
-          await g.narr('三點，熱氣球降落了。小問跑到海邊。');
+          await g.narr('三點，熱氣球降落了。');
           await g.say('man', '……我……等到……三點。', { note: '風箏放在沙灘上' });
         } else {
           g.scene('promise-beach', 1);
           g.enter('man', { x: 330, from: 'right', flip: true });
           g.enter('kid', { x: 90, from: 'left' });
           await g.narr('一點半，小問先跑到海邊找慢慢。');
-          await g.say('kid', '慢慢，我答應你兩點放風箏。');
           await g.say('kid', '可是熱氣球一年只飛一次。我可以跟你商量嗎？');
           g.emote('man', 'dots');
-          await g.say('man', '……熱氣球……');
           await g.say('man', '……我……其實……也好想看。');
           g.enter('promise-octo', { x: 500, from: 'right', flip: true, pose: { wave: true } });
           await g.say('promise-octo', '熱氣球的籃子邊，綁一個風箏，剛剛好喔！');
@@ -624,12 +569,10 @@ window.ISLANDS.promise = {
         g.prop('myknot', g.A.promiseKnot('#B8533D'), { x: 313, y: 204, w: 26 });
         g.enter('promise-octo', { x: 480, from: 'right', flip: true, pose: { rope: true } });
         await g.narr('傍晚四點。約定柱旁邊，結結阿姨一個人，用八隻腳收繩子。');
-        await g.say('promise-octo', '還好我有八隻腳。……可是一個人收，還是好慢喔。');
         await g.narr('快快躲在約定柱後面，不敢出來。');
         g.enter('kid', { x: 100, from: 'left' });
-        await g.narr('如果你是快快。');
         g.hideCast(true);
-        await g.narr('你答應了結結阿姨，四點來幫忙。可是熱氣球太好玩，你忘記了。現在，結結阿姨一個人收完了繩子。');
+        await g.narr('你答應了結結阿姨，四點來幫忙。可是熱氣球太好玩，你忘記了。');
         g.hideCast(false);
         const K2 = x.kuaiNow;
         const now = await g.choose({ prompt: '你是快快。你現在會怎麼做？', opts: K2.opts.filter(o => !o.old || !g.young).map(o => ({ v: o.v, l: o.l })), other: g.young ? null : { l: '我自己說……' } });
@@ -638,13 +581,11 @@ window.ISLANDS.promise = {
         await g.sticker('shoes');
 
         g.enter('kuai', { x: 230, from: 'left' });
-        await g.narr('快快自己走了出來。');
         await g.say('kuai', '結結阿姨……對不起。我答應了，可是沒做到。', { note: '低著頭' });
         g.pose('promise-octo', { sad: true });
         await g.say('promise-octo', '我有一點失望。可是，你自己走出來說，我很高興。');
-        const k = await g.choose({ prompt: '快快說了一句很不容易說的話。你想跟他說什麼？', opts: K2.kind, other: g.young ? null : { l: '我自己說……' } });
+        const k = await g.choose({ prompt: '你想跟他說什麼？', opts: K2.kind, other: g.young ? null : { l: '我自己說……' } });
         g.emote('kuai', 'heart');
-        await g.say('kuai', '……嗯。我的耳朵好燙。');
         g.pose('promise-octo', {});
         const t = await g.choose({
           who: 'promise-octo', prompt: '快快要怎麼做，結結阿姨才會再相信他？',
@@ -653,7 +594,6 @@ window.ISLANDS.promise = {
         await g.say('promise-octo', '那我們把它，打成一個新的結。');
         g.fx('stamp');
         g.prop('newknot', g.A.promiseKnot('#E9C15F'), { x: 313, y: 99, w: 26, cls: 'pop' });
-        await g.narr('約定柱上，多了一個黃色的結。是快快和結結阿姨的。');
         g.note(`快快跟結結阿姨說對不起。我跟快快說：「${k.l}」。要讓結結阿姨再相信他：${t.l}。`);
         await g.sticker('promise-mend');
       }
@@ -665,8 +605,6 @@ window.ISLANDS.promise = {
         g.scene('promise-beach', 1);
         g.enter('kid', { x: 100, from: 'left' });
         g.enter('man', { x: 330, from: 'right', flip: true });
-        await g.say('man', '我在等……阿卡。他說……三點……會來。');
-        await g.say('kid', '那我陪你等。我們來猜猜，等的時候，心裡會想什麼。');
         const W = x.wait;
         const res = await g.game('promise-wait', Object.assign({}, W, { ticks: W.ticks.map(t => Object.assign({}, t, { opts: g.young ? t.opts.slice(0, t.young) : t.opts })) }));
         g.enter('aka', { x: 480, from: 'right', flip: true });
@@ -675,7 +613,6 @@ window.ISLANDS.promise = {
           opts: ['先請海鷗去說一聲，因為慢慢就知道了', '到了就說清楚，因為慢慢想知道發生什麼事']
             .concat(g.young ? [] : ['先幫完小螃蟹，再跑去說清楚，因為幫忙也很重要'])
         });
-        await g.say('aka', '下次會晚到，我先請海鷗去說一聲！');
         g.note(`等的人：我猜慢慢心裡想的是——${res.thoughts.join('；')}。我覺得阿卡可以：${p.l}。`);
         await g.sticker('promise-wait');
       }
@@ -689,15 +626,12 @@ window.ISLANDS.promise = {
         g.prop('myknot', g.A.promiseKnot('#B8533D'), { x: 313, y: 204, w: 26 });
         g.enter('kid', { x: 90, from: 'left' });
         g.enter('kuai', { x: 210, from: 'left' });
-        await g.narr('晚上，約定柱上的結，在月光下一個一個亮起來。快快還有話想說。');
         g.emote('kuai', '!');
         await g.say('kuai', b.kuai1);
         await g.choose({ prompt: b.guessAsk, opts: b.guesses, other: g.young ? null : { l: '我自己猜……' } });
-        g.emote('kuai', 'sweat');
-        await g.say('kuai', b.kuai2, { note: '抱緊小橡、小聲' });
         g.enter('man', { x: 470, from: 'right', flip: true });
         await g.say('man', b.man1);
-        await g.say('kid', '快快和慢慢想得不一樣。沒有對錯，我來想想看。');
+        await g.say('kid', '沒有對錯，我來想想看。');
         const ag = await g.choose({
           multi: true, prompt: b.agreeAsk,
           opts: b.agrees.filter(o => !o.old || !g.young).map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: '兩個我都不同意', only: true }]),
@@ -715,7 +649,6 @@ window.ISLANDS.promise = {
         g.clearCast();
         g.scene('promise-shop', 3);
         g.enter('promise-octo', { x: 470, from: 'right', flip: true, pose: { rope: true } });
-        await g.say('promise-octo', '我奶奶的奶奶，留給我一張卡片。給你看。');
         await g.game('philo', x.philo);
         const p = await g.choose({ who: 'promise-octo', prompt: `孔子說，說話要算話。你同意他嗎？`, opts: x.philo.opts });
         const chg = await g.choose({ prompt: '從答應慢慢到現在，你的想法有沒有改變？', opts: ['沒有變，我還是一樣想', '變了一點', '變了很多'] });
@@ -725,11 +658,8 @@ window.ISLANDS.promise = {
         g.note(`哲學家卡片「${x.philo.name}」：${p.l}。我的想法${chg.l.replace(/，.*$/, '')}${where ? `：${where}` : ''}。`);
 
         await g.say('promise-octo', '最後，你也來問一個問題吧！');
-        await g.say('promise-octo', '我把它綁在約定柱上。阿卡會送回信來。');
         const q = await g.game('blocks', x.myq);
         g.question(q);
-        g.emote('promise-octo', 'note');
-        await g.say('promise-octo', '綁好了。這個結，等回信來了再解開。');
         await g.sticker('question');
         await g.game('lighthouse');
         await g.badge();
