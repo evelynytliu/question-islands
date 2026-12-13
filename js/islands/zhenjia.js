@@ -73,6 +73,8 @@ window.ISLANDS.zhenjia = {
   keepSay: '你的回答，跟原本的理由接得上。這樣看來，你原本的想法還站得住。',
   stayWhy: ['因為奶奶說的，跟燈籠節不一樣', '因為我的理由還是很好', '我說不出來，可是我還是這樣想'],
   stayEm: ['🏮', '👍', '💭'],
+  changeWhy: ['因為奶奶的問題，讓我想到別的事', '因為我本來就不太確定', '因為我想先查清楚'],
+  changeEm: ['💡', '🤔', '🔍'],
 
   // 第二關：算不算證據？
   evidence: {
@@ -108,17 +110,19 @@ window.ISLANDS.zhenjia = {
       R: { k: 'op', l: '感覺和想法', sub: '我覺得、我喜歡' }
     },
     // 順序刻意不規律（不要一左一右交錯，也不要同一邊連四張）；兩個年齡過濾後都要檢查。
-    // 先後要保留：「嗚嗚聲」在「那一定是怪獸」前面；「嘎嘎播了四次」在「嘎嘎說的話可以相信」前面。
-    // 10–13：事 想 想 事 事 想 想 事 想（第二輪：喜 喜 想 想 想）；7–9：事 想 想 事 事 想
+    // 先後要保留：「嗚嗚聲」在「那一定是怪獸」「怪獸的歌」前面；「嘎嘎播了四次」在「嘎嘎說的話可以相信」前面。
+    // 10–13：事 想 想 事 事 事 想 想 事 想 想；7–9：事 想 想 事 事 想
     cards: [
       { t: '沙灘上有一個大腳印', k: 'fact' },
       { t: '怪獸很可怕', k: 'op', k2: 'feel' },
       { t: '燈籠節是一年最好玩的一天', k: 'op', k2: 'feel' },
       { t: '照片裡有黑黑的一團', k: 'fact' },
+      { t: '燈籠漂流節明天一早開始', k: 'fact', old: true },
       { t: '晚上海灣有「嗚——嗚——」的聲音', k: 'fact' },
       { t: '那一定是怪獸', k: 'op', k2: 'view', hint: '這是快快的猜測，還沒有人查過。猜測要講理由，也要去查。', old: true },
       { t: '明天應該取消燈籠節', k: 'op', k2: 'view' },
       { t: '嘎嘎昨天播了四次快訊', k: 'fact', old: true },
+      { t: '怪獸的歌很難聽', k: 'op', k2: 'feel', old: true },
       { t: '嘎嘎說的話可以相信', k: 'op', k2: 'view', old: true }
     ],
     hints: {
@@ -253,6 +257,8 @@ window.ISLANDS.zhenjia = {
       { v: 'laugh', l: '笑一笑就好，因為很好笑', em: '😆', say: '這件事真的很好笑。可是笑他這個人，他會難過喔。' },
       { v: 'check', l: '請他以後先查清楚再播', em: '🔍', say: '這樣，大家以後就比較敢相信他了。' }
     ],
+    kinds: ['謝謝你說出來', '大家還是想聽你的電台', '我也講錯過話'],
+    kindsEm: ['💛', '📻', '🙋'],
     trust: ['可以，只要他以後先查清楚', '可以，只要他說錯了會改口', '要等一陣子，看他有沒有改'],
     trustEm: ['🔍', '🔁', '⏳']
   },
@@ -415,6 +421,8 @@ window.ISLANDS.zhenjia = {
         g.note(`燈籠節，我選「${ch.label}」，${r.l}。`);
         await g.sticker('reason');
 
+        // 先說一聲接下來是追問，不然「地球是圓的」這類問題來得太突然
+        await g.say('otter', '我想多問你一個問題，沒有對錯喔。');
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
         if (f.pre) await g.narr(f.pre);
         if (f.art === 'photo2') await g.show(g.A.photo(true), '還是一團黑影，但大很多。');
@@ -460,8 +468,9 @@ window.ISLANDS.zhenjia = {
             other: { l: '我有別的理由……', ph: '因為……' }
           });
           g.mem.reason = nr.l;
-          // 剛剛已經說了新理由，不再多問「是什麼讓你改變想法」，關卡短一點
-          g.note(`被海獺奶奶追問之後，我改成「${nc.l}」，${nr.l}。`);
+          // 7–9 歲：剛剛已經說了新理由，不再多問一題
+          const w = g.young ? null : await g.choose({ prompt: '是什麼讓你改變想法？', opts: x.ic(x.changeWhy, x.changeEm), other: { l: '我自己說……', ph: '因為……' } });
+          g.note(`被海獺奶奶追問之後，我改成「${nc.l}」，${nr.l}。${w ? `因為${w.l.replace(/^因為/, '')}。` : ''}`);
           await g.sticker('change');
         }
         await g.say('kuai', '……那我先不出來喔。等你們查清楚，再叫我。', { note: '還在棉被裡' });
@@ -474,6 +483,7 @@ window.ISLANDS.zhenjia = {
         g.scene('hall', 1);
         g.enter('kid', { x: 120, from: 'left' });
         g.enter('otter', { x: 470, from: 'right', flip: true });
+        await g.say('otter', '哎呀，大家送來的卡片，全混在一起了。');
         await g.say('otter', '「燈籠是紙做的。」摸一摸就知道。去查就知道的，放左邊。');
         await g.say('otter', '「紅色的燈籠最漂亮。」這是我覺得。你可能喜歡藍色的。這是感覺，放右邊。');
         const s = x.swipe;
@@ -553,6 +563,11 @@ window.ISLANDS.zhenjia = {
         g.emote('gaga', 'sweat');
         await g.say('gaga', '我是聽螃蟹說的。', { note: '有點心虛' });
         g.enter('crab', { x: 360, from: 'right' });
+        const more = await g.choose({
+          prompt: '你想再問下去嗎？',
+          opts: [{ v: 'more', l: '要，問螃蟹是聽誰說的', icon: x.em('🦀') }, { v: 'stop', l: '不用，問到這裡就好', icon: x.em('✋') }]
+        });
+        if (more.v === 'stop') await g.say('otter', '好。不過我有點好奇，再問一句就好。');
         await g.say('otter', '螃蟹呢？');
         g.hop('crab');
         await g.say('gaga', '螃蟹是聽海星說的，海星是聽……呃……我忘了。', { note: '越說越小聲' });
@@ -691,6 +706,8 @@ window.ISLANDS.zhenjia = {
         g.note(`如果我是嘎嘎，我會：${ify.l}。`);
         await g.sticker('shoes');
 
+        // 從「如果你是嘎嘎」回到真的嘎嘎，要說一聲
+        await g.narr('嘎嘎自己走了出來。');
         g.enter('gaga', { x: 470, from: 'right', pose: { sorry: true } });
         await g.say('gaga', '我怕沒有新消息，大家就不聽我的電台了。', { note: '低著頭' });
         const tr = await g.choose({
@@ -700,13 +717,14 @@ window.ISLANDS.zhenjia = {
         const said = (x.treat.opts.find(o => o.v === tr.v) || {}).say || '嗯，這也是一種辦法。我們聽聽嘎嘎怎麼說。';
         await g.say('otter', said);
         await g.say('gaga', '對不起。我太想要大家聽我說了。', { note: '小聲' });
+        const k = await g.choose({ prompt: '嘎嘎說了「對不起」。你想跟他說什麼？', opts: x.ic(x.treat.kinds, x.treat.kindsEm), other: { l: '我自己說……' } });
+        g.pose('gaga', {}); g.emote('gaga', 'heart');
+        await g.say('gaga', '……謝謝。我好像，比較敢回去廣播了。');
         const t = await g.choose({
           who: 'otter', prompt: '你覺得，說錯話的嘎嘎，以後還可以相信嗎？',
           opts: x.ic(x.treat.trust, x.treat.trustEm), other: { l: '我自己說……' }
         });
-        g.pose('gaga', {}); g.emote('gaga', 'heart');
-        await g.say('gaga', '……謝謝。我好像，比較敢回去廣播了。');
-        g.note(`對說錯話的嘎嘎，我選「${tr.l}」。要再相信他：${t.l}。`);
+        g.note(`對說錯話的嘎嘎，我選「${tr.l}」，還跟他說：「${k.l}」。要再相信他：${t.l}。`);
         await g.sticker('forgive');
       }
     },
@@ -745,11 +763,11 @@ window.ISLANDS.zhenjia = {
         await g.say('otter', '我年輕的時候，有人送我一張卡片。給你看。');
         await g.game('philo', g.young ? Object.assign({}, x.philo, { front: x.philo.frontYoung }) : x.philo);
         const p = await g.choose({ who: 'otter', prompt: g.young ? `${x.philo.name}說：證據多，就多相信。你同意嗎？` : `「${x.philo.name}」說，證據多少，就相信多少。你覺得呢？`, opts: x.ic(x.philo.opts, x.philo.em) });
-        // 7–9 歲：第一關已經問過改不改，這裡不再回頭問，關卡短一點
-        const chg = g.young ? null : await g.choose({ prompt: '從聽到怪獸快訊到現在，你的想法有變嗎？', opts: x.ic(['沒有變', '變了一點', '變很多'], ['⏸️', '🌱', '🌳']) });
+        const chg = await g.choose({ prompt: '從聽到怪獸快訊到現在，你的想法有變嗎？', opts: x.ic(['沒有變', '變了一點', '變很多'], ['⏸️', '🌱', '🌳']) });
         let where = '';
-        if (chg && chg.v !== '沒有變') where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });
-        g.note(`哲學家卡片「${x.philo.name}」：我${p.l}。${chg ? `我的想法${chg.l}${where ? `：${where}` : ''}。` : ''}`);
+        if (!g.young && chg.v !== '沒有變') where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });
+        await g.say('otter', '想法不變，或改一改，都很好。');
+        g.note(`哲學家卡片「${x.philo.name}」：我${p.l}。我的想法${chg.l}${where ? `：${where}` : ''}。`);
 
         g.enter('gaga', { x: 300, from: 'right' });
         await g.narr('嘎嘎的電台開了一個新節目：「聽眾來問」。');
