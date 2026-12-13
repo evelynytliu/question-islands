@@ -6,6 +6,8 @@
 (() => {
   const A = window.ART;
   const sb = (K, t, inside) => K.sayBtn ? K.sayBtn(t, !!inside) : '';
+  // 按鈕前面的小圖（emoji），不念出來
+  const em = e => e ? `<span class="rv-em" aria-hidden="true">${e}</span>` : '';
 
   // 新角色：w 是舞台寬度（600），ar 是高 / 寬
   window.CAST_EXT = Object.assign(window.CAST_EXT || {}, {
@@ -47,17 +49,18 @@
       <div class="rv-paddle"><div class="rv-map" id="rvmap"></div>
         <div class="rv-right"><div class="rv-seg" id="rvseg"></div><div id="rvpow"></div><div class="rv-opts" id="rvopts"></div></div></div>`, 'g-river g-rvpaddle');
     K.hostSay(x.intro, hw);
+    const ic = x.icons || {};
     const optsOf = s => [
-      { k: 'push', l: x.labels.push, o: s.push },
-      { k: 'flow', l: x.labels.flow, o: s.flow },
-      { k: 'other', l: s.other.l, o: s.other }
+      { k: 'push', l: x.labels.push, e: ic.push, o: s.push },
+      { k: 'flow', l: x.labels.flow, e: ic.flow, o: s.flow },
+      { k: 'other', l: s.other.l, e: s.other.e, o: s.other }
     ];
     const draw = () => {
       K.$('rvmap').innerHTML = map();
       K.$('rvpow').innerHTML = pow();
       const s = segs[n];
       K.$('rvseg').innerHTML = `<small>第 ${n + 1} 段，共 ${segs.length} 段</small><b>${K.esc(s.name)}</b><p>${K.esc(s.desc)}</p>${sb(K, s.name + '。' + s.desc, true)}`;
-      K.$('rvopts').innerHTML = optsOf(s).map(z => `<div class="gcell row"><button type="button" class="btn ${z.k === 'push' ? 'coral' : z.k === 'flow' ? 'sea' : 'mustard'} big rv-opt" data-k="${z.k}">${K.esc(z.l)}</button>${sb(K, z.l)}</div>`).join('');
+      K.$('rvopts').innerHTML = optsOf(s).map(z => `<div class="gcell row"><button type="button" class="btn ${z.k === 'push' ? 'coral' : z.k === 'flow' ? 'sea' : 'mustard'} big rv-opt" data-k="${z.k}">${em(z.e)}${K.esc(z.l)}</button>${sb(K, z.l)}</div>`).join('');
     };
     const intro = () => { draw(); K.hostSay(segs[n].desc, hw); };
     return K.pend(R, done => {
@@ -135,7 +138,7 @@
       K.$('rvgn').textContent = note || '';
     };
     const acts = () => {
-      K.$('rvacts').innerHTML = x.acts.map(a => `<div class="gcell row"><button type="button" class="btn ${a.k === 'care' ? 'sea' : a.k === 'pull' ? 'coral' : ''} big rv-act" data-k="${a.k}">${K.esc(a.l)}</button>${sb(K, a.l)}</div>`).join('');
+      K.$('rvacts').innerHTML = x.acts.map(a => `<div class="gcell row"><button type="button" class="btn ${a.k === 'care' ? 'sea' : a.k === 'pull' ? 'coral' : ''} big rv-act" data-k="${a.k}">${em(a.e)}${K.esc(a.l)}</button>${sb(K, a.l)}</div>`).join('');
     };
     // 一天開始：前一天拉高的，今天會垂下來
     const morning = () => {

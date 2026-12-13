@@ -15,6 +15,10 @@ window.ISLANDS.river = {
   host: 'river-heron',
   hostName: '白鷺伯',
   badge: { id: 'river-badge', name: '圓圓河石', note: '一顆被河水磨得圓圓的小石頭' },
+  // 選項前面的小圖（emoji），不念出來；樣式在 river.css 的 .rv-em
+  em: e => e ? `<span class="rv-em" aria-hidden="true">${e}</span>` : '',
+  // 把 { v, l, e } 的選項變成 choose 要的樣子（有 e 就加小圖；y 是 7–9 歲的短句）
+  opt(o, young) { return { v: o.v, l: (young && o.y) || o.l, icon: this.em(o.e) }; },
 
   land: {
     narr: '歡迎來到河流島。一條河從山上一路流下來，流進大海。',
@@ -25,38 +29,38 @@ window.ISLANDS.river = {
   think: {
     prompt: '你覺得，阿槳該怎麼辦？',
     choices: [
-      { id: 'push', label: '繼續用力划', sub: '一直划，划到上游為止', reasons: [
-        { id: 'promise', label: '因為他答應奶奶了' },
-        { id: 'nogive', label: '因為一停下來，就到不了了' },
+      { id: 'push', label: '繼續用力划', sub: '一直划，不要停', reasons: [
+        { id: 'promise', label: '因為他答應奶奶了', e: '🎂' },
+        { id: 'nogive', label: '因為一停下來，就到不了了', e: '⛔' },
         { id: 'strong', label: '因為越划，手會越有力氣', old: true }
       ] },
       { id: 'look', label: '先停一下，換個方法', sub: '看清楚河，再出發', reasons: [
-        { id: 'stuck', label: '因為一直划，船都沒有前進' },
-        { id: 'tired', label: '因為太累了，會划不動' },
+        { id: 'stuck', label: '因為一直划，船都沒有前進', e: '🛶' },
+        { id: 'tired', label: '因為太累了，會划不動', e: '😓' },
         { id: 'slow', label: '因為岸邊的水比較慢', old: true }
       ] },
-      { id: 'float', label: '跟小點一起順著漂', sub: '不要跟河打架', reasons: [
-        { id: 'toostrong', label: '因為河水太強了，划不贏' },
-        { id: 'easy', label: '因為輕輕鬆鬆也很好' }
+      { id: 'float', label: '跟小點一起順著漂', sub: '讓水帶著船走', reasons: [
+        { id: 'toostrong', label: '因為河水太強了，划不贏', e: '🌊' },
+        { id: 'easy', label: '因為輕輕鬆鬆也很好', e: '😌' }
       ] }
     ]
   },
   // 白鷺伯追問理由（只問、不給答案；10–13 歲多問一句 more）
   followups: {
-    promise: { ask: '答應了的事，一定要用同一種方法做到嗎？', more: '奶奶要的是「莓果送到」，還是「阿槳一直划」？', ans: ['要，說好的就不能換', '不用，換個方法做到也可以', '要看奶奶怎麼想'] },
-    nogive: { ask: '停下來想一想，算不算放棄？', more: '有沒有一種停下來，是為了走得更遠？', ans: ['算，停下來就是放棄', '不算，想一想是為了再出發', '要看停多久'] },
+    promise: { ask: '答應奶奶的事，可以換個方法做到嗎？', more: '奶奶要的是「莓果送到」，還是「阿槳一直划」？', ans: ['可以，莓果送到就好', '不行，說好的就不能換', '要先問問奶奶'] },
+    nogive: { ask: '停下來想一想，算不算放棄？', more: '有沒有一種停下來，是為了走得更遠？', ans: ['算，停下來就是放棄', '不算，想好了再出發', '要看停多久'] },
     strong: { ask: '手越來越痠的時候，還會越划越有力氣嗎？', more: '練習的累，和白費力氣的累，一樣嗎？', ans: ['會，撐過去就有力氣了', '不會，太痠就划不動了', '要先休息一下才會'] },
     stuck: { ask: '如果換了方法，船還是不動呢？', more: '那時候，要再換一個方法，還是要更用力？', ans: ['再換一個方法', '那就更用力划', '請別人來幫忙'] },
-    tired: { ask: '累了就停下來。那，什麼時候再出發？', more: '如果每次一累就停，會不會永遠到不了？', ans: ['休息夠了就出發', '想好辦法再出發', '等水流慢一點再出發'] },
+    tired: { ask: '累了就休息。那什麼時候再出發？', more: '如果每次一累就停，會不會永遠到不了？', ans: ['休息夠了就出發', '想好辦法再出發', '等水流慢一點再出發'] },
     slow: { ask: '岸邊的水比較慢，可是要繞遠一點。繞遠路，划得來嗎？', more: '最快的路，一定是最直的路嗎？', ans: ['划得來，比較不累', '划不來，太遠了', '要看時間夠不夠'] },
     toostrong: { ask: '順著漂，會漂到哪裡去呢？', more: '划不贏河，就只能讓河決定要去哪裡嗎？', ans: ['漂到大海', '漂到不認識的地方', '不知道，要漂了才知道'] },
     easy: { ask: '輕鬆很好。那阿槳答應奶奶的事呢？', more: '「輕鬆」和「不管了」，一樣嗎？', ans: ['可以跟奶奶說會晚一點到', '還是要想辦法做到', '奶奶會懂的'] },
     other: { ask: '如果換成你坐在船上，你會怎麼做？', more: '你的理由，有沒有不管用的時候？', ans: ['我會一直划', '我會先停下來看看', '我會找人幫忙'] }
   },
-  // 回答完追問、接回原本的選擇以後才問：立場＋因為，7–9 歲只有前兩個
+  // 回答完追問、接回原本的選擇以後才問：立場＋因為，7–9 歲只有前兩個（y 是 7–9 歲聽的短句）
   stances: [
-    { v: 'stay', l: '我還是這樣想，因為我的理由還在' },
-    { v: 'change', l: '我想改一下，因為剛剛的問題讓我想到新的情況' },
+    { v: 'stay', l: '我還是這樣想，因為我的理由還在', y: '不改，我還是這樣想', e: '👍' },
+    { v: 'change', l: '我想改一下，因為剛剛的問題讓我想到新的情況', y: '我想改，剛剛的問題讓我想到別的', e: '🔄' },
     { v: 'stay', l: '我還是這樣想，因為剛剛的問題是另一種情況', old: true },
     { v: 'change', l: '我想改一下，因為我本來就沒有很確定', old: true }
   ],
@@ -70,9 +74,9 @@ window.ISLANDS.river = {
   heronAsk: {
     prompt: '你覺得，白鷺伯站著不動，算不算偷懶？',
     young: [
-      { v: 'no', l: '不算，因為他在等最好的時候' },
-      { v: 'yes', l: '算一點點，因為他什麼都沒做' },
-      { v: 'idk', l: '我還不知道，因為我沒試過' }
+      { v: 'no', l: '不算，因為他在等最好的時候', e: '⏳' },
+      { v: 'yes', l: '算一點點，因為他什麼都沒做', e: '😴' },
+      { v: 'idk', l: '我還不知道，因為我沒試過', e: '🤔' }
     ],
     old: [
       { v: 'no', l: '不算，因為他在等最好的時候' },
@@ -80,7 +84,8 @@ window.ISLANDS.river = {
       { v: 'eye', l: '不算，因為他的眼睛一直在工作' },
       { v: 'dep', l: '要看情況，因為等太久也可能抓不到' }
     ],
-    reply: '你說出了為什麼。站著不動的時候，我的眼睛一直在看水。看，算不算一種做事呢？我也還在想。'
+    // 一句一個泡泡，7–9 歲聽得完
+    reply: ['你說出了為什麼。', '我站著不動的時候，眼睛一直在看水。', '一直看，算不算在做事呢？我也還在想。']
   },
   // 第二關：要用力，還是不要硬來？（蓋章）
   when: {
@@ -95,15 +100,16 @@ window.ISLANDS.river = {
     ],
     youngCases: [0, 1, 2, 3],
     labels: ['要用力', '不要硬來', '看情況'],
+    // y：7–9 歲聽的短句；e：選項旁的小圖
     rules: [
-      { id: 'always', label: '什麼事都要用力，因為不用力就做不好', counter: '晚上睡不著的時候，越用力想睡著……會越睡得著嗎？' },
-      { id: 'never', label: '難的事不要硬來，因為硬來會更糟', counter: '學騎腳踏車摔倒了。不硬來……那還要不要學？' },
-      { id: 'depend', label: '要看是什麼事，因為有的事越練越好，有的事越急越糟', counter: '那你怎麼分得出來，哪一件是哪一種？' }
+      { id: 'always', label: '什麼事都要用力，因為不用力就做不好', y: '每件事都要用力，不然做不好', e: '💪', counter: '晚上睡不著的時候，越用力想睡著……會越睡得著嗎？' },
+      { id: 'never', label: '難的事不要硬來，因為硬來會更糟', y: '難的事不要硬來，硬來會更糟', e: '🍃', counter: '學騎腳踏車摔倒了。不硬來……那還要不要學？' },
+      { id: 'depend', label: '要看是什麼事，因為有的事越練越好，有的事越急越糟', y: '要看是什麼事', e: '🤔', counter: '那你怎麼知道，哪一件要用力、哪一件不要？' }
     ],
     otherCounter: '可以舉一個例子嗎？再舉一個剛好相反的？',
     ruleStances: [
-      { v: 'keep', l: '我守住這條規則，因為例子沒有推倒它' },
-      { v: 'edit', l: '我想改一改規則，因為有例子不合' },
+      { v: 'keep', l: '我守住這條規則，因為例子沒有推倒它', y: '不改，我還是這樣想', e: '👍' },
+      { v: 'edit', l: '我想改一改規則，因為有例子不合', y: '我想改一改', e: '🔄' },
       { v: 'many', l: '要好幾條規則一起看，因為一條不夠用', old: true }
     ]
   },
@@ -111,36 +117,37 @@ window.ISLANDS.river = {
   // 小遊戲：逆流而上（7–9 歲四段，10–13 歲六段）
   paddle: {
     host: 'river-beaver',
-    intro: '每一段河都不一樣。你先聽我說這一段的水，再幫我選一種划法，好嗎？',
+    intro: '每一段河都不一樣。先聽聽這一段的水，再幫我選怎麼划。',
     labels: { push: '用力划', flow: '順著水漂' },
-    restLine: '力氣用完了。阿槳在岸邊坐一下，吃一顆莓果，力氣又回來一些了。',
+    icons: { push: '💪', flow: '🍃' },
+    restLine: '力氣用完了。阿槳坐下來，吃一顆莓果。力氣回來一些了。',
     hintLine: '要不要試試別的方法？',
-    doneLine: '到上游了！有的地方要用力，有的地方要順著水，有一個地方，只能拚命。',
+    doneLine: '到上游了！有的地方要用力，有的地方要順著水。小瀑布那裡，只能拚命。',
     segs: {
       calm: { name: '平平的河', desc: '這一段的水平平的，流得很慢。',
         push: { pass: true, cost: 1, say: '嘿咻嘿咻！水很平，一用力，船就往前走了。' },
-        flow: { pass: false, gain: 1, say: '船慢慢往回漂了一點。在平平的水上，不划就不會往前。' },
-        other: { l: '下船，推著船走', pass: true, cost: 2, say: '也走過去了。不過，推船比划船還累。' } },
-      rapid: { name: '急流', desc: '前面是急流！白白的浪，水衝得好快。旁邊岸上有一條小路。',
-        push: { pass: false, cost: 2, say: '划到手好痠，船還在原地。跟這麼急的水硬碰硬，好像划不過去。' },
-        flow: { pass: false, gain: 1, say: '船被沖回來一點。順著急流，只會往下漂。' },
-        other: { l: '把船拉上岸，從小路走過去', pass: true, cost: 1, say: '把船拉上岸，從旁邊的小路走過去了！' } },
+        flow: { pass: false, gain: 1, say: '船往回漂了一點。水平平的，不划就不會往前。' },
+        other: { l: '下船，推著船走', e: '🚶', pass: true, cost: 2, say: '也走過去了。不過，推船比划船還累。' } },
+      rapid: { name: '急流', desc: '前面是急流！水衝得好快。岸上有一條小路。',
+        push: { pass: false, cost: 2, say: '划到手好痠，船還在原地。水太急了，划不過去。' },
+        flow: { pass: false, gain: 1, say: '船被沖回來一點。順著急流，只會往回漂。' },
+        other: { l: '把船拉上岸，從小路走過去', e: '🚶', pass: true, cost: 1, say: '把船拉上岸，從旁邊的小路走過去了！' } },
       eddy: { name: '岸邊的回水', desc: '靠近岸邊的地方，水在慢慢轉圈圈，有一點點往上游流。',
         push: { pass: true, cost: 1, say: '過去了，不過用了一點力氣。' },
         flow: { pass: true, gain: 1, say: '咦？順著轉圈圈的水，船自己往前走了！' },
-        other: { l: '下船，推著船走', pass: true, cost: 2, say: '也走過去了。推船好累喔。' } },
+        other: { l: '下船，推著船走', e: '🚶', pass: true, cost: 2, say: '也走過去了。推船好累喔。' } },
       rock: { name: '大石頭', desc: '一顆大石頭擋在前面。水從石頭兩邊流過去。',
         push: { pass: false, cost: 1, say: '碰！船撞到石頭了。石頭一動也不動。' },
-        flow: { pass: true, say: '水自己從石頭旁邊繞過去，船也跟著繞過去了。' },
-        other: { l: '用槳把石頭推開', pass: false, cost: 2, say: '石頭太重了，推不動。' } },
+        flow: { pass: true, say: '水從石頭旁邊繞過去，船也跟著繞過去了。' },
+        other: { l: '用槳把石頭推開', e: '✋', pass: false, cost: 2, say: '石頭太重了，推不動。' } },
       wind: { name: '起風了', desc: '起風了！風往上游吹。船上有一面小帆。',
         push: { pass: true, cost: 1, say: '划過去了。' },
         flow: { pass: false, say: '水還是往下流。光是漂，風幫不上忙。' },
-        other: { l: '拉起小帆，讓風推船', pass: true, gain: 1, say: '風鼓起小帆，船咻地往前跑！' } },
-      falls: { name: '小瀑布', desc: '最後一段，是一個小小的瀑布。旁邊沒有小路，也沒有別的水可以繞。',
+        other: { l: '拉起小帆，讓風推船', e: '⛵', pass: true, gain: 1, say: '風鼓起小帆，船咻地往前跑！' } },
+      falls: { name: '小瀑布', desc: '最後是一個小瀑布。旁邊沒有路，也繞不過去。',
         push: { pass: true, cost: 2, say: '只剩這一條路了。阿槳深吸一口氣，用盡全身的力氣……划上去了！' },
         flow: { pass: false, say: '一順著水，就被沖下來了。' },
-        other: { l: '找找看有沒有別的路', pass: false, say: '找了一圈，真的沒有別的路了。這裡，好像只能用力。' } }
+        other: { l: '找找看有沒有別的路', e: '🔍', pass: false, say: '找了一圈，真的沒有別的路。這裡只能用力。' } }
     },
     young: ['calm', 'rapid', 'rock', 'falls'],
     old: ['calm', 'rapid', 'eddy', 'rock', 'wind', 'falls']
@@ -149,11 +156,11 @@ window.ISLANDS.river = {
   // 小遊戲：快快的豆芽（拔苗助長的故事出自《孟子》，這裡用快快重新說一次）
   sprout: {
     host: 'kuai',
-    intro: '每天幫我的豆芽選一件事。三個按鈕，旁邊的喇叭可以先聽。',
+    intro: '每天幫我的豆芽選一件事。按喇叭，可以先聽。',
     acts: [
-      { k: 'care', l: '澆水，曬太陽' },
-      { k: 'pull', l: '把它拉高一點' },
-      { k: 'skip', l: '今天先不管它' }
+      { k: 'care', l: '澆水，曬太陽', e: '💧' },
+      { k: 'pull', l: '把它拉高一點', e: '⬆️' },
+      { k: 'skip', l: '今天先不管它', e: '💤' }
     ],
     lines: {
       care: '豆芽喝了水，曬了太陽，長高了一點點。',
@@ -162,19 +169,20 @@ window.ISLANDS.river = {
       skip: '今天不管它。種子在土裡，自己慢慢長。',
       skipDroop: '豆芽還是軟軟的，今天沒有人幫它。',
       dry: '連兩天沒澆水，土好乾，豆芽垂下頭了。',
-      droopPull: '咦？昨天拉高的豆芽，今天軟軟地垂下來了。根被拉鬆了。',
+      droopPull: '咦？昨天拉高的豆芽，今天垂下來了。它的根被拉鬆了。',
       morning: ['新的一天！', '太陽出來了！', '早安，豆芽！'],
       endCare: '比賽那天，豆芽站得直直的！雖然沒有一下子變很高，可是它是自己長的。',
       endPull: '比賽那天，豆芽站得直直的。中間被拉過，還好後來有好好照顧它。',
-      endPullDroop: '比賽那天……豆芽垂著頭。我拉它的時候，它看起來好高……原來那不是真的長高。',
+      endPullDroop: '比賽那天……豆芽垂著頭。拉它的時候，它看起來好高。原來那不是真的長高。',
       endDry: '比賽那天，豆芽垂著頭。它好像太渴了。'
     },
     youngDays: 3,
     oldDays: 5,
     ask: '你覺得，「照顧豆芽」和「把豆芽拉高」，哪裡不一樣？',
+    youngAsk: '幫豆芽澆水，和把豆芽拉高，哪裡不一樣？',
     young: [
-      '照顧是幫它自己長，拉高是逼它快一點',
-      '拉高看起來比較快，可是它會不舒服'
+      { v: '照顧是幫它自己長，拉高是逼它快一點', l: '澆水是幫它長，拉高是逼它長', e: '💧' },
+      { v: '拉高看起來比較快，可是它會不舒服', l: '拉高的豆芽，後來會垂下來', e: '🥀' }
     ],
     old: [
       '照顧是幫它自己長，拉高是逼它快一點',
@@ -193,7 +201,7 @@ window.ISLANDS.river = {
       ['river-beaver', '我已經好用力了……為什麼還是到不了？', 'sad']
     ] },
     look: { scene: 'river-bank', lines: [
-      ['narr', '阿槳把船靠到岸邊，在慢慢的水裡，一點一點往上划。'],
+      ['narr', '阿槳把船靠到岸邊。在慢慢的水裡，一點一點往上划。'],
       ['narr', '遇到急流，他就把船拉上岸，用走的。'],
       ['narr', '走了好久好久。太陽快下山了，瀑布還在好遠的地方。', 'late'],
       ['river-beaver', '這樣慢慢走，奶奶的生日會不會過完了？', 'tired']
@@ -207,14 +215,18 @@ window.ISLANDS.river = {
   // 換位子：如果你是阿槳、如果你是小點
   beaverShoes: {
     prompt: '你是阿槳。你心裡在想什麼？',
-    opts: ['我好累，可是我還想再試試看', '我好怕奶奶會失望', '我想先休息一下，再想辦法'],
+    opts: [
+      { v: 'try', l: '我好累，可是我還想再試試看', e: '💪' },
+      { v: 'fear', l: '我好怕奶奶會失望', e: '😟' },
+      { v: 'rest', l: '我想先休息一下，再想辦法', e: '🪑' }
+    ],
     say: '……嗯。我就是這樣想的。'
   },
   bugShoes: {
     prompt: '你是小點。你會怎麼做？',
     young: [
-      { v: 'ask', l: '請阿槳幫忙，因為他很會划船' },
-      { v: 'try', l: '自己學著划划看，因為想回家就要用點力' }
+      { v: 'ask', l: '請阿槳幫忙，因為他很會划船', e: '🙋' },
+      { v: 'try', l: '自己學著划划看，因為想回家就要用點力', e: '🚣' }
     ],
     old: [
       { v: 'ask', l: '請阿槳幫忙，因為他很會划船' },
@@ -230,9 +242,10 @@ window.ISLANDS.river = {
   },
   together: {
     prompt: '他們兩個，可以怎麼一起回到上游？',
+    youngPrompt: '他們兩個，要怎麼一起回家？',
     young: [
-      { v: 'guide', l: '阿槳划船，小點告訴他哪裡的水比較慢' },
-      { v: 'carry', l: '兩個一起，遇到急流就把船拉上岸走' }
+      { v: 'guide', l: '阿槳划船，小點告訴他哪裡的水比較慢', e: '🧭' },
+      { v: 'carry', l: '兩個一起，遇到急流就把船拉上岸走', e: '🚶' }
     ],
     old: [
       { v: 'guide', l: '阿槳划船，小點告訴他哪裡的水比較慢' },
@@ -244,9 +257,9 @@ window.ISLANDS.river = {
   stone: {
     ask: '你覺得，是什麼把它變圓的？',
     opts: [
-      { v: 'water', l: '是河水，一點一點把它磨圓的' },
-      { v: 'hit', l: '是有人把它敲圓的' },
-      { v: 'idk', l: '我不知道，我想聽白鷺伯說' }
+      { v: 'water', l: '是河水，一點一點把它磨圓的', e: '🌊' },
+      { v: 'hit', l: '是有人把它敲圓的', e: '🔨' },
+      { v: 'idk', l: '我不知道，我想聽白鷺伯說', e: '👂' }
     ],
     reply: { water: '對，就是河水。', hit: '我在這裡五十年，沒看過有人敲它喔。', idk: '我告訴你。' },
     oldAsk: '水軟軟的，卻把硬硬的石頭磨圓了。你覺得，水是在用力，還是在順著？',
@@ -260,7 +273,7 @@ window.ISLANDS.river = {
   // 小遊戲：用力量尺（挑戰關）
   scale: {
     host: 'river-heron',
-    intro: '我說一件事，你想一想：你會很拚命，還是會放輕鬆？把自己放在量尺上。這題沒有標準答案。',
+    intro: '我說一件事。你會很拚命，還是放輕鬆？點一格站上去。沒有對錯喔。',
     notches: ['拚命用力', '用力', '一半一半', '放輕鬆', '順著它'],
     next: '下一件事。',
     last: '最後一件事。',
@@ -309,14 +322,14 @@ window.ISLANDS.river = {
   fourbeat: {
     kuai1: '我還是覺得，什麼事都要拚命！不拚命，就是偷懶！',
     guessAsk: '猜猜看，快快為什麼這樣想？',
-    guesses: ['他怕別人說他懶惰', '他拚命的時候，覺得自己很厲害'],
+    guesses: [{ v: 'lazy', l: '他怕別人說他懶惰', e: '😟' }, { v: 'cool', l: '他拚命的時候，覺得自己很厲害', e: '😎' }],
     kuai2: '……都有啦。上次我沒有拚命，跑步比賽輸了，好難過。',
-    man1: '……我……從來……不拚命。……可是……我每天……走一點點。……也走到了……好多地方。',
-    youngAgreeAsk: '你覺得誰說得比較有道理？',
+    man1: '……我……從來不拚命。……可是我每天……走一點點。……也走到了……好多地方。',
+    youngAgreeAsk: '你比較同意誰？',
     youngAgrees: [
-      { v: 'kuai', l: '我同意快快：想做好的事，就要拚命' },
-      { v: 'man', l: '我同意慢慢：每天走一點點，也會走到' },
-      { v: 'both', l: '兩個都有道理' }
+      { v: 'kuai', l: '同意快快：想做好的事，就要拚命', e: '🏃' },
+      { v: 'man', l: '同意慢慢：每天走一點點，也會走到', e: '🐢' },
+      { v: 'both', l: '兩個都同意一點', e: '🤝' }
     ],
     agreeAsk: '你同意誰的哪一部分？可以兩邊都點。',
     agrees: [
@@ -330,7 +343,7 @@ window.ISLANDS.river = {
   philo: {
     name: '老子',
     host: 'river-heron',
-    front: '兩千多年前，中國有一位哲學家，叫老子。他說：「上善若水。」意思是：最好的樣子，就像水一樣。水軟軟的，遇到石頭就繞過去，從來不硬撞；可是它一直流、一直流，連石頭都能磨圓。',
+    front: '兩千多年前，中國有一位哲學家，叫老子。他說：「上善若水。」意思是：最好的樣子，就像水一樣。水軟軟的，遇到石頭就繞過去。可是水一直流、一直流，連石頭都能磨圓。',
     older: '老子還說：「天下莫柔弱於水，而攻堅強者莫之能勝。」天下沒有比水更軟的東西，可是要對付硬硬的東西，什麼都比不上水。他也說「道法自然」：讓事情照它本來的樣子長，不要硬拗。順著，不是什麼都不做，而是不跟事情打架。',
     back: '你同意他嗎？',
     opts: [
@@ -375,7 +388,7 @@ window.ISLANDS.river = {
       '答應的事': ['為什麼答應的事，做不到會那麼難過？', '如果用別的方法做到，還算遵守約定嗎？', '我怎麼知道自己答應的事，做不做得到？', '找人幫忙一起做到，算不算自己做到？']
     },
     letters: [
-      '我把你的問題送到河流島。白鷺伯在河邊站了三天，請我回你一個問題：你最近一次「不急了」，是什麼時候？那時候發生了什麼事？',
+      '我把你的問題送到河流島。白鷺伯在河邊站了三天，請我回你一個問題：你有沒有一次，不急了，事情反而變順了？那時候發生了什麼事？',
       '阿槳看了你的問題，說要先去划一圈船再想。划回來以後，他想問你：有沒有一件事，你練習了好久，後來變得一點都不費力？',
       '小點順著河，把你的問題漂到了海邊。她想問你：如果你是一片葉子，你想漂到哪裡去？還是你想自己划？'
     ]
@@ -387,28 +400,31 @@ window.ISLANDS.river = {
   levels: [
     {
       id: 'river-row', main: true, no: 1, name: '逆流的阿槳', mins: 5, pos: [150, 420], stickers: ['river-watch', 'reason', 'hold', 'change'],
-      desc: '河狸阿槳拚命逆流划船，卻一直在原地。旁邊一片葉子，順著水輕輕鬆鬆地漂。阿槳該怎麼辦？',
+      desc: '河狸阿槳拚命划船，船卻一直不動。旁邊的小瓢蟲坐在葉子上，輕輕鬆鬆地漂。阿槳該怎麼辦？',
       async run(g, x) {
         const before = g.mem.choice && x.think.choices.find(o => o.id === g.mem.choice);
         g.scene('river-bank', 0);
         g.enter('kid', { x: 80, from: 'left' });
         g.enter('kuai', { x: 190, from: 'left' });
-        await g.narr('歡迎來到河流島。一條河從山上一路流下來，流進大海。');
-        await g.narr('河水一直往左邊流。左邊是下游，通到大海；右邊是上游，通到山上的瀑布。');
+        await g.narr('歡迎來到河流島。這條河，從山上流到大海。');
+        await g.narr('河水一直往左邊流，流到大海。');
+        await g.narr('右邊是山上的瀑布。往瀑布那邊，叫做「上游」。');
         if (before) await g.say('kid', `上次來，我說阿槳應該「${before.label}」。這次，會不會不一樣？`, { note: '想起上次' });
         g.enter('river-beaver', { x: 330, foot: 230, pose: { boat: true, row: true, tired: true } });
         await g.narr('河中間，有一隻河狸在划船。他划得好用力，汗一直滴。');
         g.scribble('heave', '嘿咻！嘿咻！', 330, 60, -5);
         await g.say('river-beaver', '嘿咻！嘿咻！我要划到上游去！', { note: '好用力' });
         g.unprop('heave');
-        await g.narr('可是河水一直往下流。他划了好久，船還在差不多的地方。');
+        await g.narr('可是水一直把船推回來。他划了好久，船都沒有前進。');
         g.enter('river-bug', { x: 520, foot: 222, from: 'right' });
-        await g.say('river-bug', '啦啦啦～我是小點。我從來不划船。水把我帶到哪裡，我就到哪裡。');
+        await g.say('river-bug', '啦啦啦～我是瓢蟲小點。我從來不划船。');
+        await g.say('river-bug', '水帶我去哪裡，我就去哪裡。');
         g.emote('kuai', '!'); g.hop('kuai');
         await g.say('kuai', '我知道！河狸最厲害！最用力的，一定會贏！');
         await g.say('kid', '河狸，你為什麼一定要划到上游？');
         g.pose('river-beaver', { boat: true, tired: true });
-        await g.say('river-beaver', '我叫阿槳。今天是奶奶的生日，我答應她，要把這籃莓果，送到瀑布上面的家。');
+        await g.say('river-beaver', '我叫阿槳。今天是奶奶的生日。');
+        await g.say('river-beaver', '我答應奶奶，要把這籃莓果送去給她。她家在瀑布上面。');
         await g.say('river-beaver', '可是我的手……好痠喔。', { note: '喘氣' });
         g.emote('river-bug', 'note');
         await g.say('river-bug', '阿槳，不要划了啦，跟我一起漂嘛！好輕鬆喔。');
@@ -421,23 +437,23 @@ window.ISLANDS.river = {
           spots: [
             { id: 'rapid', x: 400, y: 172, w: 130, h: 34, label: '河中間白白的浪', on: async () => {
               g.emote('kid', '!');
-              await g.narr('河中間的水流得好急，白白的浪一直往下衝。阿槳就是在這裡划。');
+              await g.narr('河中間的水好急，浪白白的。阿槳就在這裡划。');
             } },
             { id: 'eddy', x: 488, y: 208, w: 100, h: 26, label: '岸邊轉圈圈的水', on: async () => {
-              await g.narr('靠近岸邊的地方，水流得慢慢的，還在輕輕地轉圈圈。');
+              await g.narr('岸邊的水比較慢，還會輕輕地轉圈圈。');
             } },
             { id: 'path', x: 390, y: 126, w: 200, h: 28, label: '對岸的小路', on: async () => {
-              await g.narr('對岸有一條小路，一直通到上游。');
+              await g.narr('對岸有一條小路，可以走到瀑布。');
             } }
           ]
         });
         g.emote('kid', '?');
-        await g.say('kid', '河中間很急，岸邊比較慢，岸上還有路……原來同一條河，每個地方都不一樣。');
+        await g.say('kid', '同一條河，每個地方都不一樣耶！');
         g.note('我先看清楚這條河：河中間很急，岸邊的水比較慢，對岸還有一條小路。');
         await g.sticker('river-watch');
 
         await g.say('river-beaver', '小問，你覺得我該怎麼辦？', { note: '很認真' });
-        await g.narr('這一題沒有標準答案。你真的怎麼想，就選哪一個。');
+        await g.narr('這一題沒有標準答案，沒有對或錯。你怎麼想，就選哪一個。');
         const c = await g.choose({
           key: 'choice', who: 'river-beaver', prompt: x.think.prompt, big: true,
           opts: x.think.choices.map(o => ({ v: o.id, l: o.label, sub: o.sub, icon: g.A.icons['river-' + o.id] }))
@@ -445,9 +461,12 @@ window.ISLANDS.river = {
         g.mem.choice = c.v;
         const ch = x.think.choices.find(o => o.id === c.v);
         const reasonsOf = cc => cc.reasons.filter(o => !o.old || !g.young);
+        // 7–9 歲：題目已經說了選哪一個，選項只念「因為……」，比較短
+        const reasonOpts = cc => reasonsOf(cc).map(o => g.young ? { v: o.id, l: o.label, icon: x.em(o.e) } : { v: o.id, l: `${cc.label}，${o.label}` });
+        if (g.young) await g.say('river-beaver', '為什麼要這樣做呢？你想的原因，就是你的「理由」。');
         const r = await g.choose({
-          key: 'reason', prompt: `你覺得阿槳應該「${ch.label}」。為什麼呢？`,
-          opts: reasonsOf(ch).map(o => ({ v: o.id, l: `${ch.label}，${o.label}` })),
+          key: 'reason', prompt: g.young ? `「${ch.label}」，因為什麼呢？` : `你覺得阿槳應該「${ch.label}」。為什麼呢？`,
+          opts: reasonOpts(ch),
           other: g.young ? null : { l: '我有別的理由……', ph: '因為……' }
         });
         const why = r.v === '__other' ? r.l : ch.reasons.find(o => o.id === r.v).label;
@@ -459,26 +478,32 @@ window.ISLANDS.river = {
         await g.narr('小點跟著河水，慢慢漂走了。');
         g.enter('river-heron', { x: 520, foot: 252, from: 'right', flip: true, pose: { fish: true } });
         await g.narr('岸邊的蘆葦裡，站著一隻老白鷺。');
-        await g.say('river-heron', '我是白鷺伯，在這裡站了一早上。你們說的話，我都聽到了。');
-        await g.say('river-heron', `你說「${ch.label}」，${why}。我想問你一個問題。`);
+        await g.say('river-heron', g.young ? '我是白鷺伯。你們說的話，我都聽到了。' : '我是白鷺伯，在這裡站了一早上。你們說的話，我都聽到了。');
+        await g.say('river-heron', g.young ? '我想問你一個問題。' : `你說「${ch.label}」，${why}。我想問你一個問題。`);
         const f = x.followups[r.v === '__other' ? 'other' : r.v] || x.followups.other;
-        await g.say('river-heron', f.ask);
+        // 7–9 歲：題目卡會把問題念一次，不用先說一遍
+        if (!g.young) await g.say('river-heron', f.ask);
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         const fa = await g.choose({ who: 'river-heron', prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`白鷺伯問我：「${f.ask}」我說：${fa.l}。`);
         await g.say('river-heron', `「${fa.l}」。嗯，我懂了。`);
         if (!g.young && f.more) await g.say('river-heron', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
         // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-        await g.say('river-heron', `我們回到剛剛阿槳的船。你剛剛選了「${ch.label}」，理由是「${why}」。`);
-        await g.say('river-heron', g.young ? '想了剛剛那個問題以後，你還是這樣覺得嗎？還是想改一改？兩個都可以喔。'
-          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+        if (g.young) {
+          await g.say('river-heron', '我們回到阿槳的船。');
+          await g.say('river-heron', `你選了「${ch.label}」，${why}。`);
+          await g.say('river-heron', '你可以改，也可以不改。兩個都很好。');
+        } else {
+          await g.say('river-heron', `我們回到剛剛阿槳的船。你剛剛選了「${ch.label}」，理由是「${why}」。`);
+          await g.say('river-heron', '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+        }
         const sts = x.stances.filter(o => !o.old || !g.young);
         const st = await g.choose({
           key: 'stance', who: 'river-heron', prompt: `你還是覺得「${ch.label}」嗎？`,
-          opts: sts.map((o, i) => ({ v: o.v + i, l: o.l }))
+          opts: sts.map((o, i) => g.young ? { v: o.v + i, l: o.y, icon: x.em(o.e) } : { v: o.v + i, l: o.l })
         });
         if (/^stay/.test(st.v)) {
-          await g.say('river-heron', '你守住了，也說出了為什麼。');
+          await g.say('river-heron', g.young ? '你想過了，決定不改。很好！' : '你守住了，也說出了為什麼。');
           g.note(`被白鷺伯追問之後，${st.l}。`);
           await g.sticker('hold');
         } else {
@@ -487,13 +512,13 @@ window.ISLANDS.river = {
           g.mem.choice = nc.v;
           const nch = x.think.choices.find(o => o.id === nc.v);
           const nr = await g.choose({
-            prompt: `你覺得阿槳應該「${nch.label}」。為什麼呢？`,
-            opts: reasonsOf(nch).map(o => ({ v: o.id, l: `${nch.label}，${o.label}` })),
+            prompt: g.young ? `「${nch.label}」，因為什麼呢？` : `你覺得阿槳應該「${nch.label}」。為什麼呢？`,
+            opts: reasonOpts(nch),
             other: g.young ? null : { l: '我有別的理由……', ph: '因為……' }
           });
           const nwhy = nr.v === '__other' ? nr.l : nch.reasons.find(o => o.id === nr.v).label;
           g.mem.reason = nwhy;
-          await g.say('river-heron', '你改了，也說得出為什麼改。');
+          await g.say('river-heron', g.young ? '你想過了，決定改一改。也很好！' : '你改了，也說得出為什麼改。');
           g.note(`被白鷺伯追問之後，我改成「${nch.label}」，${nwhy}。`);
           await g.sticker('change');
         }
@@ -511,7 +536,7 @@ window.ISLANDS.river = {
         g.enter('kid', { x: 90, from: 'left' });
         g.enter('river-beaver', { x: 400, foot: 230, pose: { boat: true } });
         await g.say('river-beaver', '小問，我想再划一次給你看。這次，你來幫我決定。');
-        await g.say('river-beaver', '每一段河，選一種划法。選了沒前進也沒關係，再選一次就好。');
+        await g.say('river-beaver', '沒前進也沒關係，再選一次就好。');
         const segs = (g.young ? P.young : P.old).map(k => Object.assign({ k }, P.segs[k]));
         const res = await g.game('river-paddle', Object.assign({}, P, { segs }));
         const tried = [...new Set(res.log.filter(l => l.pass).map(l => `${l.seg}：${l.pick}`))];
@@ -522,7 +547,7 @@ window.ISLANDS.river = {
         });
         if (pk.v === 'falls') await g.say('river-beaver', '我也覺得。那裡沒有別的路，只能拚命。');
         else if (pk.v === 'none') await g.say('river-beaver', '嗯……那小瀑布那一段呢？我們再想想看。');
-        else await g.say('river-beaver', `「${pk.l}」那一段？你這樣想，一定有你的道理。`);
+        else await g.say('river-beaver', g.young ? `「${pk.l}」那一段？好，我記住了。` : `「${pk.l}」那一段？你這樣想，一定有你的道理。`);
         await g.say('river-beaver', '原來不是一直用力，也不是一直不用力。要先看水。');
         g.note(`逆流而上：我幫阿槳划過 ${segs.length} 段河（${tried.join('；')}）${res.rests ? `，中間休息了 ${res.rests} 次` : ''}。我覺得最需要用力的是：${pk.l}。`);
         await g.sticker('river-paddle');
@@ -560,8 +585,8 @@ window.ISLANDS.river = {
         await g.say('kuai', '……它自己回來了？', { note: '抱緊小橡' });
         await g.say('river-heron', '我抓魚也是這樣。站著不動，等水把魚帶過來。');
         const ha = x.heronAsk;
-        const h = await g.choose({ who: 'river-heron', prompt: ha.prompt, opts: g.young ? ha.young : ha.old });
-        await g.say('river-heron', ha.reply);
+        const h = await g.choose({ who: 'river-heron', prompt: ha.prompt, opts: g.young ? ha.young.map(o => x.opt(o)) : ha.old });
+        for (const t of ha.reply) await g.say('river-heron', t);
         g.note(`白鷺伯站著不動，算不算偷懶？我覺得：${h.l}。`);
         await g.sticker('river-wait');
 
@@ -570,11 +595,14 @@ window.ISLANDS.river = {
         g.enter('kid', { x: 90, from: 'left' });
         g.enter('river-heron', { x: 520, foot: 252, flip: true });
         const W = x.when;
-        await g.say('river-heron', '河流島的人，常常為了「要不要用力」吵架。我們來分一分。');
+        await g.say('river-heron', '大家常常吵：這件事，要不要用力？我們來分一分。');
         await g.say('river-heron', `我有三個章：「${W.labels.join('」「')}」。我先蓋一張給你看。`);
-        await g.show(g.A.paper([W.demo.t.slice(0, 7), W.demo.t.slice(7), `→ ${W.demo.mark}`], { kind: 'notice', rot: -2 }), `${W.demo.t}。蓋「${W.demo.mark}」。`);
-        await g.say('river-heron', `「${W.demo.t}」，我蓋「${W.demo.mark}」，${W.demo.why}`);
-        await g.say('river-heron', '換你了。這些沒有標準答案，你怎麼想，就蓋哪一個。');
+        await g.show(g.A.paper([...W.demo.t.split('，'), `→ ${W.demo.mark}`], { kind: 'notice', rot: -2 }), `${W.demo.t}。蓋「${W.demo.mark}」。`);
+        await g.say('river-heron', `「${W.demo.t}」，我蓋「${W.demo.mark}」。`);
+        await g.say('river-heron', W.demo.why);
+        // 7–9 歲：把另外兩個章也用一句話說清楚
+        if (g.young) await g.say('river-heron', '越練越好的事，蓋「要用力」。有時候要、有時候不要，蓋「看情況」。');
+        await g.say('river-heron', '換你了。沒有對或錯，你怎麼想，就蓋哪一個。');
         const cases = g.young ? W.youngCases.map(i => W.cases[i]) : W.cases;
         const marks = await g.game('stamp', {
           cases, host: 'river-heron', labels: W.labels,
@@ -585,18 +613,26 @@ window.ISLANDS.river = {
         await g.say('river-heron', maybe >= 2 ? `你蓋了 ${maybe} 個「看情況」。那……是看什麼情況呢？` : '蓋好了。我看看……嗯。');
         const rule = await g.choose({
           key: 'rule', who: 'river-heron', prompt: '你覺得，什麼時候該用力？',
-          opts: W.rules.map(o => ({ v: o.id, l: o.label })),
+          opts: W.rules.map(o => g.young ? x.opt({ v: o.id, l: o.label, y: o.y, e: o.e }, true) : { v: o.id, l: o.label }),
           other: g.young ? null : { l: '我自己訂一條規則……', ph: '要用力的時候是……' }
         });
         g.emote('river-heron', 'dots');
         await g.say('river-heron', rule.v === '__other' ? W.otherCounter : W.rules.find(o => o.id === rule.v).counter);
         g.emote('kid', '?');
         const rs = await g.choose({
-          key: 'ruleStance', prompt: '聽完白鷺伯的問題，你的規則要怎麼辦？',
-          opts: W.ruleStances.filter(o => !o.old || !g.young).map(o => ({ v: o.v, l: o.l }))
+          key: 'ruleStance', prompt: g.young ? '聽完白鷺伯的問題，你的想法要改嗎？' : '聽完白鷺伯的問題，你的規則要怎麼辦？',
+          opts: W.ruleStances.filter(o => !o.old || !g.young).map(o => g.young ? x.opt(o, true) : { v: o.v, l: o.l })
         });
         let ruleText = rule.l;
-        if (rs.v === 'edit') {
+        if (rs.v === 'edit' && g.young) {
+          // 7–9 歲不用打字：從另外兩條點一個，想說自己的話再按「我自己說」
+          const nr = await g.choose({
+            who: 'river-heron', prompt: '你想改成哪一個？',
+            opts: W.rules.filter(o => o.id !== rule.v).map(o => x.opt({ v: o.id, l: o.label, y: o.y, e: o.e }, true)),
+            other: { l: '我自己說……', ph: '要用力的時候是……' }
+          });
+          ruleText += ` → 改成：${nr.l}`;
+        } else if (rs.v === 'edit') {
           const t = await g.write({ prompt: '把規則改一改：要用力的時候是……', ph: g.young ? '要用力的時候是……' : '要用力的時候是……，可是……', sayOut: true });
           ruleText += t ? ` → 改成：${t}` : '（我用說的改了規則）';
         }
@@ -620,11 +656,11 @@ window.ISLANDS.river = {
         await g.say('kuai', '可是我的豆芽，長得好慢喔……你幫我想辦法！');
         const res = await g.game('river-sprout', Object.assign({}, S, { days: g.young ? S.youngDays : S.oldDays }));
         g.unprop('pot');
-        if (res.pull) await g.say('kuai', '我以為用力就是一直拉……原來澆水、等它，也是一種用力。', { note: '小聲' });
+        if (res.pull) await g.say('kuai', '我以為用力，就是一直拉。原來澆水、等它，也是一種用力。', { note: '小聲' });
         else await g.say('kuai', '原來我們沒有拉它，它也會自己長。只是慢一點。');
         const a = await g.choose({
-          who: 'kuai', prompt: S.ask,
-          opts: g.young ? S.young : S.old
+          who: 'kuai', prompt: g.young ? S.youngAsk : S.ask,
+          opts: g.young ? S.young.map(o => x.opt(o)) : S.old
         });
         let ans = a.l;
         if (/因為……$/.test(a.l)) {
@@ -664,18 +700,18 @@ window.ISLANDS.river = {
         await g.say('river-bug', '我一直順著水漂，漂了好多天，已經回不去了。');
 
         // 換位子：如果你是阿槳
-        await g.narr('如果你是阿槳。');
+        await g.narr('我們來假裝一下：你就是阿槳。');
         g.hideCast(true);
-        await g.narr('你答應了奶奶。你的手好痠，太陽快下山了，奶奶家還在好遠的地方。');
-        const bs = await g.choose({ prompt: x.beaverShoes.prompt, opts: x.beaverShoes.opts });
+        await g.narr('你的手好痠。太陽快下山了。奶奶家還好遠。');
+        const bs = await g.choose({ prompt: x.beaverShoes.prompt, opts: x.beaverShoes.opts.map(o => x.opt(o)) });
         g.hideCast(false);
         await g.say('river-beaver', x.beaverShoes.say);
         // 換位子：如果你是小點
-        await g.narr('如果你是小點。');
+        await g.narr('現在，換你假裝是小點。');
         g.hideCast(true);
-        await g.narr('你一直順著水漂，從來不用力。現在，你想回家，可是家在上游。');
+        await g.narr('你一直順著水漂。現在你想回家，可是家在瀑布上面。');
         const B = x.bugShoes;
-        const ps = await g.choose({ prompt: B.prompt, opts: g.young ? B.young : B.old, other: g.young ? null : { l: '我自己說……' } });
+        const ps = await g.choose({ prompt: B.prompt, opts: g.young ? B.young.map(o => x.opt(o)) : B.old, other: g.young ? null : { l: '我自己說……' } });
         g.hideCast(false);
         await g.say('river-bug', B.reply[ps.v] || B.reply.__other);
         g.note(`如果我是阿槳，我心裡在想：${bs.l}。如果我是小點，我會：${ps.l}。`);
@@ -684,16 +720,16 @@ window.ISLANDS.river = {
         // 兩個人一起回上游
         await g.say('kid', '一個很會用力，一個很會順著水……');
         const T = x.together;
-        const tg = await g.choose({ prompt: T.prompt, opts: g.young ? T.young : T.old, other: g.young ? null : { l: '我有別的辦法……', ph: '他們可以……' } });
+        const tg = await g.choose({ prompt: g.young ? T.youngPrompt : T.prompt, opts: g.young ? T.young.map(o => x.opt(o)) : T.old, other: g.young ? null : { l: '我有別的辦法……', ph: '他們可以……' } });
         g.pose('river-bug', { wave: true });
-        await g.say('river-bug', '我漂了好多年，哪裡水急、哪裡水慢、哪裡有石頭，我全都知道！');
+        await g.say('river-bug', '我漂了好多年。哪裡水急、哪裡有石頭，我全都知道！');
         if (which === 'push') await g.narr('白鷺伯從岸邊找來一根樹枝，綁成一支新的槳。');
         g.clearCast();
         g.scene('river-falls', 2);
         g.enter('river-beaver', { x: 250, foot: 230, pose: { boat: true, row: true } });
         g.enter('river-bug', { x: 310, foot: 214 });
-        await g.narr(tg.v === 'sail' ? '小點把葉子立起來當小帆。風一吹，船就往上游跑。' : tg.v === 'carry' ? '遇到急流，兩個人一起把船拉上岸，從小路走過去。' : tg.v === '__other' ? `他們照你說的試試看：${tg.l}。` : '小點坐在船頭指路：「往左邊一點，那裡的水比較慢！」');
-        await g.narr('在平平的水上，阿槳用力划；遇到石頭，就順著水繞過去。');
+        await g.narr(tg.v === 'sail' ? '小點把葉子立起來當小帆。風一吹，船就往上游跑。' : tg.v === 'carry' ? '遇到急流，兩個人一起把船拉上岸，從小路走過去。' : tg.v === '__other' ? `他們照你說的試試看：${tg.l}。` : '小點坐在船頭指路：「往左邊一點！那裡的水比較慢！」');
+        await g.narr('在平平的水上，阿槳用力划。遇到石頭，就順著水繞過去。');
         await g.narr('最後那個小瀑布，沒有別的路了。阿槳深吸一口氣，用盡全身的力氣——');
         g.fx('fanfare'); g.hop('river-beaver');
         await g.narr('划上去了！太陽下山以前，他們到了瀑布上面。');
@@ -716,9 +752,10 @@ window.ISLANDS.river = {
         await g.show(g.A.riverStone(), '一顆圓圓的石頭。');
         await g.say('river-heron', '這顆石頭，很久很久以前，是尖尖的。');
         const S = x.stone;
-        const sa = await g.choose({ who: 'river-heron', prompt: S.ask, opts: S.opts });
+        const sa = await g.choose({ who: 'river-heron', prompt: S.ask, opts: S.opts.map(o => x.opt(o)) });
         await g.say('river-heron', S.reply[sa.v] || S.reply.idk);
-        await g.say('river-heron', '水軟軟的。遇到石頭，它不硬撞，就繞過去。可是它一直流、一直流，很多很多年以後，石頭就變圓了。');
+        await g.say('river-heron', '水軟軟的。遇到石頭，它不硬撞，就繞過去。');
+        await g.say('river-heron', '可是水一直流、一直流。很多很多年以後，石頭就變圓了。');
         let more = '';
         if (!g.young) {
           const oa = await g.choose({ who: 'river-heron', prompt: S.oldAsk, opts: S.oldOpts });
@@ -741,7 +778,8 @@ window.ISLANDS.river = {
         g.enter('river-heron', { x: 520, foot: 252, flip: true });
         await g.say('kuai', '我覺得，我永遠都站在「拚命」那一邊！');
         await g.say('man', '……我……可能……站在另一邊。');
-        await g.say('river-heron', '我們來試試看。地上有一把量尺：一邊是「拚命用力」，一邊是「順著它」，中間還有三格。');
+        await g.say('river-heron', '地上有一把尺。這一頭是「拚命用力」，那一頭是「順著它」。');
+        await g.say('river-heron', '中間還有三格。你想站哪一格，就點哪一格。');
         const items = Q.items.filter(it => !it.old || !g.young);
         const log = await g.game('river-scale', Object.assign({}, Q, { items }));
         const a = await g.choose({ who: 'river-heron', prompt: Q.ask, opts: Q.opts });
@@ -754,7 +792,7 @@ window.ISLANDS.river = {
     },
     {
       id: 'river-light', main: true, no: 4, name: '點亮燈塔', mins: 5, pos: [212, 112], needs: ['river-home'], stickers: ['listen', 'question', 'river-badge'], final: true,
-      desc: '快快和慢慢的最後一場討論、一張哲學家卡片，還有你自己的問題。',
+      desc: '聽快快和慢慢說說話，看一張哲學家卡片，再留下一個你自己的問題。',
       async run(g, x) {
         const b = x.fourbeat;
         g.scene('river-bank', 3);
@@ -763,14 +801,14 @@ window.ISLANDS.river = {
         await g.narr('天黑了，河水還在慢慢地流。快快還有話想說。');
         g.emote('kuai', '!');
         await g.say('kuai', b.kuai1);
-        await g.choose({ prompt: b.guessAsk, opts: b.guesses, other: g.young ? null : { l: '我自己猜……' } });
+        await g.choose({ prompt: b.guessAsk, opts: b.guesses.map(o => x.opt(o)), other: g.young ? null : { l: '我自己猜……' } });
         g.emote('kuai', 'sweat');
         await g.say('kuai', b.kuai2, { note: '抱緊小橡、小聲' });
         g.enter('man', { x: 450, from: 'right', flip: true });
         await g.say('man', b.man1);
         let agreeNote = '';
         if (g.young) {
-          const ag = await g.choose({ prompt: b.youngAgreeAsk, opts: b.youngAgrees });
+          const ag = await g.choose({ prompt: b.youngAgreeAsk, opts: b.youngAgrees.map(o => x.opt(o)) });
           if (ag.v === 'kuai') await g.say('man', b.disagreeMan);
           else if (ag.v === 'man') { g.emote('kuai', 'note'); await g.say('kuai', b.disagreeKuai); }
           else await g.say('man', '……謝謝你……兩邊……都認真聽完。');
@@ -801,12 +839,13 @@ window.ISLANDS.river = {
         const chg = await g.choose({ prompt: '從看到阿槳划船到現在，你的想法有沒有改變？', opts: ['沒有變，我還是原來那樣想', '變了一點', '變很多'] });
         let where = '';
         if (!g.young && !/^沒有變/.test(chg.l)) where = await g.write({ prompt: '寫一句，哪裡變了？', ph: '本來我覺得……，現在……', sayOut: true });
-        await g.say('river-heron', '守住，或改一下，兩個都算完成。');
+        await g.say('river-heron', g.young ? '想法沒變，或變了，都很好。' : '守住，或改一下，兩個都算完成。');
         g.note(`哲學家卡片「${x.philo.name}」：我選「${p.l}」。我的想法：${chg.l}${where ? `，${where}` : ''}。`);
 
         g.enter('river-bug', { x: 300, foot: 222, from: 'right' });
         await g.say('river-bug', '我明天要順著河漂到海邊。你有問題的話，我幫你帶給郵差阿卡！');
-        await g.narr('順著水漂，也有順著水漂才做得到的事。留下一個你自己想問的問題。');
+        await g.narr('順著水漂，也能幫上忙喔。');
+        await g.narr('你有沒有想問的問題？留一個，讓小點帶走。');
         const q = await g.game('blocks', x.myq);
         g.question(q);
         g.emote('river-bug', 'note');
