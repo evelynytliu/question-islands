@@ -22,19 +22,22 @@
 .g-school-line .school-card{position:relative;margin:14px auto 6px;max-width:560px;min-height:64px;padding:12px 64px 12px 18px;background:#FFF3C4;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);text-align:center}
 .g-school-line .school-card.in{animation:popIn .4s cubic-bezier(.3,1.5,.5,1)}
 .g-school-line .school-card p{margin:0;font-family:var(--wen);font-size:24px;line-height:1.45}
-.g-school-line .school-track{position:relative;height:150px;margin:8px 34px 0}
-.g-school-line .school-line{position:absolute;left:0;right:0;top:112px;height:8px;border-radius:4px;background:linear-gradient(90deg,#7FAE8A,#E9C15F 50%,#D9826A);border:2px solid var(--ink)}
+.g-school-line .school-track{position:relative;height:170px;margin:8px 34px 0}
+.g-school-line .school-line{position:absolute;left:0;right:0;top:132px;height:8px;border-radius:4px;background:linear-gradient(90deg,#7FAE8A,#E9C15F 50%,#D9826A);border:2px solid var(--ink)}
 .g-school-line .school-line i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--paper2);border:2px solid var(--ink)}
-.g-school-line .school-end{position:absolute;top:128px;font:15px/1.3 var(--hun);color:var(--muted)}
+.g-school-line .school-end{position:absolute;top:148px;font:15px/1.3 var(--hun);color:var(--muted)}
 .g-school-line .school-end.l{left:0;transform:translateX(-30%)}
 .g-school-line .school-end.r{right:0;transform:translateX(30%)}
 .g-school-line .school-tok{position:absolute;width:54px;height:54px;margin-left:-27px;transition:left .45s cubic-bezier(.3,1.3,.5,1)}
 .g-school-line .school-tok .pt{position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--ink);background:#F6DDD3;overflow:hidden}
-.g-school-line .school-tok.school-me{top:52px;z-index:3}
-.g-school-line .school-tok.school-me b{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);padding:0 7px;background:var(--stamp);color:#fff;border:2px solid var(--ink);border-radius:10px;font:14px/1.3 var(--hun)}
-.g-school-line .school-tok.school-h{top:52px;z-index:3}
-.g-school-line .school-tok.school-k{top:0;margin-left:-58px;z-index:2}
-.g-school-line .school-tok.school-m{top:0;margin-left:4px;z-index:2}
+.g-school-line .school-tok.school-me{top:72px;z-index:3}
+.g-school-line .school-tok b{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);padding:0 7px;background:var(--stamp);color:#fff;border:2px solid var(--ink);border-radius:10px;font:14px/1.3 var(--hun)}
+.g-school-line .school-tok.school-h{top:72px;z-index:3}
+/* 快快、慢慢在線的上方，頭像正對著站的那一格；兩個站同一格時才左右分開 */
+.g-school-line .school-tok.school-k,.g-school-line .school-tok.school-m{top:0;z-index:2}
+.g-school-line .school-tok.school-k.pair{margin-left:-56px}
+.g-school-line .school-tok.school-m.pair{margin-left:2px}
+.g-school-line .school-tok.school-k b,.g-school-line .school-tok.school-m b{bottom:-10px;padding:0 5px;background:var(--paper2);color:var(--ink);font-size:12px;white-space:nowrap}
 .g-school-line .school-tok.school-k .pt{background:#F3D99A}
 .g-school-line .school-tok.school-m .pt{background:#DDEEEA}
 .g-school-line .school-tok.drop{animation:schoolDrop .45s cubic-bezier(.3,1.6,.5,1)}
@@ -56,7 +59,7 @@
 .g-school-practice{font-size:19px}
 .g-school-practice .school-pcard{position:relative;max-width:340px;margin:14px auto 0;padding:10px 14px 12px;background:#F2F7F4;border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);text-align:center}
 .g-school-practice .school-pcard .nm{margin:0 52px 2px;font-family:var(--wen);font-size:24px;line-height:1.35}
-.g-school-practice .school-pcard .art{width:220px;max-width:100%;margin:0 auto}
+.g-school-practice .school-pcard .art{width:280px;max-width:100%;margin:0 auto}
 .g-school-practice .school-pcard .art svg{display:block;width:100%;height:auto}
 .g-school-practice .school-pcard .dots{display:flex;justify-content:center;gap:8px;margin:6px 0 0}
 .g-school-practice .school-pcard .dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:var(--paper2)}
@@ -75,13 +78,17 @@
 @media (max-width:640px){
   .g-school-line,.g-school-practice{font-size:17px}
   .g-school-line .school-card p{font-size:21px}
-  .g-school-line .school-track{height:124px;margin:4px 30px 0}
-  .g-school-line .school-line{top:96px}
+  .g-school-line .school-track{height:140px;margin:4px 30px 0}
+  .g-school-line .school-line{top:112px}
   .g-school-line .school-end{display:none}
   .g-school-line .school-tok{width:44px;height:44px;margin-left:-22px}
-  .g-school-line .school-tok.school-me,.g-school-line .school-tok.school-h{top:44px}
-  .g-school-line .school-tok.school-k{margin-left:-38px}
-  .g-school-line .school-tok.school-m{margin-left:-6px}
+  .g-school-line .school-tok.school-me,.g-school-line .school-tok.school-h{top:60px}
+  .g-school-line .school-tok.school-k.pair{margin-left:-46px}
+  .g-school-line .school-tok.school-m.pair{margin-left:2px}
+  .g-school-line .school-tok.school-k.pair.at0{margin-left:-35px}
+  .g-school-line .school-tok.school-m.pair.at0{margin-left:11px}
+  .g-school-line .school-tok.school-k.pair.atN{margin-left:-54px}
+  .g-school-line .school-tok.school-m.pair.atN{margin-left:-8px}
   /* 手機：五個位置改成一列一個，喇叭在按鈕右邊，不蓋到字 */
   .g-school-line .school-stops{margin-top:18px}
   .g-school-line .school-stops.n5{grid-template-columns:1fr;gap:8px}
@@ -90,7 +97,7 @@
   .g-school-line .school-stops.n3{gap:6px}
   .g-school-line .school-stops.n3 .school-stop b{font-size:18px}
   .g-school-practice .school-pcard .nm{font-size:21px}
-  .g-school-practice .school-pcard .art{width:170px}
+  .g-school-practice .school-pcard .art{width:250px}
   .g-school-practice .school-pline{font-size:19px}
 }
 @media (prefers-reduced-motion: reduce){

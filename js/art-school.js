@@ -135,8 +135,8 @@
     <path d="M190 84 q8 -5 16 0 q8 -5 16 0 M188 98 q8 -5 16 0 q8 -5 16 0" fill="none" stroke="#3F6F79" stroke-width="2" stroke-linecap="round"/>
     <text x="204" y="130" text-anchor="middle" font-family="Iansui,sans-serif" font-size="12" fill="${INK}">海邊</text>
     <path d="M56 104 C64 80 72 120 82 96 C90 80 96 110 106 98 C116 88 124 100 136 96 L180 94" fill="none" stroke="#B8533D" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/>
-    <text x="96" y="74" text-anchor="middle" font-family="Iansui,sans-serif" font-size="11" fill="#8A6E4B">第一個月：歪歪的</text>
-    <text x="158" y="80" text-anchor="middle" font-family="Iansui,sans-serif" font-size="11" fill="#8A6E4B">現在：直一點了</text>
+    <text x="84" y="70" text-anchor="middle" font-family="Iansui,sans-serif" font-size="11" fill="#8A6E4B">第一個月：歪歪的</text>
+    <text x="140" y="118" text-anchor="middle" font-family="Iansui,sans-serif" font-size="11" fill="#8A6E4B">現在：直一點了</text>
   </g></svg>`;
 
   // 練習場的四個階段（0 = 還不會 → 3 = 學會了）

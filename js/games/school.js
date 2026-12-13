@@ -21,11 +21,12 @@
   const G = window.GAME_EXT = window.GAME_EXT || {};
 
   // 主持人說話：換頭像、換字、念出來（跟推理偵探的寫法一樣）
-  const talker = (b, K, hw) => (t, who = hw) => {
+  // spoken：要念的字（沒給就念畫面上的字）
+  const talker = (b, K, hw) => (t, who = hw, spoken) => {
     const pt = b.querySelector('.bhost .pt');
     if (pt && !pt.classList.contains('pt-' + who)) pt.outerHTML = K.portrait(who);
     const p = K.$('bh'); if (p) { p.textContent = t; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
-    K.speak(t, who);
+    K.speak(spoken || t, who);
   };
 
   /* ---------- 站一站（立場光譜）：老師念一句話，孩子站到線上的一個位置，再看快快和慢慢站在哪 ----------
@@ -43,8 +44,8 @@
         <div class="school-line" aria-hidden="true">${stops.map((s, i) => `<i style="left:${pct(i)}"></i>`).join('')}</div>
         <span class="school-end l" aria-hidden="true">${K.esc(stops[0])}</span><span class="school-end r" aria-hidden="true">${K.esc(stops[N - 1])}</span>
         <span class="school-tok school-me" id="tk-me" hidden>${K.portrait('kid')}<b>我</b></span>
-        <span class="school-tok school-k" id="tk-kuai" hidden>${K.portrait('kuai')}</span>
-        <span class="school-tok school-m" id="tk-man" hidden>${K.portrait('man')}</span>
+        <span class="school-tok school-k" id="tk-kuai" hidden>${K.portrait('kuai')}<b>快快</b></span>
+        <span class="school-tok school-m" id="tk-man" hidden>${K.portrait('man')}<b>慢慢</b></span>
         <span class="school-tok school-h" id="tk-host" hidden>${K.portrait(hw)}</span>
       </div>
       <div class="school-stops n${N}" id="slstops" role="group" aria-label="站的位置">${stops.map((s, i) => `<div class="gcell"><button type="button" class="school-stop" data-i="${i}"><i class="dot" aria-hidden="true"></i><b>${K.esc(s)}</b></button>${sb(K, s)}</div>`).join('')}</div>
@@ -52,7 +53,7 @@
       <div class="log" id="sllog">${x.items.map((_, i) => `<span class="lg" id="sll${i}">${i + 1}</span>`).join('')}</div>`, 'g-school-line');
     const talk = talker(b, K, hw);
     talk(x.intro);
-    const tok = (id, i) => { const t = K.$('tk-' + id); if (i == null) { t.hidden = true; return; } t.hidden = false; t.style.left = pct(i); t.classList.remove('drop'); void t.offsetWidth; t.classList.add('drop'); };
+    const tok = (id, i) => { const t = K.$('tk-' + id); t.classList.remove('pair', 'at0', 'atN'); if (i == null) { t.hidden = true; return; } t.hidden = false; t.style.left = pct(i); t.classList.remove('drop'); void t.offsetWidth; t.classList.add('drop'); };
     const card = t => { const c = K.$('slcard'); c.innerHTML = `<p>${K.esc(t)}</p>${sb(K, t, true)}`; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); };
     const lock = on => b.querySelectorAll('.school-stop').forEach(z => { z.disabled = on; z.classList.remove('on'); });
     const demo = () => {
@@ -79,7 +80,8 @@
       }
       const it = x.items[n];
       card(it.t); lock(false);
-      talk(n === 0 ? (x.turn || '換你。你覺得呢？站到線上一個地方。') + it.t : (n === x.items.length - 1 ? '最後一句：' : '下一句：') + it.t, hw);
+      const ask = n === 0 ? (x.turn || '換你。你覺得呢？站到線上一個地方。') : (n === x.items.length - 1 ? (x.lastL || '最後一句：') : (x.nextL || '下一句：'));
+      if (x.nextL) talk(ask, hw, ask + it.t); else talk(ask + it.t, hw);
     };
     const others = () => {
       const it = x.items[n];
@@ -92,6 +94,11 @@
       const it = x.items[n];
       phase = 'man';
       tok('man', it.man[0]); K.fx('pop');
+      if (it.man[0] === it.kuai[0]) {
+        // 站在最左或最右那一格時，兩個頭像往裡面排，才不會跑出畫面
+        const edge = it.man[0] === 0 ? 'at0' : it.man[0] === N - 1 ? 'atN' : '';
+        ['tk-kuai', 'tk-man'].forEach(id => { K.$(id).classList.add('pair'); if (edge) K.$(id).classList.add(edge); });
+      }
       talk(`慢慢站在「${stops[it.man[0]]}」。${it.man[1]}`, 'man');
       const lg = K.$('sll' + n); lg.classList.add('on'); lg.textContent = '✓';
       K.$('slrow').innerHTML = `<button type="button" class="btn coral big" id="slnext">${n < x.items.length - 1 ? '下一句 →' : '好了 →'}</button>`;
@@ -187,7 +194,8 @@
       }
       card(); zoneAt(); go();
       const sk = x.skills[n];
-      talk((n === 0 ? x.turn : (n === x.skills.length - 1 ? '最後一個：' : '下一個：')) + sk.name + '。', hw);
+      if (x.nextL) { const t = n === 0 ? x.turn : (n === x.skills.length - 1 ? x.lastL : x.nextL); talk(t, hw, sk.name + '。' + t); }
+      else talk((n === 0 ? x.turn : (n === x.skills.length - 1 ? '最後一個：' : '下一個：')) + sk.name + '。', hw);
       tryBtn(); ready = true;
     };
     // 示範：快快先試一次（沒中），讓孩子看到格子會變大
