@@ -41,27 +41,55 @@ window.ISLANDS.fork = {
     ]
   },
   // 路牌爺爺追問理由
-  // 順序：爺爺問 ask → 孩子先回答 ans → （10–13 歲）more 放在心裡想 → 爺爺把話接回剛剛的選擇 → 才問要不要改
+  // 順序：爺爺問 ask → 孩子先回答 ans → 照 fit 走：
+  //   keep  回答撐住原本的想法 → 爺爺肯定，不問要不要改（記「守住」，給 hold 貼紙）
+  //   shake 回答和原本的想法衝突 → 爺爺說出 shake 那一句（整句錄音），再問要不要改
+  //   open  看不出來，或孩子自己打字 → 原本的流程：（10–13 歲）more 放在心裡想 → 接回剛剛的選擇 → 問要不要改
+  // fit / shake 和 ans 一個對一個；other 會接在任何一個選擇後面，所以照選擇（help / self / together）分開寫
   followups: {
     friend: { ask: '如果每個岔路口，快快都要你幫他選呢？', more: '幫他選，和幫他學會自己選，哪一個比較像在幫忙？',
-      ans: ['那我就每次都幫他選', '我會教他自己選', '每次都幫，我會有點累'] },
+      ans: ['那我就每次都幫他選', '我會教他自己選', '每次都幫，我會有點累'],
+      fit: ['keep', 'shake', 'shake'],
+      shake: [null, '你說要教他自己選。可是你原本選的是「幫他選」。', '你說每次都幫，會有點累。可是你原本說，朋友不會選，就要幫忙。'] },
     fast: { ask: '如果你選的路，快快跑得不開心呢？', more: '那時候，他會怪誰？',
-      ans: ['那我會跟他說對不起', '那就換另一條路走', '那是路不好，不是我不好'] },
+      ans: ['那我會跟他說對不起', '那就換另一條路走', '那是路不好，不是我不好'],
+      fit: ['open', 'open', 'open'] },
     better: { ask: '你比較會選路。可是，你知道快快今天最想看到什麼嗎？', more: '選路，只要看哪條路比較好嗎？還是也要看走路的人想要什麼？',
-      ans: ['我不知道耶', '我可以先問問他', '他一定想快一點到'] },
+      ans: ['我不知道耶', '我可以先問問他', '他一定想快一點到'],
+      fit: ['shake', 'keep', 'open'],
+      shake: ['你說不知道快快想看什麼。可是你原本說，你比較會選路。', null, null] },
     walker: { ask: '可是快快真的不會選。他要怎麼開始？', more: '如果他第一次自己選，就選錯了呢？',
-      ans: ['先選一條試試看', '先聽聽別人的想法', '先想想自己最想看到什麼'] },
+      ans: ['先選一條試試看', '先聽聽別人的想法', '先想想自己最想看到什麼'],
+      fit: ['keep', 'keep', 'keep'] },
     practice: { ask: '練習會選錯喔。選錯了，還要再練嗎？', more: '你第一次自己做決定，是什麼時候？',
-      ans: ['要，選錯了也是在練習', '不要了，選錯會很難過', '要，可是可以找人陪他'] },
+      ans: ['要，選錯了也是在練習', '不要了，選錯會很難過', '要，可是可以找人陪他'],
+      fit: ['keep', 'shake', 'keep'],
+      shake: [null, '你說選錯會難過，就不要再練了。可是你原本說，他要練習自己選。', null] },
     blame: { ask: '那如果是你自己選的路走錯了，你會怪誰？', more: '一件事是誰選的，就要由誰負責嗎？',
-      ans: ['怪我自己', '怪那條路', '不怪誰，下次換一條走'] },
+      ans: ['怪我自己', '怪那條路', '不怪誰，下次換一條走'],
+      fit: ['keep', 'open', 'open'] },
     clear: { ask: '如果你們兩個想得不一樣呢？', more: '最後要聽誰的？為什麼？',
-      ans: ['聽快快的，因為是他要跑', '聽我的', '再想一想，找兩個人都喜歡的路'] },
+      ans: ['聽快快的，因為是他要跑', '聽我的', '再想一想，找兩個人都喜歡的路'],
+      fit: ['keep', 'shake', 'keep'],
+      shake: [null, '你說最後要聽你的。可是你原本選的是「一起想」，讓快快自己決定。', null] },
     willing: { ask: '為什麼要他自己想跑才好？', more: '同一條路，自己選的，和別人叫你走的，走起來會不一樣嗎？',
-      ans: ['自己想走，走起來比較開心', '不願意的話，他會一直抱怨', '因為那條路是他要跑的'] },
+      ans: ['自己想走，走起來比較開心', '不願意的話，他會一直抱怨', '因為那條路是他要跑的'],
+      fit: ['keep', 'keep', 'keep'] },
     other: { ask: '如果快快很小很小，還不會說話呢？', more: '你的理由，還一樣嗎？',
-      ans: ['那就要有人幫他選', '還是要等他長大自己選', '先抱著他，兩條路都看看'] }
+      ans: ['那就要有人幫他選', '還是要等他長大自己選', '先抱著他，兩條路都看看'],
+      fit: {
+        help: ['keep', 'shake', 'open'],
+        self: ['shake', 'keep', 'open'],
+        together: ['shake', 'open', 'open']
+      },
+      shake: {
+        help: [null, '你說要等他長大自己選。可是你原本選的是「幫他選」。', null],
+        self: ['你說要有人幫他選。可是你原本選的是「讓他自己選」。', null, null],
+        together: ['你說要有人幫他選。可是你原本選的是「一起想」，讓快快自己決定。', null, null]
+      } }
   },
+  // 被追問後，回答讓原本的想法更站得住（keep）：爺爺固定說這一句，兩個年齡都一樣
+  keepLine: '你這樣回答，讓你原本的想法更站得住了。走得好！',
   // 聽完追問：立場＋因為，7–9 歲只有前兩個
   stances: [
     { v: 'stay', l: '還是這樣想，因為我的「因為」還說得通' },
@@ -351,16 +379,33 @@ window.ISLANDS.fork = {
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         const fa = await g.choose({ prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`路牌爺爺問我：「${f.ask}」我說：${fa.l}。`);
-        await g.say('fork-sign', `「${fa.l}」。嗯，我懂了。`);
-        if (!g.young && f.more) await g.say('fork-sign', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
-        // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-        await g.say('fork-sign', '我們回到剛剛的岔路口。');
-        await g.say('fork-sign', `你剛剛說：「${r.l}」`);
-        await g.say('fork-sign', g.young ? '你還是這樣想嗎？還是想改？兩個都可以喔。'
-          : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
-        const st = await g.choose({ key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`, opts: age(x.stances) });
+        // 照回答和原本想法合不合來走：keep 不再問要不要改；shake 先說出矛盾；open（或自己打字）照原本的流程
+        const byChoice = v => (v && !Array.isArray(v)) ? v[ch.id] : v;
+        const ai = f.ans.indexOf(fa.v);
+        const fit = ai < 0 ? 'open' : ((byChoice(f.fit) || [])[ai] || 'open');
+        const shakeLine = fit === 'shake' ? (byChoice(f.shake) || [])[ai] : null;
+        let st = null;
+        if (fit === 'keep') {
+          await g.say('fork-sign', x.keepLine);
+          if (!g.young && f.more) await g.say('fork-sign', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
+        } else if (shakeLine) {
+          await g.say('fork-sign', shakeLine);
+          st = await g.choose({ key: 'stance', prompt: `想到這裡，你還是覺得「${ch.label}」嗎？`, opts: age(x.stances) });
+        } else {
+          await g.say('fork-sign', `「${fa.l}」。嗯，我懂了。`);
+          if (!g.young && f.more) await g.say('fork-sign', `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
+          // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
+          await g.say('fork-sign', '我們回到剛剛的岔路口。');
+          await g.say('fork-sign', `你剛剛說：「${r.l}」`);
+          await g.say('fork-sign', g.young ? '你還是這樣想嗎？還是想改？兩個都可以喔。'
+            : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
+          st = await g.choose({ key: 'stance', prompt: `你還是覺得「${ch.label}」嗎？`, opts: age(x.stances) });
+        }
         let final = ch;
-        if (st.v === 'stay') {
+        if (!st) {
+          g.note(`被路牌爺爺追問以後，我守住原本的想法：${r.l}。`);
+          await g.sticker('hold');
+        } else if (st.v === 'stay') {
           await g.say('fork-sign', '沒有改，也說出了為什麼。走得好！');
           g.note(`被路牌爺爺追問以後，我守住原本的想法：${st.l}。`);
           await g.sticker('hold');
