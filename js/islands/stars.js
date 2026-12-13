@@ -147,10 +147,10 @@ window.ISLANDS.stars = {
       { k: 'old', t: '變老了，嘴巴旁邊的毛變白了' }
     ],
     hints: {
-      pup: '這張的布丁眼睛張開了，會跑了喔。',
-      grown: '這張的布丁，已經是大狗了。',
-      baby: '小問是在布丁長大以後才出生的。',
-      old: '這張嘴巴旁邊的毛變白了，是布丁老了的時候。'
+      pup: '這張的布丁已經會跑了。',
+      grown: '這張的布丁已經是大狗了。',
+      baby: '小問是布丁長大以後才出生的。',
+      old: '這張是布丁老了的時候。'
     },
     done: '排好了！'
   },
@@ -176,7 +176,7 @@ window.ISLANDS.stars = {
     host: 'kuai',
     intro: '一顆一顆放進去，罐子就會亮起來！',
     demo: { t: '布丁最喜歡追自己的尾巴', say: '我先放一顆！' },
-    turn: '換你！想放哪一顆，就點哪一顆。放好了，按「蓋上蓋子」。',
+    turn: '換你！點一顆放進去。放好了，按「蓋上蓋子」。',
     mems: [
       { t: '布丁把球咬回來，可是不肯放開', say: '哈哈，要球，又不給球！' },
       { t: '布丁偷走小問的襪子，藏在沙發下面', say: '小偷布丁！' },
@@ -193,6 +193,9 @@ window.ISLANDS.stars = {
   // 第三關：四拍討論
   fourbeat: {
     kuai1: ['想起布丁會難過，那就不要想！', '不想，就不會難過了！'],
+    guessAsk: '快快說：「不想，就不會難過。」你猜，他為什麼這樣說？',
+    guesses: [{ v: 'friend', l: '因為他不想讓小問難過', e: '🤝' }, { v: 'self', l: '因為他自己也怕難過', e: '😟' }],
+    kuai2: '……兩個都是啦。我不喜歡大家難過。',
     man1: ['……可是……不去想……會慢慢忘記。', '……想起來……會難過……也會……暖暖的。'],
     agreeAsk: '你同意誰說的哪一部分？可以兩個都點。這題沒有標準答案。',
     agreeAskY: '你同意誰？可以兩個都點。這題沒有標準答案。',
@@ -228,8 +231,7 @@ window.ISLANDS.stars = {
 
   // 第四關：對布丁說一句話
   word: {
-    prompt: '有些人想念的時候，會對著星星說話。你想跟布丁說什麼嗎？不說也可以。',
-    promptY: '你想跟布丁說什麼？不說也可以。',
+    prompt: '有些人想念的時候，會對著星星說話。你想跟布丁說什麼？不說也可以。',
     opts: [
       { v: 'thanks', l: '謝謝你陪我', e: '🤗' },
       { v: 'miss', l: '我好想你', e: '💭' },
@@ -344,10 +346,7 @@ window.ISLANDS.stars = {
         g.prop('dogsky', g.A.starsConstellation('dog'), { x: 300, y: 16, w: 190, cls: 'pop stars-twinkle' });
         g.fx('sparkle');
         g.emote('kid', '!');
-        await g.say('kid', '……好像布丁。', { note: '小聲' });
-        await g.say('kid', '我要叫它「布丁座」。');
-        await g.say('kuai', '布丁是誰？');
-        await g.say('kid', '布丁是我的小狗。');
+        await g.say('kid', '……好像我的小狗，布丁。我要叫它「布丁座」。', { note: '小聲' });
 
         // 回憶：點點看布丁的東西
         g.clearCast(); g.unprop('dogsky');
@@ -358,7 +357,7 @@ window.ISLANDS.stars = {
         g.prop('sock', '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 4 h14 v18 l10 6 q4 6 -2 9 l-16 -6 q-6 -2 -6 -8 Z" fill="#7B8FB0" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 10 h14" stroke="#FBF7EE" stroke-width="2.4"/></svg>', { x: 520, y: 236, w: 40, cls: 'pop' });
         g.prop('quilt', '<svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 34 C2 16 20 6 40 8 C60 6 78 16 76 34 Z" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.6"/><path d="M16 22 h10 M36 16 h10 M54 22 h10" stroke="#FBF7EE" stroke-width="3" stroke-linecap="round"/></svg>', { x: 40, y: 236, w: 80, cls: 'pop' });
         await g.find({
-          prompt: '這裡有三樣布丁的東西。點一點，聽布丁的故事。',
+          prompt: '點一點布丁的東西，聽牠的故事。',
           spots: [
             { id: 'ball', x: 424, y: 200, w: 70, h: 66, label: '紅色的球', on: async () => {
               g.move(DOG, 380); g.hop(DOG);
@@ -383,10 +382,13 @@ window.ISLANDS.stars = {
         g.enter('kid', { x: 120 });
         g.enter('kuai', { x: 240 });
         g.enter('man', { x: 360, flip: true });
-        await g.narr('後來，布丁越來越老。');
-        await g.narr('布丁死了。');
+        await says(g, null, ['後來，布丁老了。', '去年春天，布丁死了。']);
         await says(g, null, ['「死了」，就是身體停下來了。', '不會再呼吸，不會再吃東西。']);
-        // 剛剛先問「你猜小問心裡怎麼樣」、再問「你心裡怎麼樣」，兩題太像：只留問孩子自己的那一題
+        await g.choose({
+          multi: true, prompt: Y(g, '你猜，小問心裡覺得怎麼樣？可以點好幾個。', '你猜，小問心裡有哪些感覺？可以選好幾個。'),
+          opts: ag(g, [{ v: 'sad', l: '難過', icon: em(g, '😢') }, { v: 'miss', l: '想念', icon: em(g, '💭') }, { v: 'warm', l: '暖暖的', icon: em(g, '🤗') },
+            { v: 'empty', l: '心裡空空的', old: true }, { v: 'mad', l: '有一點生氣', old: true }, { v: 'idk', l: '說不出來', old: true }])
+        });
         await g.say('man', '……難過……和暖暖的……可以……一起……放在心裡。');
         const ci = await checkIn(g, 'man');
         g.note(`想起布丁的時候，我心裡：${ci.l}。`);
@@ -439,9 +441,8 @@ window.ISLANDS.stars = {
         g.scene('stars-hill', 3);
         g.enter('kid', { x: 120, from: 'left' });
         g.enter(OWL, { x: 480, from: 'right', flip: true, pose: { lamp: true } });
-        await g.say(OWL, '今天，你也來畫一個你自己的星座。');
         const sh = await g.choose({
-          who: OWL, prompt: Y(g, '你想畫哪一個？', '你想畫哪一個星座？'),
+          who: OWL, prompt: '來畫一個你自己的星座！你想畫哪一個？',
           opts: ag(g, d.shapes).map(s => ({ v: s.v, l: s.l, icon: em(g, s.e) }))
         });
         const shape = d.shapes.find(s => s.v === sh.v);
@@ -501,8 +502,13 @@ window.ISLANDS.stars = {
         g.move(OWL, 460);
         g.fx('sparkle');
         await says(g, OWL, ['你的身體裡，有很小很小的東西。', '它們很久很久以前，是在星星裡做出來的。']);
+        const fe = await g.choose({
+          prompt: '身體裡有星星做的東西。你覺得怎麼樣？',
+          opts: g.young ? yo(g, [{ v: 'wow', l: '好神奇', sub: '因為我和星星有關係', e: '✨' }, { v: 'hmm', l: '有點想不通', sub: '因為星星那麼遠', e: '🤔' }])
+            : ag(g, [{ v: 'wow', l: '很神奇，因為我和星星有關係' }, { v: 'hmm', l: '有點想不通，因為星星那麼遠' }, { v: 'more', l: '我還想多知道一點，因為我想知道是怎麼做的', old: true }])
+        });
         await g.say('kid', '那我們和布丁，和星星……好像是一家人耶。', { note: '抬頭看' });
-        g.note('咕咕婆婆說：我們的身體裡，有很久以前在星星裡做出來的東西。');
+        g.note(`聽到「我們是星星做的」，我覺得：${fe.l}。`);
       }
     },
     {
@@ -514,9 +520,8 @@ window.ISLANDS.stars = {
         g.enter('kid', { x: 110, from: 'left' });
         g.enter(OWL, { x: 480, from: 'right', flip: true, pose: { lamp: true } });
         await g.game('stars-ring', Object.assign({}, r, { cycles: ag(g, r.cycles) }));
-        if (g.young) await says(g, OWL, ['樹葉掉下來，變成了土。', '這題沒有標準答案。']);
         const q = await g.choose({
-          who: OWL, prompt: Y(g, '你覺得，那片葉子是結束了，還是變成別的了？', '樹葉掉下來，變成了土。你覺得，那片葉子是「結束了」，還是「變成別的東西了」？這題沒有標準答案。'),
+          who: OWL, prompt: Y(g, '樹葉變成了土。它是結束了，還是變成別的了？這題沒有標準答案。', '樹葉掉下來，變成了土。你覺得，那片葉子是「結束了」，還是「變成別的東西了」？這題沒有標準答案。'),
           opts: g.young ? yo(g, [{ v: 'end', l: '結束了', sub: '因為不會再長回樹上', e: '🍂' }, { v: 'change', l: '變成別的了', sub: '因為變成土，幫小樹長大', e: '🌱' }, { v: 'both', l: '兩個都是', sub: '因為結束了，也幫了別的生命', e: '🔄' }])
             : [{ v: 'end', l: '結束了，因為那片葉子不會再長回樹上' }, { v: 'change', l: '變成別的東西了，因為它變成土，幫新的樹長大' }, { v: 'both', l: '兩個都是，因為它結束了，也幫了別的生命' }]
         });
@@ -536,8 +541,7 @@ window.ISLANDS.stars = {
         g.enter(OWL, { x: 490, from: 'right', flip: true, pose: { lamp: true } });
         g.emote('kuai', '!');
         await says(g, 'kuai', ['我想到了！如果什麼都不會死，', '就不會有人難過了！']);
-        await says(g, OWL, ['我們來玩「想像實驗」。', '不用真的做，只要在腦袋裡想。']);
-        await g.say(OWL, '想像一下：什麼都不會結束。');
+        await g.say(OWL, '我們來玩「想像實驗」：在腦袋裡想像，什麼都不會結束。');
         const cases = g.young ? f.youngCases : f.cases;
         const marks = await g.game('stamp', {
           cases, host: OWL, labels: f.labels,
@@ -584,6 +588,9 @@ window.ISLANDS.stars = {
         // 四拍討論：要不要去想？
         const b = x.fourbeat;
         await says(g, 'kuai', b.kuai1);
+        await g.choose({ prompt: b.guessAsk, opts: b.guesses.map(o => ({ v: o.v, l: o.l, icon: em(g, o.e) })), other: { l: '我自己猜……' } });
+        g.emote('kuai', 'sweat');
+        await g.say('kuai', b.kuai2, { note: '抱緊小橡、小聲' });
         await says(g, 'man', b.man1);
         const agr = await g.choose({
           multi: true, prompt: Y(g, b.agreeAskY, b.agreeAsk),
@@ -616,8 +623,7 @@ window.ISLANDS.stars = {
         g.enter('kuai', { x: 240, from: 'left' });
         g.enter('man', { x: 350, from: 'left' });
         g.enter(OWL, { x: 500, from: 'right', flip: true, pose: { lamp: true } });
-        if (g.young) await g.say(OWL, '有些人想念的時候，會對著星星說話。');
-        const wd = await g.choose({ who: OWL, prompt: Y(g, x.word.promptY, x.word.prompt), opts: ag(g, x.word.opts).map(o => ({ v: o.v, l: g.young && o.y || o.l, icon: em(g, o.e) })), other: { l: '我想自己說……', ph: '布丁，……' } });
+        const wd = await g.choose({ who: OWL, prompt: x.word.prompt, opts: ag(g, x.word.opts).map(o => ({ v: o.v, l: g.young && o.y || o.l, icon: em(g, o.e) })), other: { l: '我想自己說……', ph: '布丁，……' } });
         if (wd.v === 'quiet') await g.say(OWL, '不想說，也沒關係。');
         else { g.fx('sparkle'); await g.narr('布丁座的星星，好像亮了一點點。'); }
         g.note(wd.v === 'quiet' ? '對著布丁座，我把想說的話放在心裡。' : `對著布丁座，我說：「${wd.l}」`);
@@ -636,8 +642,7 @@ window.ISLANDS.stars = {
         g.note(`哲學家卡片「${x.philo.name}」：${p.l}。我的想法${chg.l.split('，')[0]}${where ? `：${where}` : ''}。`);
 
         // 留下自己的問題
-        await g.say('kuai', '我還有好多問題！可以寄給咕咕婆婆嗎？');
-        await g.say(OWL, '可以。留一個你還想問的問題。');
+        await g.say(OWL, '最後，留一個你還想問的問題，寄給我吧。');
         const q = await g.game('blocks', x.myq);
         g.question(q);
         g.emote(OWL, 'note');
