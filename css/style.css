@@ -721,3 +721,7 @@ svg{max-width:100%}
 .ip-dots i.on{background:var(--coral);width:20px;border-radius:4px}
 button.crew{padding:0;border:0;background:none;cursor:pointer;position:relative;font:inherit}
 button.crew small{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;padding:0 6px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper2);font-family:var(--hun);font-size:11px;line-height:1.5}
+/* 點到不能關的視窗外面：視窗輕輕晃一下，提醒按裡面的按鈕 */
+.modal .sheet.nudge{animation:nudge .35s ease}
+@keyframes nudge{0%,100%{translate:0 0}25%{translate:-8px 0}50%{translate:7px 0}75%{translate:-4px 0}}
+@media (prefers-reduced-motion:reduce){.modal .sheet.nudge{animation:none}}

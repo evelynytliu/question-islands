@@ -342,12 +342,16 @@ function confetti(n = 60) {
   document.body.appendChild(box); setTimeout(() => box.remove(), 3400);
 }
 // 彈出視窗（設定、回信、關卡說明……）
-function modal(html, cls = '') {
+// sticky：點視窗外面不會關掉（過關、卡住這種關掉就沒路走的視窗），只會輕輕晃一下提醒按按鈕
+function modal(html, cls = '', o = {}) {
   closeModals();
   const m = document.createElement('div'); m.className = 'modal ' + cls;
   m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
   document.body.appendChild(m);
-  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) { fx('tap'); m.remove(); } });
+  m.addEventListener('click', e => {
+    if (e.target.closest('[data-close]') || (e.target === m && !o.sticky)) { fx('tap'); m.remove(); return; }
+    if (e.target === m) { const s = m.querySelector('.sheet'); s.classList.remove('nudge'); void s.offsetWidth; s.classList.add('nudge'); }
+  });
   setTimeout(() => (m.querySelector('.btn.coral') || m.querySelector('button'))?.focus(), 30);
   return m;
 }
@@ -825,7 +829,7 @@ function stuckModal(R) {
   if (document.querySelector('.stuck-m')) return;
   stopSpeech();
   const m = modal(`<h3>好像卡住了</h3><p>對不起，這裡出了一點問題。我們從這一關的開頭再玩一次，好嗎？</p>
-    <div class="row center"><a class="btn ghost" href="#isle/${R.id}" data-close>回島上地圖</a><button type="button" class="btn coral big" data-restart>從頭玩這一關</button></div>`, 'stuck-m');
+    <div class="row center"><a class="btn ghost" href="#isle/${R.id}" data-close>回島上地圖</a><button type="button" class="btn coral big" data-restart>從頭玩這一關</button></div>`, 'stuck-m', { sticky: true });
   m.querySelector('[data-restart]').addEventListener('click', () => { fx('tap'); closeModals(); route(); });
 }
 addEventListener('error', e => { logErr(e.message, `${(e.filename || '').split('/').pop()}:${e.lineno}`); if (G && !G.dead) stuckModal(G); });
@@ -893,9 +897,9 @@ async function run(R, x, l) {
   }
 }
 
-function complete(R, x, l) {
+function complete(R, x, l, again) {
   if (R.dead) return;
-  fx('fanfare'); confetti(80);
+  if (!again) { fx('fanfare'); confetti(80); }
   const nx = nextMain(x);
   const final = l.final;
   const bonus = x.levels.filter(z => z.bonus && !prog(x.id).done.includes(z.id) && unlocked(x, z));
@@ -911,15 +915,17 @@ function complete(R, x, l) {
       ${!nx && bonus.length && !final ? `<a class="btn coral big" href="#play/${x.id}/${bonus[0].id}">玩小遊戲：${esc(bonus[0].name)}</a>` : ''}
       ${final ? '<a class="btn coral big" href="#map">回群島</a>' : ''}
     </div>
-    ${side.length ? `<p class="side-games">想多玩一下？可以先玩小遊戲：${side.map(z => `<a href="#play/${x.id}/${z.id}" data-close>${esc(z.name)}</a>`).join('、')}<br><small>不玩也沒關係，直接下一關就好。</small></p>` : ''}`, 'done-m');
-  m.querySelector('#home-card')?.addEventListener('click', () => takeHome(x));
+    ${side.length ? `<p class="side-games">想多玩一下？可以先玩小遊戲：${side.map(z => `<a href="#play/${x.id}/${z.id}" data-close>${esc(z.name)}</a>`).join('、')}<br><small>不玩也沒關係，直接下一關就好。</small></p>` : ''}`, 'done-m', { sticky: true });
+  m.querySelector('#home-card')?.addEventListener('click', () => takeHome(x, () => complete(R, x, l, true)));
 }
 
-function takeHome(x) {
+// back：從過關視窗打開時，按「好了」回到過關視窗，不會停在沒有按鈕的畫面
+function takeHome(x, back) {
   const t = x.takeHome;
   const m = modal(`<div class="home-card"><span class="tape"></span><h3>${esc(t.title)}</h3><ol>${t.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
     <p class="small">找一個大人一起聊，邊吃晚餐邊聊也可以。聊的時候，大人多問「你怎麼知道？」「有沒有例外？」，少給答案。</p></div>
-    <div class="row center"><button type="button" class="btn" id="copy">複製文字</button><button type="button" class="btn coral" data-close>好了</button></div>`, 'home-m');
+    <div class="row center"><button type="button" class="btn" id="copy">複製文字</button><button type="button" class="btn coral" data-close>好了</button></div>`, 'home-m', back ? { sticky: true } : {});
+  if (back) m.querySelector('.btn.coral[data-close]').addEventListener('click', back);
   m.querySelector('#copy').addEventListener('click', () => {
     const text = `${t.title}（問號群島 · ${x.name}）\n` + t.qs.map((q, n) => `${n + 1}. ${q}`).join('\n');
     try { navigator.clipboard.writeText(text).then(() => toast('複製好了。'), () => toast('這裡不能複製，請改用截圖。')); } catch (e) { toast('這裡不能複製，請改用截圖。'); }
