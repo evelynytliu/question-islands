@@ -101,7 +101,7 @@ window.ISLANDS.promise = {
       '自己跟自己說：「明天開始早起。」',
       '點點頭，可是沒有說話'
     ],
-    youngCases: [0, 1, 4],
+    youngCases: [0, 1, 3, 4],
     rules: [
       // counter 可以是好幾句，一句一句說；edits 是 7–9 歲「改一改」時可以直接點的新規則
       { id: 'both', label: '兩個人都說好，才算約定', counter: '自己答應自己「明天早起」。只有一個人，算約定嗎？',
