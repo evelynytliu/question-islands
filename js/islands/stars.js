@@ -145,13 +145,13 @@ window.ISLANDS.stars = {
       { k: 'pup', t: '變成小狗狗，追著球跑' },
       { k: 'grown', t: '長大了，偷走小問的襪子' },
       { k: 'baby', t: '小問出生了，布丁守在小嬰兒旁邊', old: true },
-      { k: 'old', t: '變老了，嘴巴旁邊的毛白白的' }
+      { k: 'old', t: '變老了，嘴巴旁邊的毛變白了' }
     ],
     hints: {
       pup: '這張的布丁眼睛張開了，會跑了喔。',
       grown: '這張的布丁，已經是大狗了。',
       baby: '小問是在布丁長大以後才出生的。',
-      old: '這張的布丁毛白白的，是老了的時候喔。'
+      old: '這張嘴巴旁邊的毛變白了，是布丁老了的時候。'
     },
     oks: ['放好了。', '嗯，接下去。', '對，這張在這裡。'],
     done: '排好了。這就是布丁的一生。'
@@ -196,7 +196,7 @@ window.ISLANDS.stars = {
   // 第三關：四拍討論
   fourbeat: {
     kuai1: ['想起布丁會難過，那就不要想！', '不想，就不會難過了！'],
-    guessAsk: '你猜，快快為什麼這樣說？',
+    guessAsk: '快快說：「不想，就不會難過。」你猜，他為什麼這樣說？',
     guesses: [{ v: 'friend', l: '因為他不想讓小問難過', e: '🤝' }, { v: 'self', l: '因為他自己也怕難過', e: '😟' }],
     kuai2: '……兩個都是啦。我不喜歡大家難過。',
     man1: ['……可是……不去想……會慢慢忘記。', '……想起來……會難過……也會……暖暖的。'],
@@ -217,7 +217,7 @@ window.ISLANDS.stars = {
     cases: ['花一直開著，永遠不會謝', '每個人都不會變老', '冰淇淋永遠吃不完', '因為地方不夠了，不再有小寶寶出生', '「明天再說」永遠都來得及', '生日每天都一樣，沒有下一歲'],
     // 7–9 歲的卡片：都是看得到、摸得到的事
     youngCases: ['花一直開著，永遠不會謝', '每個人都不會變老', '冰淇淋永遠吃不完', '下課時間永遠不會結束'],
-    labels: ['會變好', '會變不好', '說不一定'],
+    labels: ['變好', '變不好', '不一定'],
     ask: '你覺得，如果生命永遠不會結束，大家會更珍惜在一起的時間，還是比較不珍惜？',
     opts: [
       { v: 'more', l: '會更珍惜，因為可以一直在一起' },
@@ -440,9 +440,9 @@ window.ISLANDS.stars = {
           const head = o ? o.short : `我們家覺得：${wh.l}`;
           // 7–9 歲：題目先說出孩子剛剛選的，選項只放短短的「因為……」
           const why = await g.choose({
-            who: OWL, prompt: Y(g, `你說：${head}。為什麼呢？點一個「因為……」。`, '你為什麼這樣想？'),
+            who: OWL, prompt: Y(g, `你說：${head}。為什麼呢？`, `你說：${head}。你為什麼這樣想？`),
             opts: g.young ? ag(g, W.reasons).map(r => ({ v: r.v, l: r.y || r.l, icon: em(g, r.e) }))
-              : ag(g, W.reasons).map(r => ({ v: r.v, l: r.v === 'feel' ? `${head}。${r.l}` : `${head}，${r.l}` })),
+              : ag(g, W.reasons).map(r => ({ v: r.v, l: r.l })),
             other: { l: Y(g, '我想自己說……', '我有別的理由……'), ph: '因為……' }
           });
           await says(g, OWL, W.replies[o ? wh.v : 'other']);
@@ -475,7 +475,7 @@ window.ISLANDS.stars = {
         const shape = d.shapes.find(s => s.v === sh.v);
         await g.game('stars-connect', Object.assign({}, d, { shape: shape.v, label: shape.l }));
         const nm = await g.choose({
-          who: OWL, prompt: '要幫它取什麼名字？',
+          who: OWL, prompt: '要幫你的星座取什麼名字？',
           opts: [{ v: 'plain', l: `叫它「${shape.name}」` }],
           other: { l: '我想自己取名字……', ph: '它叫……' }
         });
@@ -591,7 +591,7 @@ window.ISLANDS.stars = {
           quips: ['嗯……', '記下了。', '有意思。', '下一張。', '喔？', '最後一張！']
         });
         const good = marks.filter(m => m === f.labels[0]).length, bad = marks.filter(m => m === f.labels[1]).length, mid = marks.length - good - bad;
-        const tally = [good && `${good} 個「${f.labels[0]}」`, bad && `${bad} 個「${f.labels[1]}」`, mid && `${mid} 個「${f.labels[2] || '說不一定'}」`].filter(Boolean).join('、');
+        const tally = [good && `${good} 個「${f.labels[0]}」`, bad && `${bad} 個「${f.labels[1]}」`, mid && `${mid} 個「${f.labels[2]}」`].filter(Boolean).join('、');
         await g.say(OWL, `你蓋了 ${tally}。`);
         await says(g, OWL, good && !bad && !mid ? ['你覺得全部都會變好。', '也有人覺得，有些事會變不好。'] : !good && (bad || mid) ? ['原來在你的想像裡，', '永遠不結束，不一定是好事。'] : ['原來，永遠不結束，', '有些地方好，有些地方不好。']);
         if (g.young) await g.say(OWL, '「珍惜」，就是覺得很寶貝，好好對待它。');
@@ -683,7 +683,7 @@ window.ISLANDS.stars = {
         // 哲學家卡片
         await g.say(OWL, '我年輕的時候，有人送我一張卡片。給你看。');
         await g.game('philo', g.young ? Object.assign({}, x.philo, { front: x.philo.frontY }) : x.philo);
-        const p = await g.choose({ who: OWL, prompt: Y(g, '快樂的回憶，誰也拿不走。你同意嗎？', '伊比鳩魯說，快樂的回憶，誰也拿不走。你同意他嗎？'), opts: g.young ? yo(g, x.philo.young) : x.philo.opts });
+        const p = await g.choose({ who: OWL, prompt: '伊比鳩魯說：快樂的回憶，誰也拿不走。你同意他嗎？', opts: g.young ? yo(g, x.philo.young) : x.philo.opts });
         const chg = await g.choose({
           prompt: Y(g, '玩到現在，你的想法有沒有變？', '從看到布丁座到現在，你的想法有沒有改變？'),
           opts: g.young ? yo(g, [{ v: 'same', l: '沒有變', sub: '因為我本來就這樣想', e: '🙂' }, { v: 'bit', l: '變了一點', sub: '因為我聽到別人家的說法', e: '🔄' }])

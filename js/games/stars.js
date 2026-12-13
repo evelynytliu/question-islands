@@ -165,7 +165,7 @@
         const i = Number(ph.dataset.i);
         if (i !== n) {
           K.fx('wrong'); ph.classList.remove('shake'); void ph.offsetWidth; ph.classList.add('shake');
-          K.hostSay((x.hints || {})[P[i].k] || '再看看，這張是布丁小時候，還是老了的時候？', hw);
+          K.hostSay(`${(x.hints || {})[P[i].k] || '這張比較晚喔。'}先找更早的一張。`, hw);
           return;
         }
         K.fx('ok'); place(i);
