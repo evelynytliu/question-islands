@@ -32,7 +32,7 @@
         <div class="promise-day" id="pcday" aria-label="快快明天的行事曆">${x.slots.map(s => `<div class="promise-slot" id="pcs-${s.k}"><b>${K.esc(s.l)}</b><span class="who">空著</span></div>`).join('')}</div>
         <div class="promise-ask" id="pcask" aria-live="polite"></div>
       </div>
-      <div class="promise-btns" id="pcbtns" role="group" aria-label="你要怎麼回？">${['yes', 'no', 'move'].map(k => `<div class="gcell row"><button type="button" class="btn big promise-b-${k}" data-k="${k}">${K.esc(x.btns[k])}</button>${sb(K, x.btns[k])}</div>`).join('')}</div>
+      <div class="promise-btns" id="pcbtns" role="group" aria-label="你要怎麼回？">${['yes', 'no', 'move'].map(k => `<div class="gcell row"><button type="button" class="btn big promise-b-${k}" data-k="${k}">${x.btnIcons ? `<i class="promise-bi" aria-hidden="true">${x.btnIcons[k]}</i>` : ''}${K.esc(x.btns[k])}</button>${sb(K, x.btns[k])}</div>`).join('')}</div>
       <div class="log">${x.asks.map((_, i) => `<span class="lg" id="pcl${i}">${i + 1}</span>`).join('')}</div>`, 'promise-g promise-gcal');
     K.hostSay(x.intro, hw);
     const fill = (slot, a) => {
@@ -104,7 +104,7 @@
         <div class="promise-pan-l"><small>約定</small><span>${K.esc(x.promise)}</span></div>
         <div class="promise-pan-r" id="psr"></div>
       </div>
-      <div class="promise-btns" id="psbtns" role="group" aria-label="哪一邊比較重？">${x.btns.map(z => `<div class="gcell row"><button type="button" class="btn big promise-s-${z.k}" data-k="${z.k}">${K.esc(z.l)}</button>${sb(K, z.l)}</div>`).join('')}</div>
+      <div class="promise-btns" id="psbtns" role="group" aria-label="哪一邊比較重？">${x.btns.map(z => `<div class="gcell row"><button type="button" class="btn big promise-s-${z.k}" data-k="${z.k}">${z.i ? `<i class="promise-bi" aria-hidden="true">${z.i}</i>` : ''}${K.esc(z.l)}</button>${sb(K, z.l)}</div>`).join('')}</div>
       <div class="row center" id="psrow"></div>
       <div class="log">${x.cases.map((_, i) => `<span class="lg" id="psl${i}">${i + 1}</span>`).join('')}</div>`, 'promise-g promise-gscale');
     K.hostSay(x.intro, hw);
