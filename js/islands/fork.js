@@ -20,17 +20,17 @@ window.ISLANDS.fork = {
     kuai: '我知道！走到岔路，閉上眼睛隨便選就好了！……咦，那如果選錯了，要怪誰？'
   },
 
-  // 第一關：快快要小問幫他選路
+  // 第一關：快快想自己先跑上山頂，走到岔路口不會選，回頭要小問幫他選（小問和慢慢在後面慢慢走）
   think: {
-    prompt: '快快要你幫他選路。你覺得，要幫他選嗎？',
+    prompt: '快快要自己先跑上山頂，他要你幫他選跑哪一條路。你覺得，要幫他選嗎？',
     choices: [
-      { id: 'help', label: '幫他選', sub: '我替快快決定走哪邊', icon: 'fork-help', reasons: [
+      { id: 'help', label: '幫他選', sub: '我替快快決定跑哪邊', icon: 'fork-help', reasons: [
         { id: 'friend', label: '幫他選，因為朋友不會選的時候，就要幫忙' },
         { id: 'fast', label: '幫他選，因為這樣比較快，不用一直站在這裡' },
         { id: 'better', label: '幫他選，因為我比較會選路', old: true }
       ] },
-      { id: 'self', label: '讓他自己選', sub: '路要他自己走', icon: 'fork-self', reasons: [
-        { id: 'walker', label: '讓他自己選，因為要走這條路的是他' },
+      { id: 'self', label: '讓他自己選', sub: '路是他要跑的', icon: 'fork-self', reasons: [
+        { id: 'walker', label: '讓他自己選，因為要跑這條路的是他' },
         { id: 'practice', label: '讓他自己選，因為他要練習自己做決定' },
         { id: 'blame', label: '讓他自己選，因為這樣走錯了，就不會怪我', old: true }
       ] },
@@ -45,7 +45,7 @@ window.ISLANDS.fork = {
   followups: {
     friend: { ask: '如果快快每一個岔路口，都要你幫他選呢？', more: '幫他選，和幫他學會自己選，哪一個比較像在幫忙？',
       ans: ['那我就每次都幫他選', '我會教他自己選', '每次都幫，我會有點累'] },
-    fast: { ask: '快是快了。可是，如果你選的那條路，快快走得很不開心呢？', more: '那時候，他會怪誰？',
+    fast: { ask: '快是快了。可是，如果你選的那條路，快快跑得很不開心呢？', more: '那時候，他會怪誰？',
       ans: ['那我會跟他說對不起', '那就換另一條路走', '那是路不好，不是我不好'] },
     better: { ask: '你比較會選路。可是，你知道快快今天最想看到什麼嗎？', more: '選路，只要看哪條路比較好嗎？還是也要看走路的人想要什麼？',
       ans: ['我不知道耶', '我可以先問問他', '他一定想快一點到'] },
@@ -56,9 +56,9 @@ window.ISLANDS.fork = {
     blame: { ask: '那如果是你自己選的路走錯了，你會怪誰？', more: '一件事是誰選的，就要由誰負責嗎？',
       ans: ['怪我自己', '怪那條路', '不怪誰，下次換一條走'] },
     clear: { ask: '兩個人一起想，想得比較清楚。那如果你們兩個想得不一樣呢？', more: '最後要聽誰的？為什麼？',
-      ans: ['聽快快的，因為是他要走', '聽我的', '再想一想，找兩個人都喜歡的路'] },
+      ans: ['聽快快的，因為是他要跑', '聽我的', '再想一想，找兩個人都喜歡的路'] },
     willing: { ask: '為什麼「他自己願意」那麼重要？', more: '同一條路，自己選的，和別人叫你走的，走起來會不一樣嗎？',
-      ans: ['自己想走，走起來比較開心', '不願意的話，他會一直抱怨', '因為那是他的路'] },
+      ans: ['自己想走，走起來比較開心', '不願意的話，他會一直抱怨', '因為那條路是他要跑的'] },
     other: { ask: '我來想一個例外……如果快快還很小很小，連話都不會說呢？', more: '你的理由，還一樣嗎？',
       ans: ['那就要有人幫他選', '還是要等他長大自己選', '先抱著他，兩條路都看看'] }
   },
@@ -259,7 +259,7 @@ window.ISLANDS.fork = {
 
   // 大人專區的陪聊指南
   guide: {
-    story: '島上每條路都會分岔。快快不會選路，要小問替他選，選錯了就「不是他的錯」。孩子先決定要不要幫他選，接著在池塘邊遇到快快撞倒小青蛙豆豆的石頭塔，想一想「誰要負責」；再換到豆豆的位子：青蛙沒得選，一定會長成青蛙，那人呢？最後的岔路口，會依孩子第一關的決定出現不同的結局。三種選法都不懲罰也不獎勵。',
+    story: '島上每條路都會分岔。快快想自己先跑上山頂，走到岔路口卻不會選，回頭要小問替他選，選錯了就「不是他的錯」。孩子先決定要不要幫他選，接著在池塘邊遇到快快撞倒小青蛙豆豆的石頭塔，想一想「誰要負責」；再換到豆豆的位子：青蛙沒得選，一定會長成青蛙，那人呢？最後的岔路口，會依孩子第一關的決定出現不同的結局。三種選法都不懲罰也不獎勵。',
     moreQs: ['不是故意的事，也要負責嗎？', '如果什麼都可以自己選，會比較快樂嗎？', '把決定交給骰子或別人，還算不算自己選的？'],
     concepts: [
       ['自由與選擇', '法國哲學家沙特（Jean-Paul Sartre）說，人不像剪刀那樣先被決定好用途；人先存在，再透過一次次選擇成為自己。他也說，不做選擇，本身也是一種選擇。島上「交給骰子」那一關就在想這件事。'],
@@ -291,7 +291,7 @@ window.ISLANDS.fork = {
   levels: [
     {
       id: 'cross', main: true, no: 1, name: '誰來選？', mins: 5, pos: [232, 414], stickers: ['reason', 'hold', 'change'],
-      desc: '第一個岔路口，快快不會選路，要你幫他選。你要幫他選嗎？',
+      desc: '快快想自己先跑上山頂，可是在岔路口不會選路，回頭要你幫他選。你要幫他選嗎？',
       async run(g, x) {
         const T = (y, o) => g.young ? y : o;
         const age = arr => arr.filter(o => !o.old || !g.young);
@@ -300,11 +300,16 @@ window.ISLANDS.fork = {
         g.enter('kuai', { x: 196, from: 'left' });
         g.enter('man', { x: 520, from: 'right', flip: true });
         await g.narr('歡迎來到岔路島。這座島上的每一條路，走著走著，都會分成兩條。');
-        await g.narr('小問、快快和慢慢要走到山頂，去看島上的燈塔。');
-        g.leave('man');
+        await g.narr('小問、快快和慢慢，要去山頂看島上的燈塔。');
+        g.hop('kuai');
+        await g.say('kuai', '我跑最快！我先跑上山頂，幫大家佔看燈塔最好的位子！');
+        await g.say('man', '……好……我和小問……慢慢走……山頂見。');
+        g.leave('kuai');
+        await g.narr('快快一下子就跑不見了。小問和慢慢在後面，慢慢地走。');
         g.enter('fork-sign', { x: 330, foot: 256 });
+        g.enter('kuai', { x: 196 });
         g.fx('pop');
-        await g.narr('走沒多遠，就遇到第一個岔路口。路口站著一位路牌爺爺。');
+        await g.narr('走到第一個岔路口，小問看到快快站在路中間，動也不動。路口還站著一位路牌爺爺。');
         g.hop('fork-sign');
         await g.say('fork-sign', '歡迎歡迎。我只會做一件事：指路。');
         // 路名寫在天空那一層，比所有角色的頭都高；手機上字會相對變大，放低會被小問擋住
@@ -315,11 +320,10 @@ window.ISLANDS.fork = {
         g.emote('kuai', 'sweat');
         await g.say('kuai', '我知道！……呃，我不知道。左邊好快，右邊好香……');
         g.hop('kuai');
-        await g.say('kuai', '小問，你幫我選！你選哪邊，我就走哪邊。');
-        await g.say('kuai', '這樣，走錯了就不是我的錯了！', { note: '小聲' });
-        g.enter('man', { x: 520, from: 'right', flip: true });
+        await g.say('kuai', '小問，你幫我選！你選哪邊，我就跑哪邊。');
+        await g.say('kuai', '這樣，跑錯了就不是我的錯了！', { note: '小聲' });
         g.emote('man', 'dots');
-        await g.say('man', '……');
+        await g.say('man', '……我們兩個……慢慢走……不急。');
         g.pose('fork-sign', { shrug: true });
         await g.say('fork-sign', '我只會指路，不會替人走路。這題沒有標準答案。小問，你覺得呢？');
         g.pose('fork-sign', {});
@@ -336,7 +340,7 @@ window.ISLANDS.fork = {
           opts: age(ch.reasons).map(o => ({ v: o.id, l: o.label })),
           other: { l: '我有別的理由……', ph: '因為……' }
         });
-        g.note(`快快要我幫他選路。我選「${ch.label}」：${r.l}。`);
+        g.note(`快快要自己先跑上山頂，要我幫他選路。我選「${ch.label}」：${r.l}。`);
         await g.sticker('reason');
 
         await g.say('fork-sign', '好，你說出理由了。我來問一個問題，考考這個理由。');
@@ -389,7 +393,7 @@ window.ISLANDS.fork = {
           g.mem.path = 'bridge';
         }
         g.leave('kuai');
-        await g.say('man', '……走吧。燈塔……在山頂……等我們。');
+        await g.say('man', '……快快……跑走了。……我們……也慢慢走吧。');
       }
     },
     {
@@ -432,13 +436,13 @@ window.ISLANDS.fork = {
         g.prop('tower', g.A.forkTower(12), { x: 300, y: 150, w: 46, cls: 'pop' });
         g.enter('fork-frog', { x: 410, from: 'right', foot: 262 });
         g.enter('kid', { x: 90, from: 'left' });
-        await g.narr('兩條路，在池塘邊又會合了。');
+        await g.narr('小問慢慢走，走到了池塘邊。兩條路，在這裡又會合了。');
         await g.narr('池塘邊住著小青蛙豆豆。她花了一整個早上，疊了一座好高的石頭塔。');
         g.hop('fork-frog');
-        await g.say('fork-frog', '你們看！十二顆！再一顆，就是新紀錄了！');
+        await g.say('fork-frog', '小問你看！十二顆！再一顆，就是新紀錄了！');
         g.enter('kuai', { x: 330, from: 'left' });
         g.fx('whoosh');
-        await g.narr('快快第一個衝過來。');
+        await g.narr('這時候，快快衝了過來。他跑得太快，跑過頭，又繞回來了。');
         g.unprop('tower');
         g.prop('fallen', g.A.forkFallen(), { x: 252, y: 222, w: 140, cls: 'pop' });
         g.fx('stamp');
