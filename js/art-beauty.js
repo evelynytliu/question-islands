@@ -139,9 +139,11 @@
 
   // 獎盃、投票罐、彩帶
   const trophy = (c = '#E9C15F') => `<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M16 6 H44 V22 Q44 38 30 40 Q16 38 16 22 Z" fill="${c}" stroke="${INK}" stroke-width="1.4"/><path d="M16 12 Q4 12 6 22 Q8 30 18 30 M44 12 Q56 12 54 22 Q52 30 42 30" fill="none" stroke="${INK}" stroke-width="1.4"/><path d="M26 40 H34 V52 H26 Z" fill="${c}" stroke="${INK}" stroke-width="1.2"/><rect x="16" y="52" width="28" height="10" rx="2" fill="#8A6E4B" stroke="${INK}" stroke-width="1.2"/><path d="M24 16 L30 10 L36 16 L30 30 Z" fill="#FBF7EE" opacity=".6"/></svg>`;
-  const jar = (n, label) => `<svg viewBox="0 0 70 100" aria-hidden="true"><path d="M12 22 H58 V86 Q58 94 50 94 H20 Q12 94 12 86 Z" fill="#DDEEEA" fill-opacity=".7" stroke="${INK}" stroke-width="1.4"/><rect x="16" y="14" width="38" height="10" rx="2" fill="#C9AE86" stroke="${INK}" stroke-width="1.2"/>
+  // 投票罐：罐子上寫大大的票數，名字寫在罐子下面（手機上也看得清楚）
+  const jar = (n, label) => `<svg viewBox="0 0 70 118" aria-hidden="true"><path d="M12 22 H58 V86 Q58 94 50 94 H20 Q12 94 12 86 Z" fill="#DDEEEA" fill-opacity=".7" stroke="${INK}" stroke-width="1.4"/><rect x="16" y="14" width="38" height="10" rx="2" fill="#C9AE86" stroke="${INK}" stroke-width="1.2"/>
     ${Array.from({ length: n }, (_, i) => `<path transform="translate(${18 + (i % 4) * 9} ${82 - Math.floor(i / 4) * 7})" d="M0 6 Q5 -2 10 6 Z" fill="${['#F0B9A3', '#E9C15F', '#FBF7EE'][i % 3]}" stroke="${INK}" stroke-width=".7"/>`).join('')}
-    <text x="35" y="60" text-anchor="middle" font-family="Huninn,sans-serif" font-size="12" fill="${INK}">${label}</text></svg>`;
+    <text x="35" y="56" text-anchor="middle" font-family="Huninn,sans-serif" font-size="24" font-weight="700" fill="${INK}">${n}</text>
+    <text x="35" y="112" text-anchor="middle" font-family="Huninn,sans-serif" font-size="${label.length > 3 ? 12 : 15}" fill="${INK}">${label}</text></svg>`;
 
   /* ---------- 畫畫說說：小畫框裡的東西 ---------- */
   const BITS = {

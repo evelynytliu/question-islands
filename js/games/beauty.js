@@ -88,6 +88,7 @@
     const upgrade = () => {
       phase = 'up'; jars(false);
       b.querySelector('.beauty-lb-table').classList.add('beauty-upping');   // 罐子收起來，只留下這張卡
+      K.$('bl-log').style.display = 'none';   // 分卡的「尺／心」記號也收起來，畫面只剩現在要選的「因為」
       const u = x.up;
       K.$('bl-deck').innerHTML = `<div class="beauty-lb-card wide in"><span class="beauty-lb-art">${A.beautyThing(u.a)}</span><p>${K.esc(u.t)}，<span class="beauty-because" id="bl-bc">因為……</span></p>${sb(K, u.t + '，因為', true)}</div>`;
       K.$('bl-row').innerHTML = `<div class="beauty-ups">${u.opts.map((o, k) => `<div class="gcell row"><button type="button" class="opt beauty-up" data-u="${k}"><span><b>因為${K.esc(o)}</b></span></button>${sb(K, '因為' + o)}</div>`).join('')}${u.own ? `<div class="gcell row"><button type="button" class="opt other beauty-up" data-u="own"><span><b>${K.esc(u.own)}</b></span></button>${sb(K, u.own)}</div>` : ''}</div>`;
@@ -147,7 +148,8 @@
     K.hostSay(x.intro, hw);
     const paint = (t) => { K.$('bp-frame').innerHTML = A.beautyFrame(bg ? bg.c : '#FBF7EE', items, t || ''); };
     const tools = h => { K.$('bp-tools').innerHTML = h; };
-    const ask = t => `<p class="beauty-ask">${K.esc(t)}</p>`;
+    // 每一步的問題只放在墨墨的對話框（最上面），畫框下面不再重複一次
+    const ask = () => '';
     const demo = () => {
       const d = x.demo;
       K.$('bp-frame').innerHTML = A.beautyFrame(d.bg, d.items, d.title);
@@ -190,7 +192,7 @@
     const finish = () => {
       step = 'done'; paint(title); K.fx('sparkle');
       const f = K.$('bp-frame'); f.classList.remove('beauty-hang'); void f.offsetWidth; f.classList.add('beauty-hang');
-      tools(`<p class="beauty-said hand">「${K.esc(why)}」</p><div class="row center"><button type="button" class="btn coral big" id="fin">${K.esc(x.fin || '掛到牆上 →')}</button></div>`);
+      tools(`<p class="beauty-said hand">你說：「${K.esc(why)}」</p><div class="row center"><button type="button" class="btn coral big" id="fin">${K.esc(x.fin || '掛到牆上 →')}</button></div>`);
       K.hostSay(x.allDone, hw);
     };
     const writeOwn = () => {

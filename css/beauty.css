@@ -98,6 +98,12 @@
   .g-beauty-paint .beauty-ask,.g-beauty-paint .beauty-tip{font-size:19px;text-align:center}
   .g-beauty-paint .beauty-said{font-size:21px}
   .g-beauty-paint .beauty-bits{grid-template-columns:repeat(3,1fr)}
+  /* 10–13 歲有 8 樣：手機上排成 4 欄，「就這樣 ✓」才不會被擠到畫面外面 */
+  .g-beauty-paint .beauty-bits:has(>.gcell:nth-child(7)){grid-template-columns:repeat(4,1fr);gap:6px}
+  .g-beauty-paint .beauty-bits:has(>.gcell:nth-child(7)) .beauty-bit{padding:6px 2px}
+  .g-beauty-paint .beauty-bits:has(>.gcell:nth-child(7)) .beauty-bit .a{width:36px}
+  .g-beauty-paint .beauty-bits:has(>.gcell:nth-child(7)) .beauty-bit b{font-size:14px}
+  .g-beauty-paint .beauty-bits:has(>.gcell:nth-child(7)) .say-btn{width:38px;height:38px}
   .g-beauty-paint .beauty-swatch i{width:44px;height:32px}
   .g-beauty-paint .beauty-swatch b{font-size:16px}
 }

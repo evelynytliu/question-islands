@@ -70,10 +70,11 @@ window.ISLANDS.beauty = {
     other: { who: OC, ask: '如果明天你心情很不好，再來看一次，你還會這樣選嗎？', more: '美會不會跟著心情改變？', ans: ['會，我還是這樣選', '可能會換一個', '要看那天的心情'] }
   },
   stances: [
+    // 同一題從頭到尾同一種說法：「還是它」「想換一個」
     { v: 'stay', l: '還是它，因為我的想法沒有變', icon: em('👍') },
+    { v: 'stay', l: '還是它，因為評審說的是不一樣的情況', icon: em('👍'), old: true },
     { v: 'change', l: '想換一個，因為我想到新的地方', icon: em('🔄') },
-    { v: 'stay', l: '我還是這樣想，因為評審說的是不一樣的情況', old: true },
-    { v: 'change', l: '我想改一下，因為我本來就沒有很確定', old: true }
+    { v: 'change', l: '想換一個，因為我本來就沒有很確定', icon: em('🔄'), old: true }
   ],
 
   // 第二關：閉上眼睛的聲音
@@ -86,7 +87,7 @@ window.ISLANDS.beauty = {
     { v: 'yes', l: '可以，因為摸了心裡會說「哇」', icon: em('✋') },
     { v: 'no', l: '不行，因為美要用眼睛看', icon: em('👀') },
     { v: 'idk', l: '我不知道，因為我沒這樣想過', icon: em('🤔') },
-    { v: 'diff', l: '可以，可是它跟「好看」不太一樣', old: true }
+    { v: 'diff', l: '可以，可是它跟「好看」不太一樣', icon: em('💭'), old: true }
   ],
   // 第二關：算不算美？
   beautiful: {
@@ -144,9 +145,9 @@ window.ISLANDS.beauty = {
       after: '加上「因為」，別人也能看見你看見的。'
     },
     ask: [
-      { v: 'none', l: '不會錯，因為每個人感覺不一樣', icon: em('🙆') },
+      { v: 'none', l: '不會錯，因為每個人感覺不一樣', icon: em('🙂') },
       { v: 'some', l: '有時候會錯，因為有些東西大家都覺得美', icon: em('🤔') },
-      { v: 'reason', l: '感覺沒有對錯，可是理由可以比一比', old: true }
+      { v: 'reason', l: '不會錯，可是理由可以比一比', icon: em('⚖️'), old: true }
     ]
   },
 
@@ -168,11 +169,11 @@ window.ISLANDS.beauty = {
     own: '我自己說……',
     titleAsk: '最後，幫你的畫取一個名字。',
     titles: ['我最喜歡的一刻', '安靜的地方', '沒人注意的美'],
-    allDone: '掛好了！每個人的畫框都不一樣，所以這面牆才好看。',
+    allDone: '畫好了！每個人的畫框都不一樣。按「掛到牆上」，把它掛上去吧！',
     ask: [
       { v: 'still', l: '不會，因為我還是覺得它很美', icon: em('🖼️') },
       { v: 'sad', l: '會有一點，因為我會難過', icon: em('😢') },
-      { v: 'ask', l: '不一定，因為我想先問他為什麼', old: true }
+      { v: 'ask', l: '不一定，因為我想先問他為什麼', icon: em('💬'), old: true }
     ]
   },
 
@@ -238,7 +239,7 @@ window.ISLANDS.beauty = {
   shoes: [
     { v: 'sad', l: '有一點難過，因為我畫得很用心', icon: em('😢') },
     { v: 'ok', l: '還好，因為每個人喜歡的不一樣', icon: em('🙂') },
-    { v: 'tell', l: '想告訴他，我為什麼要畫灰色', old: true }
+    { v: 'tell', l: '想告訴他，我為什麼要畫灰色', icon: em('💬'), old: true }
   ],
   kinds: [
     { v: 'ok', l: '沒關係，你喜歡亮亮的東西也沒有錯', say: '……真的嗎？那我可以繼續喜歡我的彈珠。' },
@@ -249,11 +250,11 @@ window.ISLANDS.beauty = {
   // 第四關：四拍討論
   fourbeat: {
     kuai1: '我知道了！美是每個人自己覺得的。所以，根本不用再聊了嘛！',
-    guessAsk: '猜猜看，快快為什麼這樣說？',
+    guessAsk: '快快說「不用再聊了」。猜猜看，他為什麼這樣說？',
     guesses: ['因為他不想再吵架了', '因為他怕又說錯話', { t: '因為他發現大家喜歡的真的不一樣', old: true }],
     kuai2: '……都有一點啦。吵架好累。',
     man1: '每個人……覺得的……不一樣。……可是……說出為什麼……別人就……看得到……你看到的。',
-    agreeAsk: '你同意誰說的？可以兩個都點。',
+    agreeAsk: '你同意誰說的？同意的都可以點。',
     agrees: [
       { who: '快快', t: '每個人覺得美的不一樣' },
       { who: '慢慢', t: '說出為什麼，別人就能看見你看見的' },
@@ -537,7 +538,7 @@ window.ISLANDS.beauty = {
         const ru = B.rules.find(o => o.id === rule.v);
         await g.say(ru ? ru.who : OC, ru ? ru.counter : B.otherCounter);
         g.emote('kid', '?');
-        const rs = await g.choose({ key: 'ruleStance', prompt: `你剛剛說「${rule.l}」。現在呢？`, opts: B.ruleStance });
+        const rs = await g.choose({ key: 'ruleStance', prompt: `你剛剛說「${rule.l}」。你想改一改嗎？`, opts: B.ruleStance });
         let ruleText = rule.l;
         if (rs.v === 'edit' && g.young) {
           // 7–9 歲不用非打字不可：點一句就好，想自己說再打字
@@ -569,7 +570,7 @@ window.ISLANDS.beauty = {
         await g.say('man', '我們……先找找看……快快的話裡……說得通的地方。');
         await g.say(OC, '「先找道理」的意思是：先找出別人的話裡，說得通的那一部分，再說同不同意。');
         const S = x.steel;
-        const fd = await g.choose({ prompt: '你覺得，快快的話裡，哪一部分說得通？', opts: ag(g, S.find) });
+        const fd = await g.choose({ prompt: '快快說「美是每個人自己覺得的，所以我說什麼都對」。你覺得，哪一部分說得通？', opts: ag(g, S.find) });
         g.hop('kuai');
         await g.say('kuai', '對吧對吧！你有聽懂我！');
         const ag2 = await g.choose({ prompt: '那「我說什麼都對」，你同意嗎？', opts: ag(g, S.agree) });
@@ -613,7 +614,7 @@ window.ISLANDS.beauty = {
           g.scene('beauty-fair', 1);
           g.enter('kid', { x: 80, from: 'left' });
           await g.narr('大家排隊投票。喜歡哪一件，就把小貝殼放進它的罐子。');
-          [[12, '彈珠'], [5, '歌'], [3, '葉子'], [1, '灰灰的畫']].forEach(([n, l], i) => g.prop('jar' + i, g.A.beautyJar(n, l), { x: 232 + i * 76, y: 150, w: 60, cls: 'pop' }));
+          [[12, '彈珠'], [5, '歌'], [3, '葉子'], [1, '灰灰的畫']].forEach(([n, l], i) => g.prop('jar' + i, g.A.beautyJar(n, l), { x: 206 + i * 82, y: 112, w: 76, cls: 'pop' }));
           await g.narr('彈珠十二票，晚上的歌五票，有洞的葉子三票，灰灰的畫，一票。');
           g.enter('kuai', { x: 170, from: 'left' }); g.hop('kuai');
           await g.say('kuai', '我贏了！最多人喜歡的，就是最美的！');
@@ -696,7 +697,7 @@ window.ISLANDS.beauty = {
         await g.say('man', b.man1);
         const agr = await g.choose({
           multi: true, prompt: b.agreeAsk,
-          opts: ag(g, b.agrees).map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: '兩個我都不同意', only: true }]),
+          opts: ag(g, b.agrees).map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: '我都不同意', only: true }]),
           other: g.young ? null : { l: '我同意的是別的……' }
         });
         if (agr.v.includes('none')) {
