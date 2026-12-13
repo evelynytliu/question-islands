@@ -190,6 +190,12 @@ const SND = (() => {
 const fx = n => SND.fx(n);
 document.addEventListener('pointerdown', () => SND.init(), { capture: true });
 document.addEventListener('keydown', () => SND.init(), { capture: true });
+// 手機切到別的 App 再回來：iOS 的朗讀常常卡在「說話中」，之後的句子都排不進去；回來時把它清掉，聲音也重新接上
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  stopSpeech();
+  SND.init();
+});
 
 /* ---------- 朗讀：有錄好的語音就播錄音（js/voice-<島>.js 的 VOICE_CLIPS），沒有才用瀏覽器語音 ---------- */
 const hasTTS = 'speechSynthesis' in window;
