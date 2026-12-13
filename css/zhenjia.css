@@ -152,3 +152,6 @@
 /* 滑一滑分完以後只剩「完成 →」一顆，照一般大按鈕的樣子放中間，不要撐滿整列 */
 .sw-btns #fin{flex:none;padding:0 28px}
 @media (max-width:640px){ .sw-btns #fin{flex:none;font-size:18px;padding:0 28px} }
+
+/* 是誰看到的？蓋章：蓋了章不念話（quips 給空字串），空的對話泡泡就先藏起來，不要留一個空框 */
+.g-stamp .bhost:has(#bh:empty){visibility:hidden}

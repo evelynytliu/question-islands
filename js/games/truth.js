@@ -68,7 +68,9 @@
         const bin = b.querySelector(`.sw-bin[data-side=${side}]`); bin.classList.remove('gulp'); void bin.offsetWidth; bin.classList.add('gulp');
         const lg = K.$('swd' + n); lg.classList.add('on', side === 'L' ? 'fact' : 'op'); lg.textContent = side === 'L' ? '查' : '想';
         log.push({ phase, t: c.t, side: sides[side].l, tries });
-        K.hostSay(tries > 1 && c.after ? c.after : pick(x.oks || ['對。', '放好了。', '嗯哼。', '好眼力。'], n), hw);
+        // oks 給空陣列＝分對了不念話（卡片飛進籃子就看得到），泡泡裡留著原本的話
+        const ok = tries > 1 && c.after ? c.after : (x.oks && !x.oks.length ? '' : pick(x.oks || ['對。', '放好了。', '嗯哼。', '好眼力。'], n));
+        if (ok) K.hostSay(ok, hw);
         setTimeout(() => {
           busy = false; n++;
           if (n < deck.length) { show(); return; }
@@ -82,7 +84,7 @@
           }
           K.$('swdeck').innerHTML = '<p class="sw-done">全部分好了！</p>';
           K.$('swbtns').innerHTML = '<button type="button" class="btn coral big" id="fin">完成 →</button>';
-          K.hostSay(x.allDone || '全部分好了！', hw);
+          if (x.allDone !== '') K.hostSay(x.allDone || '全部分好了！', hw);
         }, K.reduce ? 60 : 420);
       } else {
         K.fx('wrong');
@@ -144,6 +146,7 @@
       <div class="row center" id="srow"></div>
       <div class="log">${x.cases.map((_, i) => `<span class="lg" id="sl${i}">${i + 1}</span>`).join('')}</div>`, 'g-detect g-sleuth');
     const talk = (t, who = hw) => {
+      if (!t) return; // 沒有台詞的那一步：只蓋章、不說話，泡泡留著上一句
       const pt = b.querySelector('.bhost .pt');
       if (pt && !pt.classList.contains('pt-' + who)) pt.outerHTML = K.portrait(who);
       const p = K.$('bh'); if (p) { p.textContent = t; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
