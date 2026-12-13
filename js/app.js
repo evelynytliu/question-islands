@@ -513,7 +513,7 @@ function storyIntro() {
 
 /* ---------- 設定 ---------- */
 // 6 歲以下、還不太識字的孩子：選小小思考家，請大人陪著玩（陪玩方法在大人專區）
-const LITTLE_NOTE = '<p class="little-note">👪 6 歲以下、還不太識字：選「小小思考家」，請大人坐在旁邊一起玩。<a href="#adults" data-close>陪玩方法</a></p>';
+const LITTLE_NOTE = '<p class="little-note">👪 6 歲以下、還不太識字：選「小小思考家」，請大人坐在旁邊一起玩。<a href="#adults/little" data-close>陪玩方法</a></p>';
 let resetArmed = false;
 function settings() {
   const tog = (k, label, note = '') => `<label class="tg"><input type="checkbox" data-opt="${k}" ${S[k] ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span>${label}${note ? `<small>${note}</small>` : ''}</span></label>`;
@@ -1597,25 +1597,41 @@ function diary(tab, over = false) {
 }
 
 /* ---------- 大人專區 ---------- */
-function adults() {
-  const isles = openIsles().map(z => I[z.id]);
-  const guide = x => `<section class="guide"><h2>${esc(x.name)}陪聊指南</h2>
+// 上面有目錄（按了直接跳過去）；各島陪聊指南照海域分組、預設收起來，點島名才展開。
+// 網址 #adults/<段落 id> 會直接跳到那一段，例如 #adults/little、#adults/a-set、#adults/g-why（島的指南會順便展開）
+function adults(sec) {
+  const seas = SEAS.map(s => ({ name: s.name, isles: s.isles.filter(z => z.st === 'open' && I[z.id]) })).filter(s => s.isles.length);
+  const building = SEAS.some(s => s.isles.some(z => z.st === 'build'));
+  const errs = errLog();
+  const guide = z => { const x = I[z.id]; return `<details class="guide" id="g-${z.id}"><summary><span class="gno">${esc(z.no)}</span><span class="gnm"><b>${esc(x.name)}</b><small>「${esc(x.bigQuestion)}」</small></span></summary>
+    <div class="gbody">
     <p>這座島的問題是「${esc(x.bigQuestion)}」。${esc(x.guide.story)}</p>
-    <h3>可以接著問的問題</h3>
+    <h4>可以接著問的問題</h4>
     <ol>${x.takeHome.qs.concat(x.guide.moreQs || []).map(q => `<li>${esc(q)}</li>`).join('')}</ol>
-    <h3>概念小抄</h3>
-    ${x.guide.concepts.map(([k, t]) => `<p><b>${esc(k)}</b>：${esc(t)}</p>`).join('')}</section>`;
+    <h4>概念小抄</h4>
+    ${x.guide.concepts.map(([k, t]) => `<p><b>${esc(k)}</b>：${esc(t)}</p>`).join('')}</div></details>`; };
+  const toc = [['a-how', '怎麼陪孩子玩'], errs.length && ['a-err', '問題紀錄'], ['little', '6 歲以下：大人陪玩'], ['a-set', '給大人的設定・試玩模式'], ['a-guides', '各島陪聊指南'], CLOUD.configured && ['a-rec', '孩子的遊玩紀錄']].filter(Boolean);
+  const jumpA = (id, html, cls = '') => `<a href="#adults/${id}" data-jump="${id}"${cls ? ` class="${cls}"` : ''}>${html}</a>`;
   app.innerHTML = `<main class="page adult">
     <header class="hud"><a class="hb" href="#map" aria-label="回群島地圖">${ICON.back}</a><div class="title"><b>大人專區</b></div><div class="hud-r"></div></header>
     <div class="notebook">
+    <nav class="atoc" id="atoc" aria-label="大人專區目錄">
+      <h2>目錄</h2>
+      <ol class="atoc-main">${toc.map(([id, t]) => `<li>${jumpA(id, t)}</li>`).join('')}</ol>
+      <p class="atoc-sub">各島陪聊指南：點島名直接看</p>
+      ${seas.map(s => `<div class="atoc-sea"><small>${esc(s.name)}</small><div class="atoc-isles">${s.isles.map(z => jumpA('g-' + z.id, esc(I[z.id].name), 'chip')).join('')}</div></div>`).join('')}
+    </nav>
+    <section class="asec" id="a-how">
     <h2>怎麼陪孩子玩</h2>
     <p>每座島分成四關主線（每關 3–5 分鐘）和幾個小遊戲。貼紙獎勵的是思考的方法（說出理由、守住或改變想法、換位子想、先聽懂別人），不是「選對答案」。</p>
     <h3>陪聊的三個原則</h3>
     <ul><li>多問「你怎麼知道？」「有沒有例外？」「如果換成……呢？」，少給答案。</li><li>不評對錯，只在意孩子有沒有說出理由。孩子改變想法時，問「是什麼讓你改的？」。</li><li>可以分享自己沒做到的經驗。大人說「我也不知道」，孩子會更敢想。</li></ul>
-    ${errLog().length ? `<h2>問題紀錄</h2><p class="small">遊戲卡住或出錯時，會記在這台裝置上。遇到問題時，可以把這一段截圖傳給開發的人。</p>
-      <div class="errlog">${errLog().slice(0, 8).map(e => `<p><b>${esc(e.t)}</b> · ${esc(e.at)} · v${esc(e.v)}<br>${esc(e.m)}${e.w ? ' · ' + esc(e.w) : ''}${e.step ? `<br>停在：${esc(e.step)}` : ''}</p>`).join('')}</div>
-      <button type="button" class="btn ghost" id="errclr">清除紀錄</button>` : ''}
-    <h2 id="little">6 歲以下：大人陪玩</h2>
+    </section>
+    ${errs.length ? `<section class="asec" id="a-err"><h2>問題紀錄</h2><p class="small">遊戲卡住或出錯時，會記在這台裝置上。遇到問題時，可以把這一段截圖傳給開發的人。</p>
+      <div class="errlog">${errs.slice(0, 8).map(e => `<p><b>${esc(e.t)}</b> · ${esc(e.at)} · v${esc(e.v)}<br>${esc(e.m)}${e.w ? ' · ' + esc(e.w) : ''}${e.step ? `<br>停在：${esc(e.step)}` : ''}</p>`).join('')}</div>
+      <button type="button" class="btn ghost" id="errclr">清除紀錄</button></section>` : ''}
+    <section class="asec" id="little">
+    <h2>6 歲以下：大人陪玩</h2>
     <p>遊戲是為 7–13 歲設計的。6 歲以下、還不太識字的孩子也可以玩，但請大人坐在旁邊一起玩，選「小小思考家」。</p>
     <ul>
       <li><b>一次一關就好。</b>一關大約 3–5 分鐘，玩完就停，進度會自動存起來。不用一次玩完整座島。</li>
@@ -1625,18 +1641,56 @@ function adults() {
       <li><b>停下來聊比玩完重要。</b>孩子對哪一題有反應，就停在那裡多聊一下，例如問「為什麼？」「如果是你呢？」。</li>
       <li><b>挑戰關和小遊戲可以先跳過。</b>主線走完就能點亮燈塔。</li>
     </ul>
+    </section>
+    <section class="asec" id="a-set">
     <h2>給大人的設定</h2>
+    <h3>全部關卡打開</h3>
     <div class="unlock-box" id="unlockbox">${unlockHTML()}</div>
-    ${isles.map(guide).join('')}
+    <h3>試玩模式</h3>
+    <div class="unlock-box" id="previewbox">${previewHTML()}</div>
+    </section>
+    <section class="asec" id="a-guides">
+    <h2>各島陪聊指南</h2>
+    <p class="small">點島名展開，再點一次收起來。${building && !PREVIEW ? `還在建造中的島，打開${jumpA('a-set', '試玩模式')}就看得到它們的指南。` : ''}</p>
+    ${seas.map(s => `<div class="gsea"><h3>${esc(s.name)}</h3>${s.isles.map(guide).join('')}</div>`).join('')}
     <p class="small">之後每座島都會有可以下載的討論卡和更完整的概念說明。</p>
     <p class="small">關於聲音：故事角色的聲音由 AI 語音（VoAI 絕好聲創）生成；還沒有錄好的句子，會用你的裝置內建的語音朗讀。</p>
-    ${CLOUD.configured ? `<h2>孩子的遊玩紀錄</h2><div id="cloudrec">${cloudRecHTML()}</div>` : ''}
+    </section>
+    ${CLOUD.configured ? `<section class="asec" id="a-rec"><h2>孩子的遊玩紀錄</h2><div id="cloudrec">${cloudRecHTML()}</div></section>` : ''}
+    ${jumpA('atoc', '↑ 目錄', 'totop')}
     </div></main>`;
-  bindUnlock();
+  bindUnlock(); bindPreview();
+  const nb = app.querySelector('.adult .notebook');
+  nb.addEventListener('click', e => {
+    const a = e.target.closest('[data-jump]'); if (!a) return;
+    e.preventDefault(); fx('tap'); adultJump(a.dataset.jump, !reduce);
+    try { history.replaceState(null, '', a.dataset.jump === 'atoc' ? '#adults' : '#adults/' + a.dataset.jump); } catch (er) { /* */ }
+  });
   const ec = $('errclr'); if (ec) ec.addEventListener('click', () => { localStorage.removeItem(ELOG); fx('tap'); adults(); });
   if (CLOUD.user) loadPlays();
+  // 目錄還看得到的時候，右下角的「↑ 目錄」先藏起來
+  const tt = app.querySelector('.totop');
+  if (tt && window.IntersectionObserver) { tt.classList.add('hide'); new IntersectionObserver(([en]) => tt.classList.toggle('hide', en.isIntersecting)).observe($('atoc')); }
+  if (sec) setTimeout(() => adultJump(sec, false), 0);   // route() 之後會捲回最上面，所以等一下再跳
 }
-// 「全部關卡打開」只給大人：要按住 2 秒才會打開（兒童 app 常見的家長確認），關回去點一下就好
+function adultJump(id, smooth) {
+  const el = $(id); if (!el) return;
+  if (el.tagName === 'DETAILS') el.open = true;
+  el.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+}
+// 按住 2 秒才生效（兒童 app 常見的家長確認），避免孩子誤觸
+function holdBind(box, id, done) {
+  let timer = null;
+  const stop = () => { clearTimeout(timer); timer = null; const b = $(id); if (b) b.classList.remove('holding'); };
+  box.addEventListener('pointerdown', e => {
+    const b = e.target.closest('#' + id); if (!b) return;
+    e.preventDefault(); b.classList.add('holding');
+    timer = setTimeout(() => { stop(); fx('tap'); done(); }, 2000);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => box.addEventListener(ev, stop));
+  box.addEventListener('contextmenu', e => { if (e.target.closest('#' + id)) e.preventDefault(); });
+}
+// 「全部關卡打開」只給大人：要按住 2 秒才會打開，關回去點一下就好
 function unlockHTML() {
   const n = esc(kidName(curKid()));
   return S.unlockAll
@@ -1646,16 +1700,24 @@ function unlockHTML() {
 }
 function bindUnlock() {
   const box = $('unlockbox'); if (!box) return;
-  let timer = null;
-  const stop = () => { clearTimeout(timer); timer = null; const b = $('unlockon'); if (b) b.classList.remove('holding'); };
   box.onclick = e => { if (e.target.closest('#unlockoff')) { fx('tap'); S.unlockAll = false; save(); box.innerHTML = unlockHTML(); toast('改回照順序玩了。'); } };
-  box.onpointerdown = e => {
-    const b = e.target.closest('#unlockon'); if (!b) return;
-    e.preventDefault(); b.classList.add('holding');
-    timer = setTimeout(() => { stop(); fx('tap'); S.unlockAll = true; save(); box.innerHTML = unlockHTML(); toast('全部關卡打開了。'); }, 2000);
-  };
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => box.addEventListener(ev, stop));
-  box.oncontextmenu = e => { if (e.target.closest('#unlockon')) e.preventDefault(); };
+  holdBind(box, 'unlockon', () => { S.unlockAll = true; save(); box.innerHTML = unlockHTML(); toast('全部關卡打開了。'); });
+}
+// 試玩模式＝網址加 ?preview=all：還在建造中（還沒錄好聲音）的島也打開，給大人先玩。進去要按住 2 秒，回孩子模式點一下就好
+function previewHTML() {
+  const n = SEAS.reduce((c, s) => c + s.isles.filter(z => z.st === 'build').length, 0);
+  if (PREVIEW) return `<p>現在是<b>試玩模式</b>：${PREVIEW === 'all' ? '還在建造中的島也都打開了' : `${esc((I[PREVIEW] || {}).name || PREVIEW)}也打開了`}，還沒錄好的句子會用裝置內建的語音唸。玩完記得回到孩子模式。</p>
+      <button type="button" class="btn ghost" id="previewoff">回到孩子模式</button>`;
+  if (DEV) return '<p class="small">這裡是本機或嵌入的試玩預覽，所有島本來就都打開了，不用另外開試玩模式。</p>';
+  if (!n) return '<p class="small">所有島都已經開放，不需要試玩模式。</p>';
+  return `<p>還沒錄好聲音的島（現在有 ${n} 座），孩子看到的是「建造中」；試玩模式會把它們打開讓大人先玩，關掉重開或從原本的網址打開，就回到孩子模式。</p>
+      <button type="button" class="btn hold" id="previewon"><span class="fill" aria-hidden="true"></span><span class="lbl">按住 2 秒：試玩還在建造中的島</span></button>`;
+}
+function bindPreview() {
+  const box = $('previewbox'); if (!box) return;
+  const reopen = on => { const u = new URL(location.href); if (on) u.searchParams.set('preview', 'all'); else u.searchParams.delete('preview'); u.hash = 'map'; location.href = u.href; };
+  box.onclick = e => { if (e.target.closest('#previewoff')) { fx('tap'); reopen(false); } };
+  holdBind(box, 'previewon', () => { toast('打開試玩模式……'); reopen(true); });
 }
 function cloudRecHTML() {
   if (CLOUD.user) return '<p class="small">讀取中……</p>';
@@ -1725,7 +1787,7 @@ function route() {
   else if (parts[0] === 'isle' && I[parts[1]]) isleMap(parts[1]);
   else if (I[parts[0]]) { location.replace('#isle/' + parts[0]); return; }
   else if (parts[0] === 'diary') diary(parts[1]);
-  else if (h === 'adults') adults();
+  else if (parts[0] === 'adults' || h === 'little') adults(h === 'little' ? 'little' : parts[1]);
   else lobby();
   window.scrollTo(0, 0);
 }
