@@ -117,8 +117,8 @@
         K.fx('ok'); lock(true); s.classList.add('on');
         tok('me', i);
         log.push({ t: x.items[n].t, pick: stops[i] });
-        talk(`你站在「${stops[i]}」。`, hw);
-        setTimeout(() => { if (!R.dead) others(); }, K.reduce ? 100 : 1200);
+        // 自己的頭像已經站到線上，不用再念「你站在……」，直接看快快站哪
+        setTimeout(() => { if (!R.dead) others(); }, K.reduce ? 100 : 900);
       };
     });
   };
@@ -129,7 +129,7 @@
   G['school-practice'] = (R, x, g, K) => {
     const hw = x.host || 'kuai';
     const log = [];
-    let n = -1, stage = 0, tries = 0, zone = x.zone || .2, ready = false, raf = 0, pos = 0, t0 = 0;
+    let n = -1, stage = 0, tries = 0, zone = x.zone || .2, ready = false, raf = 0, pos = 0, t0 = 0, grew = false;
     const b = K.board(R, `${K.host(hw, x.intro)}
       <div class="school-pcard" id="spcard"></div>
       <div class="school-meter" id="spmeter" aria-hidden="true"><span class="zone" id="spzone"><b>這裡</b></span><span class="needle" id="spneedle"></span></div>
@@ -175,7 +175,9 @@
         K.fx('wrong');
         zone = Math.min(.9, zone + .12); zoneAt();
         const miss = sk.miss[(tries - 1) % sk.miss.length];
-        const line = auto ? miss : `${miss}${x.grow || '沒關係，中間的格子變大了一點。'}`;
+        // 「格子變大了」只在孩子第一次沒中的時候說，之後只念沒中的樣子
+        const line = auto || grew ? miss : `${miss}${x.grow || '沒關係，中間的格子變大了一點。'}`;
+        if (!auto) grew = true;
         talk(line, hw);
         const c = K.$('spcard'); c.classList.remove('oops'); void c.offsetWidth; c.classList.add('oops');
       }
