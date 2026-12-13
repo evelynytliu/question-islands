@@ -34,19 +34,22 @@
     const log = [];
     let n = 0, wrong = 0, busy = false;
     const b = K.board(R, `${K.host(hw, x.intro)}
-      <div class="mr-ladder"><div id="mrg">${glass(3)}</div>
-        <div class="mr-talk"><span class="mr-pt">${K.portrait(who)}</span><div class="mr-say"><b>${K.esc(K.name(who))}</b><p id="mrsay"></p><p class="mr-you" id="mryou" hidden></p></div></div></div>
+      <div class="mr-ladder">
+        <div class="mr-talk"><span class="mr-pt">${K.portrait(who)}</span><div class="mr-say"><b>${K.esc(K.name(who))}</b><p class="mr-you" id="mryou" hidden></p><p id="mrsay"></p></div></div></div>
       <p class="mr-tip" id="mrtip"></p>
       <div class="mr-cards" id="mrcards" role="group" aria-label="問題卡"></div>
       <div class="row center" id="mrrow"></div>
-      <div class="log" id="mrlog">${x.rounds.map((_, i) => `<span class="lg" id="mrl${i}">${i + 1}</span>`).join('')}</div>`, 'g-mirror g-mladder');
+      <div class="log mr-log" id="mrlog"><span class="mr-logglass" id="mrg">${glass(3)}</span>${x.rounds.map((_, i) => `<span class="lg" id="mrl${i}">${i + 1}</span>`).join('')}</div>`, 'g-mirror g-mladder');
+    // 老鏡子的話不要留著：換到下一輪、或孩子已經選對了，對話框就換成現在這一步的話
+    const bh = t => { const p = K.$('bh'); if (p && t) p.textContent = t; };
     K.hostSay(x.intro, hw);
     const show = () => {
       const r = x.rounds[n];
       wrong = 0; busy = false;
       K.$('mryou').hidden = true; K.$('mrrow').innerHTML = '';
       K.$('mrsay').textContent = r.say; K.$('mrsay').classList.remove('pop'); void K.$('mrsay').offsetWidth; K.$('mrsay').classList.add('pop');
-      K.$('mrtip').textContent = n === 0 ? x.tip : (x.tipNext || '再問一個問題。');
+      K.$('mrtip').textContent = n === 0 ? x.tip : (x.tipNext || x.tip);
+      if (n > 0) bh(x.askNext);
       K.$('mrcards').innerHTML = shuffle(r.cards).map(c => `<button type="button" class="mr-card" data-k="${c.k}"><span class="q">？</span><span>${K.esc(c.q)}</span>${sb(K, c.q, 1)}</button>`).join('');
       setTimeout(() => { if (G_alive()) K.speak(r.say, who); }, 200);
     };
@@ -66,6 +69,7 @@
           busy = true; K.fx('ok');
           b.querySelectorAll('.mr-card').forEach(z => z.classList.toggle('fade', z !== c));
           c.classList.add('chosen');
+          bh(x.okAsk);
           log.push({ say: r.say, q: card.q, k: card.k, a: card.a, wrong });
           const you = K.$('mryou'); you.hidden = false; you.textContent = `你問：「${card.q}」`;
           setTimeout(() => {
@@ -77,6 +81,7 @@
             K.$('mrcards').innerHTML = '';
             K.$('mrtip').textContent = '';
             const last = n === x.rounds.length - 1;
+            if (last) bh(x.end);
             K.$('mrrow').innerHTML = `<button type="button" class="btn coral big" id="${last ? 'fin' : 'mrnext'}">${last ? '問完了 →' : '再問下去 →'}</button>`;
           }, K.reduce ? 0 : 520);
           return;
@@ -152,16 +157,19 @@
     const picks = [];
     let n = 0, busy = false;
     const b = K.board(R, `${K.host(hw, x.intro)}
-      <div class="mr-pairs"><div id="mrg">${glass(3)}</div><div class="mr-pair" id="mrpair" aria-live="polite"></div></div>
+      <div class="mr-pairs"><div class="mr-pair" id="mrpair" aria-live="polite"></div></div>
       <div class="mr-small" id="mrsmall"><div class="gcell row"><button type="button" class="btn" data-v="mix">${K.esc(x.mix)}</button>${sb(K, x.mix)}</div><div class="gcell row"><button type="button" class="btn ghost" data-v="idk">${K.esc(x.idk)}</button>${sb(K, x.idk)}</div></div>
-      <div class="log" id="mrlog">${x.pairs.map((_, i) => `<span class="lg" id="mrl${i}">${i + 1}</span>`).join('')}</div>`, 'g-mirror g-mpairs');
+      <div class="log mr-log" id="mrlog"><span class="mr-logglass" id="mrg">${glass(3)}</span>${x.pairs.map((_, i) => `<span class="lg" id="mrl${i}">${i + 1}</span>`).join('')}</div>`, 'g-mirror g-mpairs');
     K.hostSay(x.intro, hw);
     const show = () => {
       const p = x.pairs[n]; busy = false;
-      K.$('mrpair').innerHTML = `<button type="button" class="mr-half a" data-v="a">${emo(p.ea)}<span>${K.esc(p.a)}</span>${sb(K, p.a, 1)}</button><span class="or">還是</span><button type="button" class="mr-half b" data-v="b">${emo(p.eb)}<span>${K.esc(p.b)}</span>${sb(K, p.b, 1)}</button>`;
+      // 問題每一次都是同一句；上一題的回應不要留在畫面上
+      const bh = K.$('bh'); if (n > 0 && bh && x.ask) bh.textContent = x.ask;
+      // 答案一個一列，喇叭在右邊
+      K.$('mrpair').innerHTML = `<div class="gcell row"><button type="button" class="mr-half a" data-v="a">${emo(p.ea)}<span>${K.esc(p.a)}</span></button>${sb(K, p.a)}</div><span class="or">還是</span><div class="gcell row"><button type="button" class="mr-half b" data-v="b">${emo(p.eb)}<span>${K.esc(p.b)}</span></button>${sb(K, p.b)}</div>`;
       setTimeout(() => { if (!R.dead) K.speak(`${p.a}，還是${p.b}？`, 'narr'); }, 200);
     };
-    const line = (p, v) => v === 'a' ? p.a : v === 'b' ? p.b : v === 'mix' ? `有時候${p.a}，有時候${p.b}` : `${p.a}還是${p.b}？還不知道`;
+    const line = (p, v) => v === 'a' ? p.a : v === 'b' ? p.b : v === 'mix' ? `有時候${p.a}，有時候${p.b}` : `${p.a}，還是${p.b}，我還不知道`;
     return K.pend(R, done => {
       show();
       b.onclick = e => {
@@ -172,7 +180,7 @@
           picks.push({ a: p.a, b: p.b, v });
           if (v === 'a' || v === 'b') c.classList.add('chosen');
           K.$('mrg').innerHTML = glass(fogAfter(n, x.pairs.length));
-          const lg = K.$('mrl' + n); lg.classList.add('on', v); lg.textContent = { a: '1', b: '2', mix: '≈', idk: '?' }[v];
+          const lg = K.$('mrl' + n); lg.classList.add('on', v); lg.textContent = '✓'; // 答過了就打勾（不要用 1、2，會跟題號搞混）
           K.hostSay(pick(x.quips[v === 'a' || v === 'b' ? 'pick' : v], n), hw);
           setTimeout(() => {
             if (R.dead || !K.$('mrpair')) return;
@@ -182,9 +190,10 @@
             K.fx('sparkle');
             K.$('mrpair').innerHTML = `<div class="mr-portrait"><span class="tape" aria-hidden="true"></span><b>${K.esc(x.title)}</b><ul>${lines.map(t => `<li>${K.esc(t)}</li>`).join('')}</ul></div>`;
             K.$('mrsmall').innerHTML = '<button type="button" class="btn coral big" id="fin">收下自畫像 →</button>';
+            K.$('mrlog').remove();
             K.hostSay(x.end, hw);
             b.dataset.lines = JSON.stringify(lines);
-          }, K.reduce ? 150 : 900);
+          }, K.reduce ? 150 : 1300);
           return;
         }
         if (e.target.closest('#fin')) { K.fx('tap'); const lines = JSON.parse(b.dataset.lines || '[]'); K.unboard(); done({ picks, lines }); }
@@ -202,8 +211,8 @@
     const ms = shuffle(x.moments);
     const b = K.board(R, `${K.host(hw, x.intro)}
       <div class="mr-match">
-        <div class="mr-col" role="group" aria-label="看法">${x.views.map(v => `<button type="button" class="mr-view" data-v="${v.id}"><span class="mr-pt">${K.portrait(v.who)}</span><span><small>${K.esc(K.name(v.who))}說</small>「${K.esc(v.t)}」</span>${sb(K, K.name(v.who) + '說：' + v.t, 1)}</button>`).join('')}</div>
-        <div class="mr-col" role="group" aria-label="那一刻">${ms.map(m => `<button type="button" class="mr-moment" data-m="${m.id}"><span class="art">${A.mirrorMoments[m.art] || ''}</span><span>${K.esc(m.t)}</span>${sb(K, m.t, 1)}</button>`).join('')}</div>
+        <div class="mr-col" role="group" aria-label="${K.esc(x.headV)}"><p class="mr-h v"><i>1</i>${K.esc(x.headV)}</p>${x.views.map(v => `<button type="button" class="mr-view" data-v="${v.id}"><span class="mr-pt">${K.portrait(v.who)}</span><span><small>${K.esc(K.name(v.who))}說</small>「${K.esc(v.t)}」</span>${sb(K, K.name(v.who) + '說：' + v.t, 1)}</button>`).join('')}</div>
+        <div class="mr-col" role="group" aria-label="${K.esc(x.headM)}"><p class="mr-h m"><i>2</i>${K.esc(x.headM)}</p>${ms.map(m => `<button type="button" class="mr-moment" data-m="${m.id}"><span class="art" aria-hidden="true">${A.mirrorMoments[m.art] || ''}</span><span>${K.esc(m.t)}</span>${sb(K, m.t, 1)}</button>`).join('')}</div>
       </div>
       <div class="row center" id="mrrow"></div>`, 'g-mirror g-mmatch');
     K.hostSay(x.intro, hw);
@@ -211,6 +220,10 @@
     const mark = () => {
       b.querySelectorAll('.mr-view').forEach(z => z.setAttribute('aria-pressed', z.dataset.v === selV));
       b.querySelectorAll('.mr-moment').forEach(z => z.setAttribute('aria-pressed', z.dataset.m === selM));
+      // 下一步要點哪一邊，就把那一邊的標題亮起來
+      b.classList.toggle('want-m', !!selV && !selM); b.classList.toggle('want-v', !!selM && !selV);
+      const ws = selV && !selM ? '.mr-h.m' : selM && !selV ? '.mr-h.v' : '', want = ws && b.querySelector(ws);
+      if (want && want.scrollIntoView) want.scrollIntoView({ block: 'nearest', behavior: K.reduce ? 'auto' : 'smooth' });
     };
     const tryPair = () => {
       if (!selV || !selM) return;
@@ -221,9 +234,11 @@
         [v, m].forEach(z => { z.classList.add('done'); z.style.setProperty('--mc', c); z.disabled = true; z.setAttribute('aria-pressed', 'false'); });
         const view = x.views.find(z => z.id === selV), mo = x.moments.find(z => z.id === selM);
         got.push({ who: K.name(view.who), t: view.t, moment: mo.t });
-        K.hostSay(pick(x.oks, got.length - 1), hw);
-        if (got.length === x.views.length) {
-          setTimeout(() => { if (!R.dead && K.$('mrrow')) { K.$('mrrow').innerHTML = '<button type="button" class="btn coral big" id="fin">都連好了 →</button>'; K.hostSay(x.end, hw); } }, 700);
+        const left = x.views.length - got.length;
+        if (left > 0) K.hostSay(left === 1 && x.okOne ? x.okOne : pick(x.oks, got.length - 1), hw);
+        else {
+          K.hostSay(x.end, hw);
+          setTimeout(() => { if (!R.dead && K.$('mrrow')) { K.$('mrrow').innerHTML = '<button type="button" class="btn coral big" id="fin">都連好了 →</button>'; const f = K.$('fin'); if (f.scrollIntoView) f.scrollIntoView({ block: 'nearest', behavior: K.reduce ? 'auto' : 'smooth' }); } }, 700);
         }
       } else {
         K.fx('wrong');
