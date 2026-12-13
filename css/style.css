@@ -1,3 +1,6 @@
+/* 粉圓（Huninn）的「真」和用「真」組成的字是舊字形「眞」；只有這幾個字改用手機內建的標準字形 */
+@font-face{font-family:'HunFix';src:local('PingFang TC'),local('PingFangTC-Regular'),local('Microsoft JhengHei'),local('Microsoft JhengHei UI'),local('Noto Sans TC'),local('NotoSansTC-Regular');unicode-range:U+771F,U+614E,U+93AE,U+586B,U+985B,U+7E1D,U+55D4,U+778B,U+7A39,U+9D8E}
+svg text[font-family*="Huninn"]{font-family:var(--hun)}
 /* 問號群島 · 遊戲版樣式（紙片拼貼 + 筆記本點綴） */
 :root{
   color-scheme:light;
@@ -5,7 +8,7 @@
   --mustard:#E9C15F; --moss:#7FAE8A; --kraft:#C9AE86; --stamp:#B8533D; --ink:#2F2E38;
   --mist:#E6EFEA; --muted:#5A5448; --line:#DCD1BD;
   --wen:'Iansui','Kaiti TC','DFKai-SB',serif;   /* 芫荽：照台灣教育部標準字形（文楷會把「為」寫成「爲」） */
-  --hun:'Huninn','PingFang TC','Microsoft JhengHei',sans-serif;
+  --hun:'HunFix','Huninn','PingFang TC','Microsoft JhengHei',sans-serif;
   --hand:'Iansui','Huninn',sans-serif;
   --sans:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
   --hud:58px;
