@@ -33,13 +33,15 @@
         <div class="carpenter-uses" id="cpuses"></div>
       </div>
       <div class="carpenter-shelf" id="cpshelf" aria-label="變成寶物的東西"></div>`, 'g-carpenter-reuse');
-    const card = (it, use) => {
+    // 卡片上的新用法寫明是誰想的：示範是「刨刨師傅想到」，孩子點的是「你選了」、自己寫的是「你想到」，看得出不是標準答案
+    const card = (it, use, who) => {
       K.$('cpcard').innerHTML = `<div class="carpenter-art">${A.carpenterItem(it.k)}</div>
         <p class="carpenter-nm">${K.esc(it.name)}</p>${sb(K, it.name, true)}
-        ${use ? `<p class="carpenter-new"><small>新用法</small><b>${K.esc(use)}</b></p>` : ''}`;
+        ${use ? `<p class="carpenter-new"><small>${K.esc({ demo: '刨刨師傅想到', own: '你想到' }[who] || '你選了')}</small><b>${K.esc(use)}</b></p>` : ''}`;
       const c = K.$('cpcard'); c.classList.remove('in', 'done'); void c.offsetWidth; c.classList.add('in');
       if (use) c.classList.add('done');
     };
+    // 架子只放「已經換掉卡片」的東西：同一樣東西不會同時出現在卡片和架子上
     const shelf = () => {
       K.$('cpshelf').innerHTML = log.map(l => `<span class="carpenter-shelfit"><span class="a">${A.carpenterItem(l.k)}</span><small>${K.esc(l.use)}</small></span>`).join('');
     };
@@ -51,16 +53,19 @@
       K.hostSay(d.say[0], hw);
       setTimeout(() => {
         if (R.dead) return;
-        card(d, d.use); K.fx('sparkle');
+        card(d, d.use, 'demo'); K.fx('sparkle');
         K.hostSay(d.say[1], hw);
-        log.push({ k: d.k, name: d.name, use: d.use, demo: true }); shelf();
+        log.push({ k: d.k, name: d.name, use: d.use, demo: true });
         K.$('cpuses').innerHTML = `<div class="row center"><button type="button" class="btn coral big" id="cpgo">${K.esc(x.go || '換我試試 →')}</button></div>`;
       }, K.reduce ? 200 : 2600);
     };
     const next = () => {
       n++;
+      shelf();
       if (n >= x.items.length) {
-        K.$('cpcard').innerHTML = `<p class="carpenter-alldone">${K.esc(x.allDoneCard || '沒用堆，變成寶物堆了！')}</p>`;
+        // 結尾只留刨刨師傅的一句話和架子，不再用卡片重複同一句
+        K.$('cpcard').innerHTML = ''; K.$('cpcard').style.display = 'none';
+        K.$('cpcard').parentNode.classList.add('alldone');
         K.$('cpuses').innerHTML = '<div class="row center"><button type="button" class="btn coral big" id="fin">完成 →</button></div>';
         K.hostSay(x.allDone, hw); K.fx('ok');
         return;
@@ -76,8 +81,8 @@
     };
     const pick = (it, use, own) => {
       busy = true; K.fx('stamp');
-      card(it, use);
-      log.push({ k: it.k, name: it.name, use, own: !!own }); shelf();
+      card(it, use, own ? 'own' : '');
+      log.push({ k: it.k, name: it.name, use, own: !!own });
       K.$('cpuses').innerHTML = '<div class="row center"><button type="button" class="btn coral big" id="cpnext">下一個 →</button></div>';
       K.hostSay((it.say && it.say[use]) || (own ? x.ownSay || '這個用法，我從來沒想過！' : (x.quips || ['好主意。'])[n % (x.quips || ['好主意。']).length]), hw);
     };

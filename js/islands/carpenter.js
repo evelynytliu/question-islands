@@ -103,7 +103,7 @@ window.ISLANDS.carpenter = {
     demoTip: '刨刨師傅先做一次給你看。',
     demo: { k: 'bucket', name: '破了洞的水桶', use: '花盆', say: ['我先做一次。這個水桶破了洞，裝不了水。', '可是拿來種花，剛剛好！多的水，會從洞流出去。'] },
     go: '換我試試 →',
-    turn: '換你了。沒有標準答案，選你最喜歡的。第一個：',
+    turn: '換你了。沒有標準答案。第一個：',
     ask: '你想把它變成什麼？',
     items: [
       { k: 'oar', name: '斷掉的船槳', uses: ['鞦韆的座位', '門口的招牌'], more: ['書架的一層'],
@@ -120,7 +120,6 @@ window.ISLANDS.carpenter = {
     ownSay: '這個用法，我做了四十年木工，從來沒想過！',
     quips: ['好主意。', '真的耶。', '我怎麼沒想到？'],
     allDone: '阿算的「沒用堆」，變成寶物堆了！',
-    allDoneCard: '沒用堆，變成寶物堆了！',
     afterAsk: '你覺得，東西為什麼會「沒用」？',
     after: [
       { v: 'thing', l: '因為它壞掉了，壞掉就是壞掉了', e: '💔' },
@@ -205,9 +204,11 @@ window.ISLANDS.carpenter = {
     guesses: ['因為小橡是他的好朋友', '因為他捨不得'],
     kuai2: ['……小橡，是我第一次自己找到的橡實。', '吃掉了，就沒有東西讓我想起那一天了。'],
     man1: ['……有用的東西……很重要。', '……可是……重要的東西……不一定……有用。'],
+    kuai3: '而且，沒用的東西太多，會很亂！',
     agreeAsk: '你同意誰說的？可以兩個都點。',
+    agreeAskOld: '你同意哪幾句？可以點好幾個。',
     agrees: [
-      { who: '快快', t: '有用的東西很重要' },
+      { who: '快快', t: '沒有用的東西，就不重要' },
       { who: '慢慢', t: '重要的東西，不一定有用' },
       { who: '快快', t: '沒用的東西太多，會很亂', old: true }
     ],
@@ -354,18 +355,18 @@ window.ISLANDS.carpenter = {
         // 先讓孩子回答這個新問題，不要一問完就跳到「要不要改想法」
         const fa = await g.choose({ who: BV, prompt: f.ask, opts: f.ans, other: { l: '我有別的想法……', ph: '我覺得……' } });
         g.note(`刨刨師傅問我：「${f.ask}」我說：${fa.l}。`);
-        await g.say(BV, `「${fa.l}」。嗯，我懂了。`);
+        await g.say(BV, `你說：「${fa.l}」。嗯，我懂了。`);
         if (f.kuai) g.leave('kuai');
         if (!g.young && f.more) await g.say(BV, `再多想一步：${f.more}這個不用回答我，放在心裡想就好。`);
         // 把話接回剛剛的選擇，孩子才知道為什麼要問「改不改」
-        await g.say(BV, '我們回到剛剛的事：我要不要改做船槳？');
+        await g.say(BV, '我們回到你剛剛的選擇。');
         await g.say(BV, r.v === '__other' ? `你剛剛選了「${ch.label}」，因為「${r.l}」。` : `你剛剛說：「${r.l}」。`);
         await g.say(BV, g.young ? '你可以不改，也可以改。兩個都可以喔。'
           : '想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。');
         const dl = x.doLabel[ch.id];
         const st = await g.choose({
           key: 'stance', who: BV, prompt: `你還是覺得，刨刨師傅要「${dl}」嗎？`,
-          opts: [{ v: 'stay', l: `不改，還是要「${dl}」`, icon: em('👍') }, { v: 'change', l: '我想改一改', icon: em('🔄') }]
+          opts: [{ v: 'stay', l: '不改，還是這樣想', icon: em('👍') }, { v: 'change', l: '我想改一改', icon: em('🔄') }]
         });
         if (st.v === 'stay') {
           const w = await g.choose({ prompt: '你為什麼不改？', opts: x.stayWhy, other: { l: '我自己說……' } });
@@ -458,8 +459,8 @@ window.ISLANDS.carpenter = {
         const sa = await g.choose({ key: 'stone', who: BV, prompt: '你覺得，這顆石頭有用嗎？', opts: ag(g, U.stoneAsk).map(op) });
         if (sa.v === 'who' || sa.v === 'when') await g.say(BV, sa.v === 'when' ? '原來，有沒有用，還要問：什麼時候？' : '原來，有沒有用，還要問：對誰有用？');
         else { await g.say(BV, '你說得出為什麼，這樣就很好。'); await g.say(BV, '我做了四十年木工，也還在想這一題。'); }
-        await g.say(BV, `你剛剛說：「${rule.l}」。`);
-        const rs = await g.choose({ key: 'ruleStance', prompt: '看了石頭，你想改改這句話嗎？', opts: U.ruleStance.map(op) });
+        // 「這句話」是哪一句，直接寫在題目上，不靠上一個對話框
+        const rs = await g.choose({ key: 'ruleStance', prompt: `你說：「${rule.l}」。看了石頭，你想改這句話嗎？`, opts: U.ruleStance.map(op) });
         let ruleText = rule.l;
         if (rs.v === 'edit') {
           if (g.young) {
@@ -467,7 +468,7 @@ window.ISLANDS.carpenter = {
             const nr = await g.choose({ prompt: '你想改成哪一句？', opts: U.newRules, other: { l: '我想自己說……', ph: '有用就是……' } });
             ruleText += ` → 改成：${nr.l}`;
           } else {
-            const t = await g.write({ prompt: '把規則改一改：有用就是……', ph: '有用就是……', sayOut: true });
+            const t = await g.write({ prompt: '把這句話改一改：有用就是……', ph: '有用就是……', sayOut: true });
             ruleText += t ? ` → 改成：${t}` : '（我用說的改了規則）';
           }
         }
@@ -635,9 +636,11 @@ window.ISLANDS.carpenter = {
         await g.choose({ prompt: b.guessAsk, opts: b.guesses, other: g.young ? null : { l: '我自己猜……' } });
         await says(g, 'kuai', b.kuai2, { note: '很小聲' });
         await says(g, 'man', b.man1);
+        // 10–13 歲多一句：快快真的說過，選項才不會冒出沒人說過的話
+        if (!g.young) { g.emote('kuai', '!'); await g.say('kuai', b.kuai3); }
         const ag2 = await g.choose({
-          multi: true, prompt: b.agreeAsk,
-          opts: ag(g, b.agrees).map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: '兩個我都不同意', only: true }]),
+          multi: true, prompt: g.young ? b.agreeAsk : b.agreeAskOld,
+          opts: ag(g, b.agrees).map(o => ({ v: o.who + '：' + o.t, l: `同意${o.who}：「${o.t}」` })).concat([{ v: 'none', l: g.young ? '兩個我都不同意' : '我都不同意', only: true }]),
           other: g.young ? null : { l: '我同意的是別的……' }
         });
         if (ag2.v.includes('none')) {
@@ -646,7 +649,7 @@ window.ISLANDS.carpenter = {
         } else if (!ag2.v.some(v => /^慢慢/.test(v))) await g.say('man', b.disagreeMan);
         else if (!ag2.v.some(v => /^快快/.test(v))) { g.emote('kuai', 'note'); await g.say('kuai', b.disagreeKuai); }
         else await g.say('man', '……謝謝你……兩邊……都認真聽完。');
-        g.note(`快快說「沒有用的東西就是不重要」，慢慢說「重要的東西不一定有用」。我同意：${ag2.l}。`);
+        g.note(`快快說「沒有用的東西，就不重要」，慢慢說「重要的東西，不一定有用」。我同意：${ag2.l}。`);
         await g.sticker('listen');
 
         g.clearCast();

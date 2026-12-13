@@ -28,8 +28,12 @@
 .g-carpenter-reuse .carpenter-use{width:100%;font-size:21px}
 .g-carpenter-reuse .carpenter-ask,.g-carpenter-reuse .carpenter-tip{margin:0;font-family:var(--wen);font-size:22px;line-height:1.45}
 .g-carpenter-reuse .carpenter-tip{color:var(--muted)}
+/* 現在要回答的題目放大加粗，比對話框和卡片更顯眼 */
+.g-carpenter-reuse .carpenter-ask{font-weight:700;font-size:24px}
+.g-carpenter-reuse .carpenter-bench.alldone{grid-template-columns:1fr}
 .g-carpenter-reuse .carpenter-uses .write textarea{width:100%}
 .g-carpenter-reuse .carpenter-shelf{display:flex;flex-wrap:wrap;gap:8px;min-height:30px;margin-top:16px;padding:8px 10px;border-top:6px solid #B98A5A;border-radius:4px;background:linear-gradient(#F2E4CB,#F7EEDD)}
+.g-carpenter-reuse .carpenter-shelf:empty{display:none}
 .g-carpenter-reuse .carpenter-shelfit{display:flex;flex-direction:column;align-items:center;width:78px;animation:popIn .4s cubic-bezier(.3,1.6,.5,1)}
 .g-carpenter-reuse .carpenter-shelfit .a{width:48px}
 .g-carpenter-reuse .carpenter-shelfit .a svg{display:block;width:100%;height:auto}
@@ -57,14 +61,15 @@
   .g-carpenter-reuse,.g-carpenter-machine{font-size:17px}
   .g-carpenter-reuse .carpenter-bench{grid-template-columns:1fr;gap:12px}
   /* 手機：卡片橫放，圖在左、字在中，喇叭在右上角，不壓到字 */
-  .g-carpenter-reuse .carpenter-card{min-height:0;display:grid;grid-template-columns:76px 1fr;column-gap:10px;align-items:center;padding:8px 60px 8px 10px;text-align:left}
-  .g-carpenter-reuse .carpenter-art{width:72px;margin:0;grid-row:span 2}
+  .g-carpenter-reuse .carpenter-card{min-height:0;display:grid;grid-template-columns:104px 1fr;column-gap:10px;align-items:center;padding:8px 60px 8px 10px;text-align:left}
+  .g-carpenter-reuse .carpenter-art{width:100px;margin:0;grid-row:span 2}
   .g-carpenter-reuse .carpenter-nm{margin:0;font-size:20px;align-self:end}
   .g-carpenter-reuse .carpenter-card:not(.done) .carpenter-nm{grid-row:span 2;align-self:center}
   .g-carpenter-reuse .carpenter-new{margin:4px 0 0;padding:4px 8px}
   .g-carpenter-reuse .carpenter-new b{font-size:19px}
   .g-carpenter-reuse .carpenter-alldone{grid-column:1/-1;margin:16px 0;text-align:center}
-  .g-carpenter-reuse .carpenter-ask,.g-carpenter-reuse .carpenter-tip{font-size:19px}
+  .g-carpenter-reuse .carpenter-tip{font-size:19px}
+  .g-carpenter-reuse .carpenter-ask{font-size:21px}
   .g-carpenter-reuse .carpenter-use{font-size:19px;min-height:54px}
   .g-carpenter-reuse .carpenter-shelf{margin-top:12px}
   .g-carpenter-reuse .carpenter-shelfit{width:66px}
@@ -72,7 +77,10 @@
   .g-carpenter-machine .carpenter-lab{grid-template-columns:1fr;gap:8px}
   .g-carpenter-machine .carpenter-mach{width:110px;margin:0 auto}
   .g-carpenter-machine .carpenter-isle{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px;border-radius:18px}
-  .g-carpenter-machine .carpenter-thing{min-height:96px}
+  /* 手機：喇叭放在每樣東西的右邊，十–十三歲的六樣東西也放得下，「這樣就好」不會被擠出畫面 */
+  .g-carpenter-machine .carpenter-isle .carpenter-tcell{flex-direction:row;align-items:center;gap:4px}
+  .g-carpenter-machine .carpenter-isle .carpenter-tcell .say-btn{flex:none}
+  .g-carpenter-machine .carpenter-thing{flex:1;min-width:0;min-height:88px;padding:6px 4px}
   .g-carpenter-machine .carpenter-thing .a{width:46px}
   .g-carpenter-machine .carpenter-meter{font-size:19px}
 }
