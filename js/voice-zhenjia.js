@@ -525,5 +525,14 @@ window.VOICE_CLIPS = Object.assign(window.VOICE_CLIPS || {}, {
 "otter|蓋完了！這是你的登記表。": "voice/zhenjia/50fe08777afc.mp3",
 "gaga|選一塊開頭積木，再選一塊你想問的事。": "voice/zhenjia/1054000b8a96.mp3",
 "otter|想了剛剛的問題以後，你還是這樣覺得嗎？守住或改，都可以，只要說得出為什麼。": "voice/zhenjia/cb4d78646d44.mp3",
-"otter|你蓋了2個看情況。那……是看什麼情況呢？": "voice/zhenjia/ea10d640b4d5.mp3"
+"otter|你蓋了2個看情況。那……是看什麼情況呢？": "voice/zhenjia/ea10d640b4d5.mp3",
+"第1關，海灣有怪獸？。電台說海灣裡有怪獸，快快嚇得躲起來。你要幫村長決定：燈籠節還辦不辦？": "voice/zhenjia/fb215355e9bb.mp3",
+"小遊戲，查一查，還是我覺得？。小遊戲：卡片往左滑或往右滑。哪些去查就知道？哪些是感覺和想法？": "voice/zhenjia/d3f6c352f601.mp3",
+"小遊戲，推理偵探。小遊戲：快快講了一段推理。哪一步跳太快了？": "voice/zhenjia/1f76d41ece97.mp3",
+"第2關，是誰看到的？。去電台問清楚：消息是從哪裡來的？還有，怎樣才算證據？": "voice/zhenjia/5aaddcd9a450.mp3",
+"小遊戲，傳話接力。小遊戲：一句海裡好像有東西，一站一站傳下去。傳到嘎嘎那裡，會變成什麼？": "voice/zhenjia/08dd761c215f.mp3",
+"第3關，燈籠漂流節。燈籠節那天，到底發生了什麼事？還有，說錯話的嘎嘎躲起來了。": "voice/zhenjia/cef40ad04616.mp3",
+"第4關，點亮燈塔。快快和慢慢的最後一場討論、一張哲學家卡片，還有你自己的問題。": "voice/zhenjia/281acab7f3a8.mp3",
+"每一站只加一點點……最後，就變成怪獸了。": "voice/zhenjia/7fe82c5af56d.mp3",
+"我以前……就是這樣加的。": "voice/zhenjia/6b0a523f58fd.mp3"
 });
