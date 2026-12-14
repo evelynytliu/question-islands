@@ -41,35 +41,89 @@
   </svg>`;
   }
 
-  // 嘎嘎（廣播海鷗）：戴珊瑚色耳機、拿麥克風。sorry：低著頭、拿下耳機
+  // 嘎嘎（廣播海鷗）：戴珊瑚色耳機、翅膀拿著麥克風。sorry：低著頭、耳機拿下來拎在翅膀上
+  // 戴在身上的東西（耳機、麥克風）跟身體對齊；只有輪廓用錯位墨線。
   function gaga(o = {}) {
     const sorry = !!o.sorry;
+    const W = '#FBF7EE', GL = '#B9C0C8', GM = '#8C93A0', GD = '#5A5966', CO = '#D9826A', OR = '#E9A23F', FE = '#E2D9C7';
+    // 嘴喙：上喙、下喙、嘴縫、鼻孔、紅點
+    const beak = `<path d="M35 40.4 C28 40.8 20 42.6 13.6 45.4 C12.8 46.4 13.6 47.4 15.4 47.2 L35 46.8 Z" fill="#E9C15F"/>
+      <path d="M35 46.8 L15.4 47.2 C19.6 49.6 27.4 51.6 35 52 Z" fill="#DDB04E"/>
+      <circle cx="21.6" cy="48.5" r="1.8" fill="#B8533D"/>
+      <path d="M35 46.8 L15.4 47.2" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>
+      <path d="M24.6 43.5 L28.4 42.9" stroke="${INK}" stroke-width=".9" stroke-linecap="round"/>`;
+    const jaw = `<path d="M37 53 C43 60 56 61.5 64 55 C56 58.5 44 58 37 53 Z" fill="${FE}" opacity=".8"/>`;
+    const ring = `<circle cx="50" cy="44" r="17" fill="none" stroke="${INK}" stroke-width="1.2" transform="translate(-2.5 -2.5)" opacity=".8"/>`;
+    // 耳機頭帶：沿著頭頂的弧，前端藏到頭後面；先畫（在頭後面），連接耳罩的那一段後畫
+    const bandArc = 'M58.6 27 A19.3 19.3 0 0 0 34.2 32.9 Q33.2 35.6 38.5 39.5';
     const head = sorry
-      ? `<g transform="translate(6 12) rotate(18 50 44)"><circle cx="50" cy="44" r="17" fill="#FBF7EE"/><path d="M34 44 L18 50 L34 52 Z" fill="#E9C15F"/><circle cx="24" cy="50" r="1.8" fill="#B8533D"/>
-        <path d="M41 41 Q45 44 49 41" fill="none" stroke="#2F2E38" stroke-width="1.6" stroke-linecap="round"/><circle cx="52" cy="50" r="3.2" fill="#D9826A" opacity=".45"/>
-        <circle cx="50" cy="44" r="17" fill="none" stroke="#2F2E38" stroke-width="1.2" transform="translate(-2 -2)" opacity=".8"/></g>`
-      : `<circle cx="50" cy="44" r="17" fill="#FBF7EE"/><path d="M34 41 L14 46 L34 52 Z" fill="#E9C15F"/><path d="M16 46 L34 47" stroke="#C99E3A" stroke-width="1"/><circle cx="22" cy="48" r="2" fill="#B8533D"/>
-        <circle cx="45" cy="40" r="2.6" fill="#2F2E38"/><circle cx="45.8" cy="39.2" r=".8" fill="#FBF7EE"/><path d="M40 34.5 Q44 32.5 49 34" fill="none" stroke="#2F2E38" stroke-width="1.3" stroke-linecap="round"/>
-        <circle cx="51" cy="50" r="3.2" fill="#D9826A" opacity=".4"/>
-        <path d="M38 36 Q48 16 64 34" fill="none" stroke="#D9826A" stroke-width="4.4" stroke-linecap="round"/>
-        <rect x="58" y="32" width="11" height="15" rx="5" fill="#D9826A" stroke="#2F2E38" stroke-width="1.2"/>
-        <circle cx="50" cy="44" r="17" fill="none" stroke="#2F2E38" stroke-width="1.2" transform="translate(-2.5 -2.5)" opacity=".8"/>`;
-    const mic = sorry
-      ? '<g transform="translate(78 92) rotate(30)"><path d="M0 0 Q10 -14 22 0" fill="none" stroke="#D9826A" stroke-width="3.4" stroke-linecap="round"/><rect x="-3" y="-2" width="7" height="9" rx="3" fill="#D9826A"/><rect x="18" y="-2" width="7" height="9" rx="3" fill="#D9826A"/></g>'
-      : '<g transform="translate(22 58) rotate(-20)"><rect x="-2" y="8" width="5" height="16" rx="2" fill="#5A5966"/><circle cx="0.5" cy="5" r="6.4" fill="#2F2E38"/><path d="M-3 3 Q0.5 0 4 3" stroke="#FBF7EE" stroke-width="1" fill="none" opacity=".6"/></g>';
+      ? `<g transform="translate(6 12) rotate(-14 50 44)"><circle cx="50" cy="44" r="17" fill="${W}"/>${jaw}${beak}
+        <path d="M41 41.8 Q45 39.6 49 41.8" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M39.4 33.4 Q44 34.4 48.8 36.4" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="3.2" fill="${CO}" opacity=".45"/>${ring}</g>
+        <path d="M77 39.5 Q79.8 43.8 77 45.6 Q74.2 43.8 77 39.5 Z" fill="#B7D3E4" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/>`
+      : `<path d="${bandArc}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+        <path d="${bandArc}" fill="none" stroke="${CO}" stroke-width="3.8" stroke-linecap="round"/>
+        <path d="M55.4 25.6 A19.6 19.6 0 0 0 39.6 27.6" fill="none" stroke="#F2BBA8" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="50" cy="44" r="17" fill="${W}"/>${jaw}${beak}
+        <circle cx="45" cy="40" r="3.9" fill="none" stroke="${OR}" stroke-width=".9" opacity=".75"/>
+        <circle cx="45" cy="40" r="2.8" fill="${INK}"/><circle cx="46" cy="38.9" r="1" fill="${W}"/><circle cx="44" cy="41.3" r=".5" fill="${W}"/>
+        <path d="M39.6 34.4 Q44 32.2 49.2 33.8" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="48.4" cy="50.4" r="3" fill="${CO}" opacity=".4"/>
+        <path d="M58.6 27 C59 31 58.8 34.6 58.1 38.4" fill="none" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/>
+        <path d="M58.6 27 C59 31 58.8 34.6 58.1 38.4" fill="none" stroke="${CO}" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="57.6" cy="45.6" rx="5.8" ry="7.8" fill="${CO}" stroke="${INK}" stroke-width="1.2"/>
+        <ellipse cx="58.5" cy="45.8" rx="3.1" ry="4.9" fill="#E7A08B"/>
+        <path d="M54.6 40.6 Q56 38.9 58.2 38.7" fill="none" stroke="#F6CDBF" stroke-width="1" stroke-linecap="round"/>
+        ${ring}`;
+    // 另一邊的翅膀：根部藏在胸口後面，翅膀尖的三根飛羽像手指一樣握住東西（d 往下移）
+    const arm = d => `<g transform="translate(0 ${d})"><path d="M48 66 C42 63 34 62 27 64.5 C24 65.6 23.6 69.4 26.6 70.6 C33 73 42 74.5 48 78 Z" fill="#A6ADB8"/>
+      <path d="M38 63.2 C33 63 29 63.6 26.4 64.8" fill="none" stroke="${INK}" stroke-width=".9" stroke-linecap="round"/></g>`;
+    const fingers = d => `<g transform="translate(0 ${d})" fill="#A6ADB8" stroke="${INK}" stroke-width=".9" stroke-linejoin="round">
+      <path d="M34 65.6 C29 64.2 23.6 65 23 67.6 C22.6 69.4 24.8 70 27.4 69.2 Z"/><path d="M35 69 C30 68 24.4 69 24 71.6 C23.8 73.2 25.8 73.8 28.4 73 Z"/>
+      <path d="M36 72.6 C31 72 26.6 73.2 26.4 75.4 C26.4 76.8 28.2 77.2 30.4 76.4 Z"/></g>`;
+    const held = sorry
+      // 拿下來的耳機，頭帶掛在翅膀上，兩個耳罩垂下來
+      ? `${arm(14)}
+      <path d="M19.4 99 C18.6 91 22.4 86.6 27 86.6 C31.6 86.6 35 91 34.4 99" fill="none" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/>
+      <path d="M19.4 99 C18.6 91 22.4 86.6 27 86.6 C31.6 86.6 35 91 34.4 99" fill="none" stroke="${CO}" stroke-width="3.4" stroke-linecap="round"/>
+      <ellipse cx="19.6" cy="101.4" rx="3.9" ry="5.3" fill="${CO}" stroke="${INK}" stroke-width="1.1"/><ellipse cx="19" cy="101.6" rx="1.9" ry="3.3" fill="#E7A08B"/>
+      <ellipse cx="34.4" cy="101.4" rx="3.9" ry="5.3" fill="${CO}" stroke="${INK}" stroke-width="1.1"/><ellipse cx="35" cy="101.6" rx="1.9" ry="3.3" fill="#E7A08B"/>
+      ${fingers(14)}`
+      // 麥克風：握把夾在飛羽裡，線繞到身體後面
+      : `${arm(0)}
+      <path d="M28.2 80.5 C28 90 35 96 43 98" fill="none" stroke="${GD}" stroke-width="1.3" stroke-linecap="round"/>
+      <g transform="translate(-3 3) rotate(-12 29 68)">
+        <rect x="26.6" y="61" width="5" height="17" rx="2.2" fill="${GD}"/><path d="M28.1 63 V76" stroke="#7A7986" stroke-width="1" stroke-linecap="round"/>
+        <rect x="25.6" y="59.6" width="7" height="3.2" rx="1.2" fill="${CO}"/>
+        <circle cx="29.1" cy="54" r="6.4" fill="${INK}"/>
+        <path d="M23.4 52.2 Q29.1 49.8 34.8 52.2 M23 55.8 Q29.1 53.4 35.2 55.8 M26.1 48.4 V59.6 M29.1 47.6 V60.4 M32.1 48.4 V59.6" fill="none" stroke="#56555F" stroke-width=".7"/>
+        <path d="M25.2 51 Q26.8 48.6 29.8 48.3" fill="none" stroke="${W}" stroke-width="1.1" stroke-linecap="round" opacity=".75"/></g>
+      ${fingers(0)}`;
+    // 摺起來的翅膀：覆羽、次級飛羽、初級飛羽（翅尖有白點）
+    const tip = `<path d="M80 88 C90 84 100 82 110 83.5 C107 87.5 102 91.5 94 95.5 C88 97 82 95.5 80 92 Z" fill="${GD}"/>
+      <path d="M86 92.6 L106 85.6 M88.6 95.4 L101 89.6" fill="none" stroke="#7A7986" stroke-width=".9" stroke-linecap="round"/>
+      <circle cx="107" cy="84.7" r="1.2" fill="${W}"/><circle cx="102.6" cy="88.6" r="1.1" fill="${W}"/>`;
     return `<svg viewBox="0 0 120 130" role="img" aria-label="海鷗嘎嘎">
   <ellipse cx="66" cy="124" rx="30" ry="4" fill="rgba(47,46,56,.10)"/>
-  <path d="M58 104 V120 M72 104 V120" stroke="#E9A23F" stroke-width="3" stroke-linecap="round"/>
-  <path d="M51 121 H63 M66 121 H78" stroke="#E9A23F" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M90 82 L114 72 L104 96 Z" fill="#8C93A0"/>
-  <ellipse cx="66" cy="88" rx="30" ry="22" fill="#FBF7EE"/>
-  <path d="M40 90 C36 72 38 58 42 50 L60 52 C56 64 58 76 64 84 Z" fill="#FBF7EE"/>
-  <path d="M54 78 C66 66 94 68 100 86 C90 98 72 98 58 92 Z" fill="#B9C0C8"/>
-  <path d="M84 88 L100 86 L94 96 Z" fill="#5A5966"/>
-  <path d="M66 80 Q80 76 92 82" stroke="#8C93A0" stroke-width="1.2" fill="none"/>
-  ${mic}
+  <path d="M58 104 V119 M72 104 V119" stroke="${OR}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M58 118.6 L49.6 121.4 Q52.6 123.6 55.6 122.4 Q58 124.4 61 122.6 Z M72 118.6 L63.6 121.4 Q66.6 123.6 69.6 122.4 Q72 124.4 75 122.6 Z" fill="${OR}" stroke="${OR}" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M52.6 121.6 L57 119.8 M66.6 121.6 L71 119.8 M56.8 110.5 h2.4 M70.8 110.5 h2.4" stroke="#C47F2A" stroke-width=".8" stroke-linecap="round"/>
+  <path d="M86 80 L112 68.6 Q115.6 69 113.6 72.6 L109.4 76.6 L115.4 76.4 Q118 78.6 114.6 81 L108.4 84.4 L111.6 87.4 Q112.4 91 108 91 L96 95 Z" fill="${GM}"/>
+  <path d="M92 86 L110 75.6 M95 91 L109.6 84.6" fill="none" stroke="#6F7684" stroke-width="1" stroke-linecap="round"/>
+  ${held}
+  <ellipse cx="66" cy="88" rx="30" ry="22" fill="${W}"/>
+  <path d="M40 90 C36 72 38 58 42 50 L60 52 C56 64 58 76 64 84 Z" fill="${W}"/>
+  <path d="M42 100 C52 109 78 112 92 100 C80 106 56 107 42 100 Z" fill="${FE}" opacity=".8"/>
+  <path d="M41.6 74 q2.2 2.2 4.4 0 M47.4 78 q2.2 2.2 4.4 0 M42.6 82 q2.2 2.2 4.4 0 M48.6 86 q2.2 2.2 4.4 0 M44 90 q2.2 2.2 4.4 0 M50 94 q2.2 2.2 4.4 0 M56 98 q2.2 2.2 4.4 0" fill="none" stroke="${FE}" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M54 78 C66 66 94 68 100 86 C90 98 72 98 58 92 Z" fill="${GL}"/>
+  <path d="M57.4 89 C70 94 86 94.6 98 88.4 C96.6 86.4 95 84.8 93.4 83.6 C82 88.4 68 89 57 85.4 Z" fill="#A6ADB8"/>
+  <path d="M59.6 86.2 q3 3 6 0 q3 3 6 0 q3 3 6 0 q3 3 6 0 q3 2.6 6 -.6" fill="none" stroke="${GM}" stroke-width="1" stroke-linecap="round"/>
+  <path d="M64 78.6 q2.5 2.4 5 0 q2.5 2.4 5 0 q2.5 2.4 5 0 q2.5 2.4 5 0" fill="none" stroke="${GM}" stroke-width=".9" stroke-linecap="round" opacity=".7"/>
+  <path d="M60 77.2 Q76 69.6 92 76.6" fill="none" stroke="${W}" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+  ${tip}
+  ${mis('<path d="M96 96 C88 108 74 110 62 109 C50 108 42 100 40 90"/><path d="M60 52 C56 64 58 76 64 84"/><path d="M54 78 C66 66 94 68 100 86"/><path d="M90 82 L113 69"/>')}
   ${head}
-  ${mis('<path d="M96 96 C88 108 74 110 62 109 C50 108 42 100 40 90"/><path d="M60 52 C56 64 58 76 64 84"/><path d="M90 82 L114 72 L104 96"/>')}
   </svg>`;
   }
 
