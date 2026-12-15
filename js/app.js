@@ -303,15 +303,17 @@ function armTap() { stopSpeech(); return true; }
 if (hasTTS) speechSynthesis.onvoiceschanged = () => {};
 
 /* ---------- 共用小元件 ---------- */
-// 問號村新造型（art-village.js 的 A.kid2 這些）：先只換前三座島，在這三座島裡（玩關卡、島上地圖）才用新圖；其他島和首頁照舊
+// 問號村新造型（art-village.js 的 A.kid2 這些）：前三座島、首頁、大地圖、開場故事用新圖；後面的島（玩關卡、島上地圖）照舊
+// only = true：只屬於後面的島的角色（鵝阿姨），只有在前三座島裡才用新圖，首頁照舊
 const NEWLOOK = ['why', 'zhenjia', 'mirror'];
-const newLook = () => !!A.kid2 && NEWLOOK.includes(G ? G.id : (location.hash.match(/^#(?:isle|play)\/(\w+)/) || [])[1]);
-const lookArt = name => o => (newLook() ? A[name + '2'] : A[name])(o);
+const curIsle = () => G ? G.id : (location.hash.match(/^#(?:isle|play)\/(\w+)/) || [])[1];
+const newLook = only => { if (!A.kid2) return false; const id = curIsle(); return id ? NEWLOOK.includes(id) : !only; };
+const lookArt = (name, only) => o => (newLook(only) ? A[name + '2'] : A[name])(o);
 const CAST = {
   kid: { n: '小問', w: 150, ar: 180 / 160, art: lookArt('kid') },
   kuai: { n: '快快', w: 96, ar: 1, art: () => lookArt('squirrel')() },
   man: { n: '慢慢', w: 126, ar: 100 / 140, art: lookArt('turtle') },
-  goose: { n: '鵝阿姨', w: 124, ar: 1, art: lookArt('goose') },
+  goose: { n: '鵝阿姨', w: 124, ar: 1, art: lookArt('goose', true) },
   aka: { n: '阿卡', w: 124, ar: 1, art: lookArt('pelican') },
   baker: { n: '大餅舅舅', w: 140, ar: 190 / 140, art: lookArt('baker') }
 };
@@ -453,7 +455,7 @@ function lobby() {
       <div class="ocean-end">更多島嶼，慢慢浮上來中……</div>
     </div>
     <div class="dock">
-      <button type="button" class="crew" data-act="crewIntro" aria-label="認識小問、快快和慢慢"><span>${A.kid()}</span><span>${A.squirrel()}</span><span>${A.turtle()}</span><small>認識大家</small></button>
+      <button type="button" class="crew" data-act="crewIntro" aria-label="認識小問、快快和慢慢"><span>${lookArt('kid')()}</span><span>${lookArt('squirrel')()}</span><span>${lookArt('turtle')()}</span><small>認識大家</small></button>
       <p class="bub"><b>小問</b>${line}</p>
       ${unread ? '<button type="button" class="btn coral big" data-act="letter">打開信</button>' : `<button type="button" class="btn coral big" data-act="sail" data-val="${stop}">出發！</button>`}
     </div>
