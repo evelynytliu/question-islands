@@ -13,7 +13,7 @@
   // 新角色：w 是舞台寬度（600），ar 是高 / 寬
   window.CAST_EXT = Object.assign(window.CAST_EXT || {}, {
     'mirror-glass': { n: '老鏡子', w: 128, ar: 170 / 130, art: o => A.mirrorGlass(o) },
-    'mirror-hermit': { n: '阿殼', w: 104, ar: 90 / 110, art: o => A.mirrorHermit(o) }
+    'mirror-hermit': { n: '阿殼', w: 104, ar: 90 / 110, art: o => (A.mirrorHermit2 || A.mirrorHermit)(o) }
   });
   // 朗讀：[音高, 語速]
   window.VOICE_EXT = Object.assign(window.VOICE_EXT || {}, {
@@ -143,7 +143,7 @@
       <div class="mr-btns" id="mrbtns" role="group" aria-label="還是阿殼嗎？">${x.btns.map(z => `<div class="gcell row"><button type="button" class="btn big mr-${z.k}" data-k="${z.k}">${K.esc(z.l)}</button>${sb(K, z.l)}</div>`).join('')}</div>`, 'g-mirror g-mswap');
     K.hostSay(x.intro, hw);
     const draw = (art, big) => {
-      const c = K.$('mrcrab'); c.innerHTML = A.mirrorHermit(art); c.classList.toggle('big', !!big);
+      const c = K.$('mrcrab'); c.innerHTML = (A.mirrorHermit2 || A.mirrorHermit)(art); c.classList.toggle('big', !!big);
       c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
     };
     draw({}, false);

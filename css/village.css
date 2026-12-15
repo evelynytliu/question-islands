@@ -1,0 +1,13 @@
+/* 問號村新造型（js/art-village.js，svg 上有 class="v2"）：對話框、主持人頭像的裁切。
+   只有前三座島（為什麼、真假、鏡子）會畫出 v2 的圖，其他島的頭像照舊。 */
+.pt-kid svg.v2{width:201%;left:-50%;top:-68%}
+.pt-kuai svg.v2{width:242%;left:-45%;top:-82%}
+.pt-man svg.v2{width:316%;left:-203%;top:-53%}
+.pt-goose svg.v2{width:314%;left:-123%;top:-33%}
+.pt-aka svg.v2{width:231%;left:-59%;top:-25%}
+.pt-baker svg.v2{width:191%;left:-46%;top:-72%}
+.pt-otter svg.v2{width:171%;left:-24%;top:-47%}
+.pt-gaga svg.v2{width:188%;left:-54%;top:-23%}
+.pt-crab svg.v2{width:203%;left:-62%;top:-41%}
+.pt-grandma svg.v2{width:362%;left:-233%;top:-88%}
+.pt-mirror-hermit svg.v2{width:241%;left:-41%;top:-93%}

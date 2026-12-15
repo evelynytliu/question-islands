@@ -464,7 +464,7 @@ window.ISLANDS.why = {
           await g.say('aka', '原來有些問題，你比較想知道。');
         }
         if (f.act === 'crab') {
-          g.prop('crab', g.A.crab(), { x: 300, y: 204, w: 56, cls: 'pop' });
+          g.prop('crab', (g.A.crab2 || g.A.crab)(), { x: 300, y: 204, w: 56, cls: 'pop' });
           // 特寫難過的小螃蟹
           g.cam({ x: 328, y: 222, z: 2 });
           await g.narr('一隻小螃蟹好難過。');

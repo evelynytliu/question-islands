@@ -171,7 +171,7 @@
       <text x="130" y="30" text-anchor="middle" font-family="LXGW WenKai TC,serif" font-size="15" font-weight="700" fill="${INK}">嘎嘎的消息圖</text>
       ${pts.map(([x, y]) => `<path d="M${x} ${y} L130 108" stroke="#B8533D" stroke-width="1.4" stroke-dasharray="3 3"/>`).join('')}
       ${pts.map(([x, y], i) => face(x, y + 10, cs[i])).join('')}
-      <g transform="translate(108 96) scale(.75)">${A.crab().replace('<svg', '<svg width="60" height="44"')}</g>
+      <g transform="translate(108 96) scale(.75)">${(A.crab2 || A.crab)().replace('<svg', '<svg width="60" height="44"')}</g>
       <circle cx="130" cy="113" r="26" fill="none" stroke="#B8533D" stroke-width="2.4"/>
       <text x="130" y="196" text-anchor="middle" font-family="Iansui,sans-serif" font-size="14" fill="#B8533D">全部都是聽牠說的！</text>
     </g></svg>`;

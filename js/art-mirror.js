@@ -127,9 +127,9 @@
   // 三個看法小遊戲的「那一刻」小圖
   const moments = {
     thunder: `<svg viewBox="0 0 100 70" aria-hidden="true"><path d="M20 22 C18 12 30 6 38 12 C44 2 62 4 64 14 C74 12 80 22 72 28 H22 Z" fill="#8C93A0"/><path d="M46 28 L38 44 H48 L42 58" fill="none" stroke="#E9C15F" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 66 C54 48 66 40 80 42 C92 44 96 56 92 66 Z" fill="#A9D8D3"/><path d="M62 52 h8 M74 48 h8" stroke="#FBF7EE" stroke-width="3" stroke-linecap="round"/><path d="M88 46 q10 -10 6 -18" fill="none" stroke="#C9AE86" stroke-width="5" stroke-linecap="round"/></svg>`,
-    hat: `<svg viewBox="0 0 100 70" aria-hidden="true">${[14, 30, 46, 62, 78, 92].map((x, i) => `<path d="M${x} ${6 + (i % 2) * 8} l-4 10" stroke="#8CB6C2" stroke-width="2" stroke-linecap="round"/>`).join('')}<g transform="translate(18 26) scale(.36)">${strip(A.squirrel())}</g><path d="M66 46 Q74 34 84 46 Z" fill="#B3966C" stroke="${INK}" stroke-width="1.2"/><path d="M75 36 V32" stroke="#8A6E4B" stroke-width="2" stroke-linecap="round"/><path d="M58 40 q4 -4 8 0" fill="none" stroke="${INK}" stroke-width="1.3"/></svg>`,
-    shout: `<svg viewBox="0 0 100 70" aria-hidden="true"><path d="M8 58 H92" stroke="#A9D8D3" stroke-width="10"/><g transform="translate(6 24) scale(.36)">${strip(A.squirrel())}</g><path d="M50 8 H92 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 H64 l-10 8 v-8 h-4 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6z" fill="#FBF7EE" stroke="${INK}" stroke-width="1.3"/><text x="71" y="26" text-anchor="middle" font-family="Huninn,sans-serif" font-size="11" fill="#B8533D">我知道！</text></svg>`,
-    tree: `<svg viewBox="0 0 100 70" aria-hidden="true"><path d="M70 70 V20" stroke="#8A6E4B" stroke-width="8"/><path d="M70 30 H40" stroke="#8A6E4B" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="14" r="16" fill="#7FAE8A"/><g transform="translate(30 30) scale(.24) rotate(20)">${strip(A.squirrel())}</g><path d="M30 34 v16 M36 36 v12" stroke="#B8533D" stroke-width="1.4" stroke-dasharray="2 3"/>${[[8, 52], [16, 60], [92, 56]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#F3D7BF" stroke="${INK}" stroke-width="1"/>`).join('')}</svg>`
+    hat: `<svg viewBox="0 0 100 70" aria-hidden="true">${[14, 30, 46, 62, 78, 92].map((x, i) => `<path d="M${x} ${6 + (i % 2) * 8} l-4 10" stroke="#8CB6C2" stroke-width="2" stroke-linecap="round"/>`).join('')}<g transform="translate(18 26) scale(.36)">${strip((A.squirrel2 || A.squirrel)())}</g><path d="M66 46 Q74 34 84 46 Z" fill="#B3966C" stroke="${INK}" stroke-width="1.2"/><path d="M75 36 V32" stroke="#8A6E4B" stroke-width="2" stroke-linecap="round"/><path d="M58 40 q4 -4 8 0" fill="none" stroke="${INK}" stroke-width="1.3"/></svg>`,
+    shout: `<svg viewBox="0 0 100 70" aria-hidden="true"><path d="M8 58 H92" stroke="#A9D8D3" stroke-width="10"/><g transform="translate(6 24) scale(.36)">${strip((A.squirrel2 || A.squirrel)())}</g><path d="M50 8 H92 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 H64 l-10 8 v-8 h-4 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6z" fill="#FBF7EE" stroke="${INK}" stroke-width="1.3"/><text x="71" y="26" text-anchor="middle" font-family="Huninn,sans-serif" font-size="11" fill="#B8533D">我知道！</text></svg>`,
+    tree: `<svg viewBox="0 0 100 70" aria-hidden="true"><path d="M70 70 V20" stroke="#8A6E4B" stroke-width="8"/><path d="M70 30 H40" stroke="#8A6E4B" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="14" r="16" fill="#7FAE8A"/><g transform="translate(30 30) scale(.24) rotate(20)">${strip((A.squirrel2 || A.squirrel)())}</g><path d="M30 34 v16 M36 36 v12" stroke="#B8533D" stroke-width="1.4" stroke-dasharray="2 3"/>${[[8, 52], [16, 60], [92, 56]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#F3D7BF" stroke="${INK}" stroke-width="1"/>`).join('')}</svg>`
   };
 
   /* ---------- 選擇卡上的小圖示 ---------- */
@@ -222,7 +222,7 @@
     return `<svg class="mr-pic" viewBox="0 0 360 224" role="img" aria-label="${(label || '我的自畫像').replace(/"/g, '')}">
       <ellipse cx="180" cy="118" rx="78" ry="94" fill="#E6E0EE"/>
       ${[[118, 40], [248, 52], [104, 186], [258, 178]].map(([x, y], i) => glint(x, y, i % 2 ? .45 : .6)).join('')}
-      <g transform="translate(96 20) scale(1.05)">${strip(A.kid())}</g>
+      <g transform="translate(96 20) scale(1.05)">${strip((A.kid2 || A.kid)())}</g>
       ${slots}
     </svg>`;
   }

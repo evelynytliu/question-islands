@@ -642,7 +642,7 @@ window.ISLANDS.zhenjia = {
         const rl = x.relay;
         const art = [g.A.starfish('#E9A23F'), '<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 20 C18 4 40 4 48 20 C40 36 18 36 8 20 Z" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.6"/><path d="M48 20 L58 10 V30 Z" fill="#A9D8D3" stroke="#2F2E38" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="18" r="2.4" fill="#2F2E38"/></svg>',
           '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="34" r="16" fill="#7B6E9E" stroke="#2F2E38" stroke-width="1.6"/>' + Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180; return `<path d="M${30 + Math.cos(a) * 16} ${34 + Math.sin(a) * 16} L${30 + Math.cos(a) * 27} ${34 + Math.sin(a) * 27}" stroke="#2F2E38" stroke-width="2" stroke-linecap="round"/>`; }).join('') + '<circle cx="25" cy="32" r="2" fill="#FBF7EE"/><circle cx="35" cy="32" r="2" fill="#FBF7EE"/></svg>',
-          g.A.gaga()];
+          (g.A.gaga2 || g.A.gaga)()];
         const res = await g.game('relay', Object.assign({}, rl, { stops: rl.stops.map((s, i) => Object.assign({}, s, { art: art[i] })) }));
         if (res.lvl > 0) await g.say('gaga', '我以前……就是這樣加的。', { note: '小聲' });
         g.note(`傳話接力：我傳了三站。${res.lvl ? `消息變大了 ${res.lvl} 次。` : '消息一個字都沒變大。'}${res.unsure ? '最後還帶著「還不確定」。' : ''}`);
@@ -669,7 +669,7 @@ window.ISLANDS.zhenjia = {
           g.enter('man', { x: 272, from: 'left' });
         }
         for (const [who, t, act] of e.lines) {
-          if (act === 'rise') { g.fx('whoosh'); g.prop('hump', g.A.grandma({ sleep: true }), { x: 300, y: 120, w: 230, cls: 'rise' }); }
+          if (act === 'rise') { g.fx('whoosh'); g.prop('hump', (g.A.grandma2 || g.A.grandma)({ sleep: true }), { x: 300, y: 120, w: 230, cls: 'rise' }); }
           if (act === 'grandma' && which === 'go') { g.unprop('hump'); g.enter('grandma', { x: 430, foot: 250 }); g.emote('grandma', 'heart'); }
           if (act === 'grandma' && which === 'cancel') { g.enter('grandma', { x: 430, from: 'right', foot: 250 }); }
           if (act === 'faint') { g.emote('kuai', 'sweat'); g.pose('kuai', {}); g.hop('kuai'); }

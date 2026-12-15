@@ -303,13 +303,17 @@ function armTap() { stopSpeech(); return true; }
 if (hasTTS) speechSynthesis.onvoiceschanged = () => {};
 
 /* ---------- 共用小元件 ---------- */
+// 問號村新造型（art-village.js 的 A.kid2 這些）：先只換前三座島，在這三座島裡（玩關卡、島上地圖）才用新圖；其他島和首頁照舊
+const NEWLOOK = ['why', 'zhenjia', 'mirror'];
+const newLook = () => !!A.kid2 && NEWLOOK.includes(G ? G.id : (location.hash.match(/^#(?:isle|play)\/(\w+)/) || [])[1]);
+const lookArt = name => o => (newLook() ? A[name + '2'] : A[name])(o);
 const CAST = {
-  kid: { n: '小問', w: 150, ar: 180 / 160, art: o => A.kid(o) },
-  kuai: { n: '快快', w: 96, ar: 1, art: () => A.squirrel() },
-  man: { n: '慢慢', w: 126, ar: 100 / 140, art: o => A.turtle(o) },
-  goose: { n: '鵝阿姨', w: 124, ar: 1, art: o => A.goose(o) },
-  aka: { n: '阿卡', w: 124, ar: 1, art: o => A.pelican(o) },
-  baker: { n: '大餅舅舅', w: 140, ar: 190 / 140, art: o => A.baker(o) }
+  kid: { n: '小問', w: 150, ar: 180 / 160, art: lookArt('kid') },
+  kuai: { n: '快快', w: 96, ar: 1, art: () => lookArt('squirrel')() },
+  man: { n: '慢慢', w: 126, ar: 100 / 140, art: lookArt('turtle') },
+  goose: { n: '鵝阿姨', w: 124, ar: 1, art: lookArt('goose') },
+  aka: { n: '阿卡', w: 124, ar: 1, art: lookArt('pelican') },
+  baker: { n: '大餅舅舅', w: 140, ar: 190 / 140, art: lookArt('baker') }
 };
 // 新島可以在自己的檔案裡用 window.CAST_EXT / VOICE_EXT 加角色和朗讀聲音（要在 app.js 之前載入）
 Object.assign(CAST, window.CAST_EXT || {});
@@ -490,15 +494,15 @@ const INTRO = () => [
     lines: ['海上有一群小島，叫做問號群島。', '每座島上，都藏著一個大問題。'] },
   { art: A.lighthouse(),
     lines: ['大問題沒有標準答案。', '大家一起想，說出自己的理由，', '島上的燈塔就會亮起來。'] },
-  { art: A.kid(), name: '小問',
+  { art: lookArt('kid')(), name: '小問',
     lines: ['這是小問。', '小問什麼都想問：「為什麼？」', '你看，他的帽子也捲成一個問號。'] },
-  { art: A.squirrel(), name: '快快',
+  { art: lookArt('squirrel')(), name: '快快',
     lines: ['這是快快，一隻松鼠。', '快快動作很快，想得也很快。', '有時候，他太快就說出答案了。'] },
   { art: ACORN, name: '小橡',
     lines: ['這是小橡，一顆橡實。', '小橡是快快最好的朋友。', '小橡不會說話。', '快快常常問它：「對吧，小橡？」'] },
-  { art: A.turtle(), name: '慢慢',
+  { art: lookArt('turtle')(), name: '慢慢',
     lines: ['這是慢慢，一隻烏龜。', '慢慢做事，慢慢來。', '他最常問：「你怎麼知道？」'] },
-  { art: `<div class="ip-crew">${A.kid()}${A.squirrel()}${A.turtle()}</div>`,
+  { art: `<div class="ip-crew">${lookArt('kid')()}${lookArt('squirrel')()}${lookArt('turtle')()}</div>`,
     lines: ['你也一起上船吧！', '和小問、快快、慢慢一起，', '去每座島想一想。', '每座島上，還會遇到新朋友喔！'] }
 ];
 function storyIntro() {
@@ -759,7 +763,7 @@ function isleMap(id) {
     <div class="isle-body">
       <aside class="bigq" data-act="intro" role="button" tabindex="0"><small>這座島的大問題</small><b>${esc(x.bigQuestion)}</b><span class="small">${lit ? '燈塔亮了！可以再玩一次，試試別的選擇。' : '走完四關，點亮燈塔。'}</span></aside>
       <div class="imap">${A.islandMap(path, branches, x.isle.map)}${nodes}
-        <span class="me" style="left:${at[0] / 4}%;top:${at[1] / 5.2}%" aria-hidden="true">${A.kid()}</span></div>
+        <span class="me" style="left:${at[0] / 4}%;top:${at[1] / 5.2}%" aria-hidden="true">${lookArt('kid')()}</span></div>
     </div>
   </main>`;
   if (!p.seen) { p.seen = true; save(); setTimeout(() => missionCard(x), 350); }
@@ -1621,7 +1625,7 @@ const GAMES = {
 
   // 點亮燈塔
   lighthouse(R) {
-    const b = board(R, `<div class="lh-scene"><div class="lh" id="lh">${A.lighthouse()}</div><div class="lh-kid" id="lk">${A.kid({ mark: '?' })}</div></div>
+    const b = board(R, `<div class="lh-scene"><div class="lh" id="lh">${A.lighthouse()}</div><div class="lh-kid" id="lk">${lookArt('kid')({ mark: '?' })}</div></div>
       <p class="lh-t" id="lt">燈塔還暗暗的。按下去，點亮它！</p>
       <div class="row center"><button type="button" class="btn mustard big glowb" id="lb">點亮燈塔！</button></div>`, 'g-light');
     speak('燈塔還暗暗的。按下去，點亮它！', 'narr');
@@ -1633,8 +1637,8 @@ const GAMES = {
           lit = true; fx('light'); confetti(100);
           $('lh').classList.add('on'); b.classList.add('on');
           $('lb').disabled = true;
-          setTimeout(() => { $('lk').innerHTML = A.kid({ mark: '!' }); fx('pop'); }, 900);
-          setTimeout(() => { $('lk').innerHTML = A.kid({ mark: '?' }); fx('pop'); }, 2000);
+          setTimeout(() => { $('lk').innerHTML = lookArt('kid')({ mark: '!' }); fx('pop'); }, 900);
+          setTimeout(() => { $('lk').innerHTML = lookArt('kid')({ mark: '?' }); fx('pop'); }, 2000);
           setTimeout(() => {
             const t = '燈塔亮了！小問的問號梗，捲成了「！」，又捲回「？」。';
             $('lt').textContent = t; speak(t, 'narr');

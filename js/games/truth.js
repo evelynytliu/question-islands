@@ -7,10 +7,10 @@
 
   // 新角色：w 是舞台寬度（600），ar 是高 / 寬
   window.CAST_EXT = Object.assign(window.CAST_EXT || {}, {
-    otter: { n: '海獺奶奶', w: 120, ar: 140 / 120, art: o => A.otter(o) },
-    gaga: { n: '嘎嘎', w: 120, ar: 130 / 120, art: o => A.gaga(o) },
-    crab: { n: '小螃蟹', w: 62, ar: 44 / 60, art: () => A.crab() },
-    grandma: { n: '海草阿媽', w: 250, ar: 120 / 210, art: o => A.grandma(o) }
+    otter: { n: '海獺奶奶', w: 120, ar: 140 / 120, art: o => (A.otter2 || A.otter)(o) },
+    gaga: { n: '嘎嘎', w: 120, ar: 130 / 120, art: o => (A.gaga2 || A.gaga)(o) },
+    crab: { n: '小螃蟹', w: 62, ar: 44 / 60, art: () => (A.crab2 || A.crab)() },
+    grandma: { n: '海草阿媽', w: 250, ar: 120 / 210, art: o => (A.grandma2 || A.grandma)(o) }
   });
   // 朗讀：[音高, 語速]
   window.VOICE_EXT = Object.assign(window.VOICE_EXT || {}, {
